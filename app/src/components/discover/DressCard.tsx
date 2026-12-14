@@ -106,6 +106,7 @@ export default function DressCard({ dress, onLike, onSkip, onPress }: DressCardP
 
   return (
     <Animated.View
+      testID="dress-card"
       style={[styles.card, { transform: [{ translateX }, { translateY }, { rotate }] }]}
       {...panResponder.panHandlers}
     >
@@ -136,10 +137,10 @@ export default function DressCard({ dress, onLike, onSkip, onPress }: DressCardP
       </LinearGradient>
 
       <View style={styles.actions}>
-        <TouchableOpacity style={[styles.actionButton, styles.skipButton]} onPress={swipeOffLeft} activeOpacity={0.8}>
+        <TouchableOpacity testID="dress-skip" style={[styles.actionButton, styles.skipButton]} onPress={swipeOffLeft} activeOpacity={0.8}>
           <Text style={styles.skipIcon}>✕</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.actionButton, styles.likeButton]} onPress={swipeOffRight} activeOpacity={0.8}>
+        <TouchableOpacity testID="dress-like" style={[styles.actionButton, styles.likeButton]} onPress={swipeOffRight} activeOpacity={0.8}>
           <Text style={styles.likeIcon}>♥</Text>
         </TouchableOpacity>
       </View>

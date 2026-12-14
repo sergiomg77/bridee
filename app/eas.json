@@ -10,6 +10,11 @@
     },
     "preview": {
       "distribution": "internal",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_BRIDEE_API_URL": "https://api.bridee.app",
+        "EXPO_PUBLIC_BRIDEE_SUPABASE_URL": "https://mtjasodbcnygipmmxjvk.supabase.co"
+      },
       "android": {
         "buildType": "apk"
       }

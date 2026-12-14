@@ -1,0 +1,80 @@
+# Smoke test: sign in, swipe on Discover, open a saved dress, reach the try-on screen.
+# Run by .github/workflows/android-e2e.yml. Needs E2E_EMAIL and E2E_PASSWORD (-e flags).
+# It never submits a try-on job, so it does not call Google AI.
+appId: app.bridee.android
+---
+- launchApp:
+    clearState: true
+
+# Sign in
+- extendedWaitUntil:
+    visible:
+      id: "auth-email"
+    timeout: 60000
+- takeScreenshot: 01-sign-in
+- tapOn:
+    id: "auth-email"
+- inputText: ${E2E_EMAIL}
+- tapOn:
+    id: "auth-password"
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "auth-submit"
+
+# Onboarding (shown on every fresh install)
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-skip"
+    timeout: 45000
+- takeScreenshot: 02-onboarding
+- tapOn:
+    id: "onboarding-skip"
+
+# Discover: the feed loads (a card, or the empty state once every dress is swiped)
+- extendedWaitUntil:
+    visible:
+      id: "dress-card|discover-empty|discover-error"
+    timeout: 45000
+- takeScreenshot: 03-discover
+- assertNotVisible:
+    id: "discover-error"
+- runFlow:
+    when:
+      visible:
+        id: "dress-like"
+    commands:
+      - tapOn:
+          id: "dress-like"
+      - extendedWaitUntil:
+          visible:
+            id: "dress-card|discover-empty"
+          timeout: 20000
+      - takeScreenshot: 04-after-swipe
+      - assertNotVisible:
+          id: "discover-error"
+
+# Saved: open a liked dress, then the virtual try-on screen
+- tapOn:
+    id: "tab-Saved"
+- extendedWaitUntil:
+    visible:
+      id: "saved-dress-card"
+    timeout: 30000
+- takeScreenshot: 05-saved
+- tapOn:
+    id: "saved-dress-card"
+    index: 0
+- scrollUntilVisible:
+    element:
+      id: "dress-tryon-button"
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: 06-dress-detail
+- tapOn:
+    id: "dress-tryon-button"
+- extendedWaitUntil:
+    visible:
+      id: "tryon-title"
+    timeout: 30000
+- takeScreenshot: 07-try-on

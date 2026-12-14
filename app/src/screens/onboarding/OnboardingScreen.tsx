@@ -74,7 +74,7 @@ export default function OnboardingScreen({ navigation }: Props) {
     <SafeAreaView style={styles.container}>
       {/* Skip */}
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={finish} activeOpacity={0.7} style={styles.skipButton}>
+        <TouchableOpacity testID="onboarding-skip" onPress={finish} activeOpacity={0.7} style={styles.skipButton}>
           <Text style={styles.skipText}>{t('onboarding.skip')}</Text>
         </TouchableOpacity>
       </View>

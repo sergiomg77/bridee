@@ -24,7 +24,7 @@ export default function SavedDressCard({ dress, onPress, selected = false, selec
   const imageUri = coverPath ? getStorageUrl('dress-photos', coverPath) : null;
 
   return (
-    <TouchableOpacity style={[styles.card, selected && styles.cardSelected]} onPress={onPress} activeOpacity={0.85}>
+    <TouchableOpacity testID="saved-dress-card" style={[styles.card, selected && styles.cardSelected]} onPress={onPress} activeOpacity={0.85}>
       {imageUri ? (
         <Image source={{ uri: imageUri }} style={styles.image} resizeMode="cover" />
       ) : (
