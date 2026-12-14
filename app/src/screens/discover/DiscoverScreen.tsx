@@ -6,8 +6,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
-  SafeAreaView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackScreenProps } from '@react-navigation/stack';
 
 import ScreenHeader from '../../components/shared/ScreenHeader';
@@ -104,7 +104,7 @@ export default function DiscoverScreen({ navigation }: Props) {
           <ActivityIndicator size="large" color="#C9A96E" />
         </View>
       ) : errorMessage ? (
-        <View style={styles.centered}>
+        <View testID="discover-error" style={styles.centered}>
           <Text style={styles.errorText}>{errorMessage}</Text>
           <TouchableOpacity style={styles.retryButton} onPress={() => loadFeed(activeTag)}>
             <Text style={styles.retryText}>{t('common.try_again')}</Text>
@@ -121,7 +121,7 @@ export default function DiscoverScreen({ navigation }: Props) {
           />
         </View>
       ) : (
-        <View style={styles.centered}>
+        <View testID="discover-empty" style={styles.centered}>
           <Text style={styles.emptyTitle}>{t('discover.empty_title')}</Text>
           <Text style={styles.emptySubtitle}>{t('discover.empty_subtitle')}</Text>
         </View>

@@ -7,11 +7,11 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
-  SafeAreaView,
   Modal,
   Share,
   Dimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -385,7 +385,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
 
           {/* CTA buttons */}
           <View style={styles.ctaRow}>
-            <TouchableOpacity style={styles.ctaSecondary} onPress={handleTryOn} activeOpacity={0.85}>
+            <TouchableOpacity testID="dress-tryon-button" style={styles.ctaSecondary} onPress={handleTryOn} activeOpacity={0.85}>
               <Ionicons name="sparkles-outline" size={18} color="#C9A96E" />
               <Text style={styles.ctaSecondaryText}>{t('dress_detail.virtual_try_on')}</Text>
             </TouchableOpacity>

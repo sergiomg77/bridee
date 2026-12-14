@@ -190,6 +190,7 @@ function MainTabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarButtonTestID: `tab-${route.name}`,
         tabBarActiveTintColor: '#E53935',
         tabBarInactiveTintColor: '#999',
         tabBarStyle: {

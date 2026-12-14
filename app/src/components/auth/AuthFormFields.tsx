@@ -26,6 +26,7 @@ export default function AuthFormFields({
   return (
     <View>
       <TextInput
+        testID="auth-email"
         style={styles.input}
         placeholder="Email"
         placeholderTextColor="#999"
@@ -37,6 +38,7 @@ export default function AuthFormFields({
         editable={!loading}
       />
       <TextInput
+        testID="auth-password"
         style={styles.input}
         placeholder="Password"
         placeholderTextColor="#999"
@@ -46,6 +48,7 @@ export default function AuthFormFields({
         editable={!loading}
       />
       <TouchableOpacity
+        testID="auth-submit"
         style={[styles.primaryButton, loading && styles.primaryButtonDisabled]}
         onPress={onSubmit}
         disabled={loading}
