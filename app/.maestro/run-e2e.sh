@@ -27,7 +27,7 @@ if [ "$STATUS" -ne 0 ]; then
   echo "::endgroup::"
   echo "::group::Visible texts on screen at failure"
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml \
-    | grep -o -E '(text|resource-id)="[^"]+"' | grep -v -i -E 'password' | head -80
+    | grep -o -E '(text|resource-id|bounds)="[^"]+"' | grep -v -i -E 'password' | head -80
   echo "::endgroup::"
   echo "::group::App JS log (last 80 lines)"
   tail -80 "$OUT/logcat-js.txt"
