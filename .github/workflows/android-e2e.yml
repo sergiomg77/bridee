@@ -80,9 +80,11 @@ jobs:
         env:
           EXPO_PUBLIC_BRIDEE_SUPABASE_ANON_KEY: ${{ secrets.BRIDEE_SUPABASE_PUBLISHABLE_KEY }}
           NODE_ENV: production
-        # Maven Central sometimes answers 429 (rate limit): let Gradle retry with backoff,
-        # and retry the whole build up to 3 times
+        # Maven Central sometimes answers 429 (rate limit): use Google's mirror first,
+        # let Gradle retry with backoff, and retry the whole build up to 3 times
         run: |
+          mkdir -p ~/.gradle/init.d
+          cp "$GITHUB_WORKSPACE/.github/gradle-mirror.init.gradle" ~/.gradle/init.d/
           for attempt in 1 2 3; do
             ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon \
               -Dorg.gradle.internal.repository.max.retries=8 \
