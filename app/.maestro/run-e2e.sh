@@ -18,4 +18,14 @@ STATUS=$?
 find "$OUT/debug" -name '*.png' -exec cp {} "$OUT/screens/" \; 2>/dev/null || true
 rm -rf "$OUT/debug"
 adb logcat -d | grep -E "ReactNativeJS|AndroidRuntime" | grep -v -i -E "password|token|apikey|secret" > "$OUT/logcat-js.txt" || true
+if [ "$STATUS" -ne 0 ]; then
+  # Print diagnostics into the job log so agents can read them without downloading artifacts
+  echo "::group::Visible texts on screen at failure"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml \
+    | grep -o -E '(text|resource-id)="[^"]+"' | grep -v -i -E 'password' | head -80
+  echo "::endgroup::"
+  echo "::group::App JS log (last 80 lines)"
+  tail -80 "$OUT/logcat-js.txt"
+  echo "::endgroup::"
+fi
 exit $STATUS
