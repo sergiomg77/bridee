@@ -67,6 +67,9 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Save the dependency cache from PR branches too, so later runs hit Maven Central less
+          cache-read-only: false
       - run: npm ci --no-audit --no-fund
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install
@@ -77,7 +80,17 @@ jobs:
         env:
           EXPO_PUBLIC_BRIDEE_SUPABASE_ANON_KEY: ${{ secrets.BRIDEE_SUPABASE_PUBLISHABLE_KEY }}
           NODE_ENV: production
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+        # Maven Central sometimes answers 429 (rate limit): let Gradle retry with backoff,
+        # and retry the whole build up to 3 times
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon \
+              -Dorg.gradle.internal.repository.max.retries=8 \
+              -Dorg.gradle.internal.repository.initial.backoff=2000 && exit 0
+            echo "Gradle build attempt $attempt failed, retrying in 60s"
+            sleep 60
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: bridee-e2e-apk
