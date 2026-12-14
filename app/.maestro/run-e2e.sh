@@ -5,6 +5,8 @@ set -uo pipefail
 APK="$1"
 OUT="$2"
 mkdir -p "$OUT/screens" "$OUT/debug"
+# Turn off Android autofill: its "Save password?" sheet covers the app after sign-in
+adb shell settings put secure autofill_service null || true
 adb install -r "$APK"
 cd "$OUT/screens"
 maestro test \
@@ -20,6 +22,9 @@ rm -rf "$OUT/debug"
 adb logcat -d | grep -E "ReactNativeJS|AndroidRuntime" | grep -v -i -E "password|token|apikey|secret" > "$OUT/logcat-js.txt" || true
 if [ "$STATUS" -ne 0 ]; then
   # Print diagnostics into the job log so agents can read them without downloading artifacts
+  echo "::group::Focused window at failure"
+  adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
+  echo "::endgroup::"
   echo "::group::Visible texts on screen at failure"
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml \
     | grep -o -E '(text|resource-id)="[^"]+"' | grep -v -i -E 'password' | head -80

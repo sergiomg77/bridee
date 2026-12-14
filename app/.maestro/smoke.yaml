@@ -21,12 +21,20 @@ appId: app.bridee.android
 - hideKeyboard
 - tapOn:
     id: "auth-submit"
+# Dismiss a system "save password" prompt if one still appears
+- runFlow:
+    when:
+      visible:
+        text: "(?i)(not now|never|no thanks)"
+    commands:
+      - tapOn:
+          text: "(?i)(not now|never|no thanks)"
 
 # Onboarding (shown on every fresh install)
 - extendedWaitUntil:
     visible:
       id: "onboarding-skip"
-    timeout: 45000
+    timeout: 60000
 - takeScreenshot: 02-onboarding
 - tapOn:
     id: "onboarding-skip"
