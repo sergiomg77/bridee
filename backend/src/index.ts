@@ -15,6 +15,7 @@ import marketplaceRouter from './routes/marketplace';
 import vendorsRouter from './routes/vendors';
 import searchRouter from './routes/search';
 import adminRouter from './routes/admin';
+import healthRouter from './routes/health';
 import { auth } from './middleware/auth';
 
 // Bridge credentials path for Google SDK
@@ -31,9 +32,7 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: '10mb' })); // 10 MB to accommodate base64 reference photo uploads
 
-app.get('/health', (_req, res) => {
-  res.json({ data: { status: 'ok', timestamp: new Date().toISOString() }, error: null });
-});
+app.use('/health', healthRouter);
 
 // Group 2
 app.use('/api/users', usersRouter);

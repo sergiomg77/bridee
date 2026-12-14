@@ -34,10 +34,16 @@ router.get('/listings', async (req, res) => {
   const to = from + pageSize - 1;
 
   // Only show listings from active vendors
-  const { data: activeVendors } = await supabase
+  const { data: activeVendors, error: vendorsError } = await supabase
     .from('vendors')
     .select('id')
     .eq('status', 'active');
+
+  if (vendorsError) {
+    logger.error('GET /marketplace/listings: active vendors query failed', vendorsError);
+    res.status(500).json({ data: null, error: vendorsError.message });
+    return;
+  }
 
   const activeVendorIds = ((activeVendors ?? []) as Array<{ id: string }>).map((v) => v.id);
 

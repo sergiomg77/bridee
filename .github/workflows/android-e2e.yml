@@ -1,0 +1,151 @@
+name: Android E2E
+
+# Builds a release APK on the runner (no EAS needed) and runs the Maestro
+# smoke flow on an Android emulator. Screenshots are uploaded as artifacts.
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - ".github/workflows/android-e2e.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+  workflow_dispatch:
+
+concurrency:
+  group: android-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  EXPO_PUBLIC_BRIDEE_API_URL: https://api.bridee.app
+  EXPO_PUBLIC_BRIDEE_SUPABASE_URL: https://mtjasodbcnygipmmxjvk.supabase.co
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit
+
+  build-apk:
+    runs-on: ubuntu-latest
+    needs: typecheck
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Check required secrets
+        working-directory: .
+        env:
+          KEY: ${{ secrets.BRIDEE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Repo secret BRIDEE_SUPABASE_PUBLISHABLE_KEY is not set (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Save the dependency cache from PR branches too, so later runs hit Maven Central less
+          cache-read-only: false
+      - run: npm ci --no-audit --no-fund
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --no-install
+        env:
+          CI: 1
+      - name: Build release APK (x86_64 for the emulator)
+        working-directory: app/android
+        env:
+          EXPO_PUBLIC_BRIDEE_SUPABASE_ANON_KEY: ${{ secrets.BRIDEE_SUPABASE_PUBLISHABLE_KEY }}
+          NODE_ENV: production
+        # Maven Central sometimes answers 429 (rate limit): use Google's mirror first,
+        # let Gradle retry with backoff, and retry the whole build up to 3 times
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp "$GITHUB_WORKSPACE/.github/gradle-mirror.init.gradle" ~/.gradle/init.d/
+          for attempt in 1 2 3; do
+            ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon \
+              -Dorg.gradle.internal.repository.max.retries=8 \
+              -Dorg.gradle.internal.repository.initial.backoff=2000 && exit 0
+            echo "Gradle build attempt $attempt failed, retrying in 60s"
+            sleep 60
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bridee-e2e-apk
+          path: app/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 7
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: build-apk
+    timeout-minutes: 40
+    steps:
+      - name: Check required secrets
+        env:
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+        run: |
+          if [ -z "$E2E_EMAIL" ] || [ -z "$E2E_PASSWORD" ]; then
+            echo "::error::Repo secrets E2E_EMAIL and E2E_PASSWORD (the test account) are not set."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bridee-e2e-apk
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Run Maestro on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash app/.maestro/run-e2e.sh "$GITHUB_WORKSPACE/apk/app-release.apk" "$GITHUB_WORKSPACE/e2e-output"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bridee-e2e-screenshots
+          path: |
+            e2e-output/screens/*.png
+            e2e-output/report.xml
+            e2e-output/logcat-js.txt
+          retention-days: 14

@@ -7,8 +7,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
-  SafeAreaView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import { getDressDetail } from '../../services/dress/dressService';
@@ -103,7 +103,7 @@ export default function TryOnScreen({ route, navigation }: Props) {
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
             <Ionicons name="chevron-back" size={28} color="#333" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{t('tryon.title')}</Text>
+          <Text testID="tryon-title" style={styles.headerTitle}>{t('tryon.title')}</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.centered}>
@@ -119,7 +119,7 @@ export default function TryOnScreen({ route, navigation }: Props) {
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
           <Ionicons name="chevron-back" size={28} color="#333" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('tryon.title')}</Text>
+        <Text testID="tryon-title" style={styles.headerTitle}>{t('tryon.title')}</Text>
         <View style={styles.headerSpacer} />
       </View>
 

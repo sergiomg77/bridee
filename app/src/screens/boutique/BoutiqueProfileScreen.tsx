@@ -7,9 +7,9 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
-  SafeAreaView,
   Dimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import { getBoutique, getBoutiqueCollection, getBoutiqueReviews, saveBoutique, unsaveBoutique } from '../../services/boutique/boutiqueService';

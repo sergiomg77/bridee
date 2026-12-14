@@ -1,0 +1,50 @@
+name: EAS Android preview build
+
+# Starts an installable preview APK build on Expo's cloud (EAS).
+# Run it by hand from the Actions tab, or it runs after app changes land on main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+
+permissions:
+  contents: read
+
+jobs:
+  eas-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Check required secrets
+        working-directory: .
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          KEY: ${{ secrets.BRIDEE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          missing=0
+          [ -z "$EXPO_TOKEN" ] && echo "::error::Repo secret EXPO_TOKEN is not set." && missing=1
+          [ -z "$KEY" ] && echo "::error::Repo secret BRIDEE_SUPABASE_PUBLISHABLE_KEY is not set." && missing=1
+          exit $missing
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci --no-audit --no-fund
+      - name: Sync the publishable key to the EAS preview environment
+        env:
+          KEY: ${{ secrets.BRIDEE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          eas env:set preview --name EXPO_PUBLIC_BRIDEE_SUPABASE_ANON_KEY --value "$KEY" \
+            --visibility sensitive --scope project --non-interactive > /dev/null
+      - name: Start the build
+        run: eas build --platform android --profile preview --non-interactive --no-wait
