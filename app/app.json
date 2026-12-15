@@ -12,8 +12,12 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "app.bridee.ios"
+      "supportsTablet": false,
+      "bundleIdentifier": "app.bridee.ios",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "app.bridee.android",
@@ -29,7 +33,24 @@
     },
     "scheme": "bridee",
     "plugins": [
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Bridee uses your photos so you can pick a reference photo for virtual try-on, a profile picture, or an image to send in messages.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Bridee needs access to your photos to save your try-on results.",
+          "savePhotosPermission": "Bridee saves your try-on results to your photo library.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      "expo-apple-authentication"
     ],
     "extra": {
       "googleWebClientId": "307192875715-rps1hkvsmmjmtl0ufi905ogbikpqq7lt.apps.googleusercontent.com",
