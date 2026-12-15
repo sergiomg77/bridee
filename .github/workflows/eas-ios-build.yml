@@ -71,7 +71,8 @@ jobs:
       - name: Set up iOS signing (certificate and provisioning profile)
         # `eas build --non-interactive` can't create a distribution certificate, only
         # reuse one. `credentials:configure-build` can, but only in interactive mode, so
-        # run it in a pseudo-terminal and accept each default with Enter. It signs in to
+        # run it in a pseudo-terminal and accept each default with Enter (a new account has
+        # no certificate yet, so the defaults create one). It signs in to
         # Apple with the API key, and reuses what EAS already has on later runs.
         timeout-minutes: 10
         env:
@@ -82,7 +83,8 @@ jobs:
           EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           EXPO_APPLE_TEAM_TYPE: ${{ vars.APPLE_TEAM_TYPE || 'INDIVIDUAL' }}
         run: |
-          yes '' | script -qefc "eas credentials:configure-build --platform ios --profile production" /dev/null
+          # Press Enter every 3 seconds for up to 3 minutes.
+          (for i in $(seq 60); do sleep 3; echo; done) | script -qefc "eas credentials:configure-build --platform ios --profile production" /dev/null
       - name: Point the TestFlight submission at the API key and the app
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
