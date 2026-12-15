@@ -68,6 +68,21 @@ jobs:
         run: |
           printf '%s\n' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc_api_key.p8"
           chmod 600 "$RUNNER_TEMP/asc_api_key.p8"
+      - name: Set up iOS signing (certificate and provisioning profile)
+        # `eas build --non-interactive` can't create a distribution certificate, only
+        # reuse one. `credentials:configure-build` can, but only in interactive mode, so
+        # run it in a pseudo-terminal and accept each default with Enter. It signs in to
+        # Apple with the API key, and reuses what EAS already has on later runs.
+        timeout-minutes: 10
+        env:
+          CI: ""
+          EXPO_ASC_API_KEY_PATH: ${{ runner.temp }}/asc_api_key.p8
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          EXPO_APPLE_TEAM_TYPE: ${{ vars.APPLE_TEAM_TYPE || 'INDIVIDUAL' }}
+        run: |
+          yes '' | script -qefc "eas credentials:configure-build --platform ios --profile production" /dev/null
       - name: Point the TestFlight submission at the API key and the app
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
