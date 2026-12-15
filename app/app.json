@@ -16,7 +16,8 @@
       "bundleIdentifier": "app.bridee.ios",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "app.bridee.android",
@@ -48,7 +49,8 @@
           "savePhotosPermission": "Bridee saves your try-on results to your photo library.",
           "isAccessMediaLocationEnabled": false
         }
-      ]
+      ],
+      "expo-apple-authentication"
     ],
     "extra": {
       "googleWebClientId": "307192875715-rps1hkvsmmjmtl0ufi905ogbikpqq7lt.apps.googleusercontent.com",

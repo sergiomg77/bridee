@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,7 +7,13 @@ import AuthToggleTabs from '../../components/auth/AuthToggleTabs';
 import AuthFormFields from '../../components/auth/AuthFormFields';
 import SocialLoginButtons from '../../components/auth/SocialLoginButtons';
 import EmailConfirmationView from '../../components/auth/EmailConfirmationView';
-import { signIn, signUp, signInWithGoogle, signInWithApple } from '../../services/auth/authService';
+import {
+  signIn,
+  signUp,
+  signInWithGoogle,
+  signInWithApple,
+  isAppleSignInAvailable,
+} from '../../services/auth/authService';
 import { getLocale, setLanguage } from '../../i18n';
 import logger from '../../lib/logger';
 import { AuthMode } from '../../types/auth';
@@ -20,6 +26,17 @@ export default function AuthScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [locale, setLocale] = useState<'vi' | 'en'>(getLocale());
+  const [appleAvailable, setAppleAvailable] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    isAppleSignInAvailable().then((available) => {
+      if (active) setAppleAvailable(available);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function clearError() {
     setErrorMessage(null);
@@ -137,6 +154,7 @@ export default function AuthScreen() {
               loading={loading}
               onGooglePress={handleGooglePress}
               onApplePress={handleApplePress}
+              showApple={appleAvailable}
             />
           </>
         )}

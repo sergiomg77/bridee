@@ -1,16 +1,19 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import * as AppleAuthentication from 'expo-apple-authentication';
 
 interface SocialLoginButtonsProps {
   loading: boolean;
   onGooglePress: () => void;
   onApplePress: () => void;
+  showApple: boolean;
 }
 
 export default function SocialLoginButtons({
   loading,
   onGooglePress,
   onApplePress,
+  showApple,
 }: SocialLoginButtonsProps) {
   return (
     <View>
@@ -29,16 +32,17 @@ export default function SocialLoginButtons({
         <Text style={styles.socialButtonText}>Continue with Google</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity
-        style={[styles.socialButton, styles.appleButton, loading && styles.disabled]}
-        onPress={onApplePress}
-        disabled={loading}
-        activeOpacity={0.8}
-      >
-        <Text style={[styles.socialButtonText, styles.appleButtonText]}>
-          Continue with Apple
-        </Text>
-      </TouchableOpacity>
+      {showApple ? (
+        <View style={loading && styles.disabled} pointerEvents={loading ? 'none' : 'auto'}>
+          <AppleAuthentication.AppleAuthenticationButton
+            buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+            buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+            cornerRadius={12}
+            style={styles.appleButton}
+            onPress={onApplePress}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -74,11 +78,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   appleButton: {
-    backgroundColor: '#000000',
-    borderColor: '#000000',
-  },
-  appleButtonText: {
-    color: '#FFFFFF',
+    height: 52,
+    width: '100%',
+    marginBottom: 12,
   },
   disabled: {
     opacity: 0.6,

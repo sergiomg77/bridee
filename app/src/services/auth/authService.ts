@@ -1,6 +1,9 @@
 import { Session } from '@supabase/supabase-js';
 import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
+import { Platform } from 'react-native';
 
 import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
@@ -133,12 +136,83 @@ export async function getCurrentUserEmail(): Promise<string | null> {
   return data.session?.user.email ?? null;
 }
 
+export async function isAppleSignInAvailable(): Promise<boolean> {
+  if (Platform.OS !== 'ios') {
+    return false;
+  }
+  try {
+    return await AppleAuthentication.isAvailableAsync();
+  } catch (err) {
+    logger.error('isAppleSignInAvailable failed', err);
+    return false;
+  }
+}
+
+function isAppleCancel(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    (err as { code: unknown }).code === 'ERR_REQUEST_CANCELED'
+  );
+}
+
 export async function signInWithApple(): Promise<AuthResult> {
   try {
     logger.info('signInWithApple called');
-    // TODO: Apple Sign In integration
+
+    // Apple puts the SHA-256 of this nonce in the identity token; Supabase checks it
+    // against the raw nonce so a stolen token can't be replayed.
+    const rawNonce = Crypto.randomUUID();
+    const hashedNonce = await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      rawNonce,
+    );
+
+    const credential = await AppleAuthentication.signInAsync({
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+      ],
+      nonce: hashedNonce,
+    });
+
+    if (!credential.identityToken) {
+      logger.error('signInWithApple: no identity token returned');
+      return { data: null, error: new Error('Apple did not return an identity token.') };
+    }
+
+    const { data, error } = await supabase.auth.signInWithIdToken({
+      provider: 'apple',
+      token: credential.identityToken,
+      nonce: rawNonce,
+    });
+
+    if (error) {
+      logger.error('signInWithApple: signInWithIdToken failed', error);
+      return { data: null, error };
+    }
+
+    // Apple only sends the name on the very first sign-in, so keep it on the auth user.
+    const fullName = [credential.fullName?.givenName, credential.fullName?.familyName]
+      .filter(Boolean)
+      .join(' ');
+    if (fullName) {
+      const { error: updateError } = await supabase.auth.updateUser({
+        data: { full_name: fullName },
+      });
+      if (updateError) {
+        logger.error('signInWithApple: saving name failed', updateError);
+      }
+    }
+
+    logger.info('signInWithApple: success', { userId: data.user?.id });
     return { data: null, error: null };
   } catch (err) {
+    if (isAppleCancel(err)) {
+      logger.info('signInWithApple: user cancelled');
+      return { data: null, error: null };
+    }
     const error = err instanceof Error ? err : new Error('Apple sign in failed.');
     logger.error('signInWithApple failed', error);
     return { data: null, error };
