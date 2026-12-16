@@ -13,7 +13,7 @@ export interface LabDefaults {
   engine: TryOnEngine;
   model: string;
   aspectRatio: string;
-  suggestedModels: string[];
+  models: string[];
   aspectRatios: string[];
   maxDressImages: number;
 }
