@@ -11,7 +11,8 @@ import type { ImageOutput, TryOnInput } from '../types/tryon';
 export type TryOnEngine = 'gemini' | 'vto';
 
 const ENGINE: TryOnEngine = process.env.BRIDEE_TRYON_ENGINE === 'vto' ? 'vto' : 'gemini';
-const GEMINI_MODEL = process.env.BRIDEE_TRYON_MODEL ?? 'gemini-3-pro-image';
+// gemini-2.5-flash-image: about $0.04 per try-on vs $0.14 on gemini-3-pro-image (Arturo's choice, 2026-12-16).
+const GEMINI_MODEL = process.env.BRIDEE_TRYON_MODEL ?? 'gemini-2.5-flash-image';
 // Portrait output so the whole gown fits; wedding dresses look wrong in square crops.
 const ASPECT_RATIO = process.env.BRIDEE_TRYON_ASPECT_RATIO ?? '3:4';
 // Max extra views of the same dress to send alongside the main photo.
