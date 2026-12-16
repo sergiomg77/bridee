@@ -82,8 +82,7 @@ export default function ReferencePhotoScreen({ route, navigation }: Props) {
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [3, 4],
+      allowsEditing: false, // iOS crop is always square and cuts off long dresses; keep the full photo
       quality: 0.8,
       base64: true,
     });
