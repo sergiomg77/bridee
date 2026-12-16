@@ -13,9 +13,18 @@ const googleAuthOptions = process.env.BRIDEE_GCP_CREDENTIALS_JSON
   ? { credentials: JSON.parse(process.env.BRIDEE_GCP_CREDENTIALS_JSON) as Record<string, unknown> }
   : undefined;
 
+// Regional client: virtual-try-on-001 (legacy try-on engine).
 export const ai = new GoogleGenAI({
   vertexai: true,
   project,
   location,
+  googleAuthOptions,
+});
+
+// Gemini image models on Vertex AI are served from the global endpoint.
+export const aiImage = new GoogleGenAI({
+  vertexai: true,
+  project,
+  location: process.env.BRIDEE_GCP_IMAGE_REGION ?? 'global',
   googleAuthOptions,
 });
