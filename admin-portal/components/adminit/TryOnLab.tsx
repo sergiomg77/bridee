@@ -74,7 +74,7 @@ export default function TryOnLab() {
       productionPromptRef.current = data.prompt;
       setProductionPrompt(data.prompt);
       setEngine(data.engine);
-      setModel(data.model);
+      setModel(data.models.includes(data.model) ? data.model : (data.models[0] ?? ''));
       setAspectRatio(data.aspectRatio);
       const draft = window.localStorage.getItem(PROMPT_DRAFT_KEY);
       setPrompt(draft ?? data.prompt);

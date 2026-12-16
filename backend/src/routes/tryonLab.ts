@@ -21,9 +21,8 @@ const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ASPECT_RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9'];
 const MAX_PROMPT_LENGTH = 20000;
 
-// The only Gemini models the lab may run: the one production uses plus the ones listed here.
-const EXTRA_MODELS = ['gemini-2.5-flash-image'];
-const ALLOWED_MODELS = Array.from(new Set([TRYON_DEFAULTS.model, ...EXTRA_MODELS]));
+// The only Gemini models the lab may run (Arturo's choice, 2026-12-16). Production's model is unaffected.
+const ALLOWED_MODELS = ['gemini-2.5-flash-image'];
 
 function isImage(value: unknown): value is ImageInput {
   if (typeof value !== 'object' || value === null) return false;
