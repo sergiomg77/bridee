@@ -1,7 +1,11 @@
 import { supabase } from '../lib/supabase';
 import { logger } from '../lib/logger';
-import { downloadFileAsBase64, uploadBase64File } from '../services/storageService';
+import { downloadImage, uploadBase64File } from '../services/storageService';
 import { processTryOn } from '../services/tryonService';
+import type { DressSpec } from '../types/tryon';
+
+const DRESS_SPEC_COLUMNS =
+  'title, silhouette, neckline, sleeve, back_style, length, train, color_name, fabric, details';
 
 // v3 tryon_queue row shape (untyped client — cast as needed)
 interface TryOnJob {
@@ -63,7 +67,7 @@ export async function pollTryOnQueue(): Promise<void> {
       // Resolve dress photo path
       const { data: dressPhotoRow, error: dressErr } = await supabase
         .from('dress_photos')
-        .select('path, is_tryon_eligible')
+        .select('path, is_tryon_eligible, dress_id')
         .eq('id', job.dress_photo_id)
         .single();
 
@@ -71,7 +75,7 @@ export async function pollTryOnQueue(): Promise<void> {
         throw new Error(`Dress photo not found: ${dressErr?.message ?? 'no row'}`);
       }
 
-      const dressPhotoTyped = dressPhotoRow as { path: string; is_tryon_eligible: boolean };
+      const dressPhotoTyped = dressPhotoRow as { path: string; is_tryon_eligible: boolean; dress_id: string };
       if (!dressPhotoTyped.is_tryon_eligible) {
         throw new Error(`Dress photo ${job.dress_photo_id} is not marked as try-on eligible`);
       }
@@ -79,21 +83,53 @@ export async function pollTryOnQueue(): Promise<void> {
       const dressPath = dressPhotoTyped.path;
       logger.info(`Job ${job.id}: dress photo path = ${dressPath}`);
 
-      // Download both photos
-      logger.info(`Job ${job.id}: downloading photos...`);
-      const [referenceBase64, dressBase64] = await Promise.all([
-        downloadFileAsBase64('tryon-photos', referencePath),
-        downloadFileAsBase64('dress-photos', dressPath),
+      // Catalogue facts + other views of the same dress, so the AI cannot guess length or slits
+      const [{ data: dressRow, error: dressSpecErr }, { data: otherPhotoRows, error: otherErr }] =
+        await Promise.all([
+          supabase.from('dresses').select(DRESS_SPEC_COLUMNS).eq('id', dressPhotoTyped.dress_id).single(),
+          supabase
+            .from('dress_photos')
+            .select('path')
+            .eq('dress_id', dressPhotoTyped.dress_id)
+            .neq('id', job.dress_photo_id)
+            .order('sort_order', { ascending: true })
+            .limit(2),
+        ]);
+
+      if (dressSpecErr) {
+        logger.warn(`Job ${job.id}: could not read dress details, continuing with photos only — ${dressSpecErr.message}`);
+      }
+      if (otherErr) {
+        logger.warn(`Job ${job.id}: could not list other dress photos — ${otherErr.message}`);
+      }
+
+      const extraPaths = ((otherPhotoRows ?? []) as Array<{ path: string }>).map((r) => r.path);
+
+      // Download all photos in parallel
+      logger.info(`Job ${job.id}: downloading photos (${1 + extraPaths.length} dress view(s))...`);
+      const [person, ...dressImages] = await Promise.all([
+        downloadImage('tryon-photos', referencePath),
+        downloadImage('dress-photos', dressPath),
+        ...extraPaths.map((p) => downloadImage('dress-photos', p)),
       ]);
 
       // Run AI try-on
       logger.info(`Job ${job.id}: running virtual try-on...`);
-      const resultBase64 = await processTryOn(referenceBase64, dressBase64);
+      const { data: result, error: tryOnError } = await processTryOn({
+        person,
+        dressImages,
+        dress: (dressRow as DressSpec | null) ?? null,
+      });
+
+      if (tryOnError || !result) {
+        throw new Error(tryOnError ?? 'Try-on returned no result');
+      }
 
       // Upload result
-      const resultPath = `results/${job.id}.jpg`;
+      const ext = result.mimeType === 'image/png' ? 'png' : 'jpg';
+      const resultPath = `results/${job.id}.${ext}`;
       logger.info(`Job ${job.id}: uploading result to ${resultPath}`);
-      await uploadBase64File('tryon-photos', resultPath, resultBase64, 'image/jpeg');
+      await uploadBase64File('tryon-photos', resultPath, result.base64, result.mimeType);
 
       // Mark completed
       await supabase
