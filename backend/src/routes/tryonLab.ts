@@ -19,11 +19,11 @@ const router = Router();
 
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ASPECT_RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9'];
-const MODEL_PATTERN = /^[a-z0-9][a-z0-9.\-]{1,80}$/;
 const MAX_PROMPT_LENGTH = 20000;
 
-// Model ids offered as suggestions in the lab. Any Vertex Gemini image model id is accepted.
-const SUGGESTED_MODELS = ['gemini-3-pro-image', 'gemini-2.5-flash-image'];
+// The only Gemini models the lab may run: the one production uses plus the ones listed here.
+const EXTRA_MODELS = ['gemini-2.5-flash-image'];
+const ALLOWED_MODELS = Array.from(new Set([TRYON_DEFAULTS.model, ...EXTRA_MODELS]));
 
 function isImage(value: unknown): value is ImageInput {
   if (typeof value !== 'object' || value === null) return false;
@@ -52,7 +52,7 @@ router.get('/defaults', adminOnly, (req, res) => {
       engine: TRYON_DEFAULTS.engine,
       model: TRYON_DEFAULTS.model,
       aspectRatio: TRYON_DEFAULTS.aspectRatio,
-      suggestedModels: SUGGESTED_MODELS,
+      models: ALLOWED_MODELS,
       aspectRatios: ASPECT_RATIOS,
       maxDressImages: MAX_DRESS_IMAGES,
     },
@@ -88,8 +88,8 @@ router.post('/run', adminOnly, async (req, res) => {
       res.status(400).json({ data: null, error: `prompt is required (max ${MAX_PROMPT_LENGTH} characters)` });
       return;
     }
-    if (typeof model !== 'string' || !MODEL_PATTERN.test(model)) {
-      res.status(400).json({ data: null, error: 'model must be a Vertex model id, e.g. gemini-3-pro-image' });
+    if (typeof model !== 'string' || !ALLOWED_MODELS.includes(model)) {
+      res.status(400).json({ data: null, error: `model must be one of ${ALLOWED_MODELS.join(', ')}` });
       return;
     }
     if (typeof aspectRatio !== 'string' || !ASPECT_RATIOS.includes(aspectRatio)) {

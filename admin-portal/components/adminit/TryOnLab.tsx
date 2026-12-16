@@ -152,7 +152,7 @@ export default function TryOnLab() {
     const token = await getToken();
     if (!token) return;
 
-    const snapshot = { engine, model: model.trim(), aspectRatio, prompt };
+    const snapshot = { engine, model, aspectRatio, prompt };
     const startedAt = new Date();
     if (running === 0) {
       timerStart.current = Date.now();
@@ -229,19 +229,19 @@ export default function TryOnLab() {
               </select>
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Model id</label>
-              <input
-                list="tryon-lab-models"
+              <label className="block text-xs text-gray-400 mb-1">Model</label>
+              <select
                 value={model}
                 disabled={engine === 'vto'}
                 onChange={(e) => setModel(e.target.value)}
                 className={`${inputClass} disabled:bg-gray-50 disabled:text-gray-300`}
-              />
-              <datalist id="tryon-lab-models">
-                {defaults.suggestedModels.map((m) => (
-                  <option key={m} value={m} />
+              >
+                {defaults.models.map((m) => (
+                  <option key={m} value={m}>
+                    {m === defaults.model ? `${m} (production)` : m}
+                  </option>
                 ))}
-              </datalist>
+              </select>
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Aspect ratio</label>
