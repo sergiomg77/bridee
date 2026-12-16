@@ -59,6 +59,8 @@ export function buildTryOnPrompt(dress: DressSpec | null, dressImageCount: numbe
     'Virtual try-on for a bridal boutique. Dress the bride in exactly this wedding dress.',
     imageGuide,
     '',
+    'IMPORTANT: Completely REPLACE whatever the bride is wearing in image 1. Ignore the length, hemline, shape, slits and style of her current clothes; they must not influence the result in any way. Take the dress ONLY from the dress photos.',
+    '',
     'The dress must be an exact copy of the reference. This is a real dress for sale, so any change misleads the bride:',
     '- Keep the exact length and hemline. Do not shorten or lengthen the skirt.',
     hasSlit
@@ -78,7 +80,7 @@ export function buildTryOnPrompt(dress: DressSpec | null, dressImageCount: numbe
 
   lines.push(
     '',
-    'Keep the bride the same person: same face, skin tone, hair, body shape and proportions. Natural, realistic standing pose.',
+    'From image 1 keep only the bride herself: same face, skin tone, hair, body shape and proportions. Natural, realistic standing pose. If her legs or feet are hidden by her current clothes, draw them naturally under the new dress.',
     'Show her full body from head to feet so the whole dress, including the hem and any train, is in frame. Clean, neutral background. Photorealistic.',
   );
 
