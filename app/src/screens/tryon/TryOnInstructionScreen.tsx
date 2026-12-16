@@ -15,6 +15,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
 import { addToTryOnQueue } from '../../services/tryon/tryonService';
+import { t } from '../../i18n';
 
 type Props = {
   navigation: { goBack: () => void };
@@ -171,6 +172,8 @@ export default function TryOnInstructionScreen({ route, navigation }: Props) {
           <Text style={styles.errorText}>{uploadError}</Text>
         ) : null}
 
+        {!submitted ? <Text style={styles.hintText}>{t('tryon.upload_hint')}</Text> : null}
+
         {submitted ? (
           <>
             <View style={styles.successBox}>
@@ -308,6 +311,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#F0F7EE',
     borderRadius: 12,
     padding: 16,
+  },
+  hintText: {
+    fontSize: 13,
+    color: '#666',
+    textAlign: 'center',
+    lineHeight: 19,
+    marginBottom: 12,
   },
   successText: {
     fontSize: 15,
