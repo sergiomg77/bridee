@@ -15,6 +15,7 @@ import marketplaceRouter from './routes/marketplace';
 import vendorsRouter from './routes/vendors';
 import searchRouter from './routes/search';
 import adminRouter from './routes/admin';
+import tryonLabRouter from './routes/tryonLab';
 import healthRouter from './routes/health';
 import { auth } from './middleware/auth';
 
@@ -30,6 +31,9 @@ app.use((req, res, next) => {
   console.log(`[REQUEST] ${req.method} ${req.path} — origin: ${req.headers.origin}`);
   next();
 });
+// Admin try-on lab posts up to 4 photos at once, so it gets a bigger body limit.
+// Mounted before the 10 MB parser, and auth runs before parsing so only signed-in users can send big bodies.
+app.use('/api/admin/tryon-lab', auth, express.json({ limit: '25mb' }), tryonLabRouter);
 app.use(express.json({ limit: '10mb' })); // 10 MB to accommodate base64 reference photo uploads
 
 app.use('/health', healthRouter);

@@ -8,23 +8,39 @@ import type { ImageOutput, TryOnInput } from '../types/tryon';
 //  - gemini (default): Gemini image model guided by the dress photos AND the catalogue facts,
 //    with explicit "do not change the dress" rules. Fixes dresses being shortened or given slits.
 //  - vto: legacy virtual-try-on-001 (Google lists it for shutdown on 2027-01-20). Kept as a fallback.
-type TryOnEngine = 'gemini' | 'vto';
+export type TryOnEngine = 'gemini' | 'vto';
 
 const ENGINE: TryOnEngine = process.env.BRIDEE_TRYON_ENGINE === 'vto' ? 'vto' : 'gemini';
 const GEMINI_MODEL = process.env.BRIDEE_TRYON_MODEL ?? 'gemini-3-pro-image';
 // Portrait output so the whole gown fits; wedding dresses look wrong in square crops.
 const ASPECT_RATIO = process.env.BRIDEE_TRYON_ASPECT_RATIO ?? '3:4';
 // Max extra views of the same dress to send alongside the main photo.
-const MAX_DRESS_IMAGES = 3;
+export const MAX_DRESS_IMAGES = 3;
+
+// Settings production uses right now (env vars on Railway). The admin try-on lab shows these.
+export const TRYON_DEFAULTS = {
+  engine: ENGINE,
+  model: GEMINI_MODEL,
+  aspectRatio: ASPECT_RATIO,
+} as const;
+
+// Overrides for the admin try-on lab. Production calls processTryOn without them.
+export interface TryOnOverrides {
+  engine?: TryOnEngine;
+  model?: string;
+  aspectRatio?: string;
+  prompt?: string;
+}
 
 interface ServiceResult<T> {
   data: T | null;
   error: string | null;
 }
 
-async function runGemini(input: TryOnInput): Promise<ServiceResult<ImageOutput>> {
+async function runGemini(input: TryOnInput, overrides: TryOnOverrides): Promise<ServiceResult<ImageOutput>> {
+  const model = overrides.model ?? GEMINI_MODEL;
   const dressImages = input.dressImages.slice(0, MAX_DRESS_IMAGES);
-  const prompt = buildTryOnPrompt(input.dress, dressImages.length);
+  const prompt = overrides.prompt ?? buildTryOnPrompt(input.dress, dressImages.length);
 
   const parts: Part[] = [
     { inlineData: { data: input.person.base64, mimeType: input.person.mimeType } },
@@ -32,14 +48,14 @@ async function runGemini(input: TryOnInput): Promise<ServiceResult<ImageOutput>>
     { text: prompt },
   ];
 
-  logger.info(`Calling ${GEMINI_MODEL} with ${dressImages.length} dress image(s)...`);
+  logger.info(`Calling ${model} with ${dressImages.length} dress image(s)...`);
 
   const response = await aiImage.models.generateContent({
-    model: GEMINI_MODEL,
+    model,
     contents: [{ role: 'user', parts }],
     config: {
       responseModalities: ['IMAGE'],
-      imageConfig: { aspectRatio: ASPECT_RATIO },
+      imageConfig: { aspectRatio: overrides.aspectRatio ?? ASPECT_RATIO },
       safetySettings: [
         { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
         { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
@@ -55,7 +71,7 @@ async function runGemini(input: TryOnInput): Promise<ServiceResult<ImageOutput>>
 
   if (!data) {
     const reason = candidate?.finishReason ?? response.promptFeedback?.blockReason ?? 'unknown';
-    return { data: null, error: `${GEMINI_MODEL} returned no image (reason: ${reason})` };
+    return { data: null, error: `${model} returned no image (reason: ${reason})` };
   }
 
   return { data: { base64: data, mimeType: imagePart?.inlineData?.mimeType ?? 'image/png' }, error: null };
@@ -84,12 +100,16 @@ async function runVto(input: TryOnInput): Promise<ServiceResult<ImageOutput>> {
   return { data: { base64: data, mimeType: 'image/jpeg' }, error: null };
 }
 
-export async function processTryOn(input: TryOnInput): Promise<ServiceResult<ImageOutput>> {
+export async function processTryOn(
+  input: TryOnInput,
+  overrides: TryOnOverrides = {},
+): Promise<ServiceResult<ImageOutput>> {
+  const engine = overrides.engine ?? ENGINE;
   try {
-    return ENGINE === 'vto' ? await runVto(input) : await runGemini(input);
+    return engine === 'vto' ? await runVto(input) : await runGemini(input, overrides);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    logger.error(`Try-on engine "${ENGINE}" failed`, err);
+    logger.error(`Try-on engine "${engine}" failed`, err);
     return { data: null, error: message };
   }
 }
