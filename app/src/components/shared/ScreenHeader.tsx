@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { navigationRef } from '../../navigation/navigationRef';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = {
   title: string;
@@ -47,21 +48,21 @@ export default function ScreenHeader({
       <View style={styles.icons}>
         {showFilter && (
           <TouchableOpacity style={styles.iconButton} onPress={onFilterPress} activeOpacity={0.7}>
-            <Ionicons name="options-outline" size={22} color="#333" />
+            <Ionicons name="options-outline" size={20} color={colors.text} />
           </TouchableOpacity>
         )}
         {showSearch && (
           <TouchableOpacity style={styles.iconButton} onPress={handleSearchPress} activeOpacity={0.7}>
-            <Ionicons name="search-outline" size={22} color="#333" />
+            <Ionicons name="search-outline" size={20} color={colors.text} />
           </TouchableOpacity>
         )}
         {showMessages && (
           <TouchableOpacity style={styles.iconButton} onPress={handleMessagesPress} activeOpacity={0.7}>
-            <Ionicons name="chatbubble-outline" size={22} color="#333" />
+            <Ionicons name="chatbubble-outline" size={20} color={colors.text} />
           </TouchableOpacity>
         )}
         <TouchableOpacity style={styles.iconButton} onPress={handleUserPress} activeOpacity={0.7}>
-          <Ionicons name="person-circle-outline" size={24} color="#333" />
+          <Ionicons name="person-circle-outline" size={22} color={colors.text} />
         </TouchableOpacity>
       </View>
     </View>
@@ -73,22 +74,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 14,
+    backgroundColor: colors.canvas,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#333',
+    fontSize: 30,
+    fontFamily: fonts.serif600,
+    letterSpacing: -0.75,
+    color: colors.text,
+    flexShrink: 1,
   },
   icons: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   iconButton: {
-    marginLeft: 16,
+    width: 38,
+    height: 38,
+    marginLeft: 8,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceGlass,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
 });

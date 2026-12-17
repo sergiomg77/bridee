@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, View, Text, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -55,6 +56,7 @@ import type {
   ProfileStackParamList,
   RootStackParamList,
 } from '../types/navigation';
+import { colors, fonts, radii, shadows } from '../theme';
 
 const AuthNav = createStackNavigator<AuthStackParamList>();
 const DiscoverNav = createStackNavigator<DiscoverStackParamList>();
@@ -186,26 +188,40 @@ const TAB_ICONS: Record<keyof AppTabParamList, { active: TabIconName; inactive: 
 };
 
 function MainTabs() {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarButtonTestID: `tab-${route.name}`,
-        tabBarActiveTintColor: '#E53935',
-        tabBarInactiveTintColor: '#999',
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
-          borderTopColor: '#F0F0F0',
-          borderTopWidth: 1,
+          position: 'relative',
+          height: 68,
+          marginHorizontal: 16,
+          marginBottom: Math.max(insets.bottom, 12),
+          paddingTop: 8,
+          paddingBottom: 6,
+          borderRadius: radii.pill,
+          borderTopWidth: 0,
+          borderWidth: 1,
+          borderColor: colors.borderGlass,
+          backgroundColor: colors.surfaceGlass,
+          ...shadows.floating,
         },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '500',
-        },
-        tabBarIcon: ({ focused, color, size }) => {
+        tabBarSafeAreaInsets: { bottom: 0 },
+        tabBarLabel: ({ focused, color, children }) => (
+          <View style={styles.tabLabelWrap}>
+            <Text style={[styles.tabLabel, { color }, focused && styles.tabLabelActive]}>{children}</Text>
+            <View style={[styles.tabDot, focused && styles.tabDotActive]} />
+          </View>
+        ),
+        tabBarIcon: ({ focused, color }) => {
           const icons = TAB_ICONS[route.name as keyof AppTabParamList];
           const iconName = focused ? icons.active : icons.inactive;
-          return <Ionicons name={iconName} size={size} color={color} />;
+          return <Ionicons name={iconName} size={22} color={color} />;
         },
       })}
     >
@@ -241,7 +257,7 @@ export function AppStack() {
   if (onboardingDone === null) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#C9A96E" />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -275,8 +291,28 @@ export function AppStack() {
 const styles = StyleSheet.create({
   loading: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  tabLabelWrap: {
+    alignItems: 'center',
+  },
+  tabLabel: {
+    fontFamily: fonts.sans500,
+    fontSize: 10,
+  },
+  tabLabelActive: {
+    fontFamily: fonts.sans600,
+  },
+  tabDot: {
+    width: 4,
+    height: 4,
+    marginTop: 3,
+    borderRadius: radii.pill,
+    backgroundColor: 'transparent',
+  },
+  tabDotActive: {
+    backgroundColor: colors.accent,
   },
 });

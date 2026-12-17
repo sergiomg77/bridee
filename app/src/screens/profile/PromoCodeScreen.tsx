@@ -17,6 +17,7 @@ import { redeemPromo } from '../../services/profile/profileService';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'PromoCodeScreen'>;
 
@@ -51,7 +52,7 @@ export default function PromoCodeScreen({ navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('promo_code.title')}</Text>
         <View style={styles.headerSpacer} />
@@ -63,7 +64,7 @@ export default function PromoCodeScreen({ navigation }: Props) {
       >
         <View style={styles.content}>
           <View style={styles.iconRow}>
-            <Ionicons name="pricetag-outline" size={56} color="#C9A96E" />
+            <Ionicons name="pricetag-outline" size={56} color={colors.accent} />
           </View>
 
           <View style={styles.inputRow}>
@@ -76,7 +77,7 @@ export default function PromoCodeScreen({ navigation }: Props) {
                 setErrorMessage(null);
               }}
               placeholder={t('promo_code.placeholder')}
-              placeholderTextColor="#BBB"
+              placeholderTextColor={colors.textFaint}
               autoCapitalize="characters"
               autoCorrect={false}
               returnKeyType="done"
@@ -89,7 +90,7 @@ export default function PromoCodeScreen({ navigation }: Props) {
               activeOpacity={0.85}
             >
               {applying ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.white} />
               ) : (
                 <Text style={styles.applyText}>{t('promo_code.apply')}</Text>
               )}
@@ -98,14 +99,14 @@ export default function PromoCodeScreen({ navigation }: Props) {
 
           {successMessage ? (
             <View style={styles.feedbackRow}>
-              <Ionicons name="checkmark-circle" size={20} color="#4CAF50" />
+              <Ionicons name="checkmark-circle" size={20} color={colors.success} />
               <Text style={styles.successText}>{successMessage}</Text>
             </View>
           ) : null}
 
           {errorMessage ? (
             <View style={styles.feedbackRow}>
-              <Ionicons name="close-circle" size={20} color="#E53935" />
+              <Ionicons name="close-circle" size={20} color={colors.accent} />
               <Text style={styles.errorText}>{errorMessage}</Text>
             </View>
           ) : null}
@@ -118,7 +119,7 @@ export default function PromoCodeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -130,12 +131,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#333' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: fonts.sans600, color: colors.text },
   headerSpacer: { width: 40 },
 
   content: {
@@ -153,27 +154,27 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#E0E0E0',
-    borderRadius: 12,
+    borderColor: colors.border,
+    borderRadius: radii.card,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: fonts.sans600,
+    color: colors.text,
     letterSpacing: 2,
   },
   applyButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 20,
     justifyContent: 'center',
     alignItems: 'center',
     minWidth: 80,
   },
   applyDisabled: { opacity: 0.4 },
-  applyText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
+  applyText: { color: colors.white, fontFamily: fonts.sans700, fontSize: 15 },
 
   feedbackRow: {
     flexDirection: 'row',
@@ -182,6 +183,6 @@ const styles = StyleSheet.create({
     marginTop: 16,
     alignSelf: 'flex-start',
   },
-  successText: { fontSize: 14, color: '#4CAF50', fontWeight: '500' },
-  errorText: { fontSize: 14, color: '#E53935', fontWeight: '500' },
+  successText: { fontSize: 14, color: colors.success, fontFamily: fonts.sans500 },
+  errorText: { fontSize: 14, color: colors.error, fontFamily: fonts.sans500 },
 });

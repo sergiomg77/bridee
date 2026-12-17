@@ -19,6 +19,7 @@ import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
 import { fetchTryOnResults, markResultAsSeen, createSignedUrl, TryOnResult } from '../../services/tryon/tryonResultService';
 import { TryOnStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<TryOnStackParamList, 'TryOnResultsScreen'>;
 
@@ -92,7 +93,7 @@ export default function TryOnResultsScreen({ navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View style={styles.centered}>
@@ -100,7 +101,7 @@ export default function TryOnResultsScreen({ navigation }: Props) {
         </View>
       ) : results.length === 0 ? (
         <View style={styles.centered}>
-          <Ionicons name="sparkles-outline" size={48} color="#DDD" />
+          <Ionicons name="sparkles-outline" size={48} color={colors.textFaint} />
           <Text style={styles.emptyTitle}>No try-ons yet</Text>
           <Text style={styles.emptySubtitle}>
             Find a dress and tap Try it on to get started.
@@ -140,7 +141,7 @@ export default function TryOnResultsScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -153,11 +154,11 @@ const styles = StyleSheet.create({
   },
   card: {
     width: CARD_WIDTH,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     overflow: 'hidden',
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 8,
@@ -170,7 +171,7 @@ const styles = StyleSheet.create({
   imagePlaceholder: {
     width: '100%',
     height: CARD_WIDTH * 1.3,
-    backgroundColor: '#F0EDE8',
+    backgroundColor: colors.surfaceMuted,
   },
   unseenBadge: {
     position: 'absolute',
@@ -178,10 +179,10 @@ const styles = StyleSheet.create({
     right: 8,
     width: 10,
     height: 10,
-    borderRadius: 5,
-    backgroundColor: '#E53935',
+    borderRadius: radii.pill,
+    backgroundColor: colors.accent,
     borderWidth: 1.5,
-    borderColor: '#FFFFFF',
+    borderColor: colors.white,
   },
   centered: {
     flex: 1,
@@ -190,20 +191,22 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   errorText: {
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#CC3333',
+    color: colors.error,
     textAlign: 'center',
   },
   emptyTitle: {
     fontSize: 20,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: fonts.serif600,
+    color: colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   emptySubtitle: {
+    fontFamily: fonts.sans400,
     fontSize: 14,
-    color: '#999',
+    color: colors.textMuted,
     textAlign: 'center',
   },
 });

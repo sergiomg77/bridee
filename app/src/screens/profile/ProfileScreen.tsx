@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
 import { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'ProfileScreen'>;
 
@@ -89,7 +90,7 @@ export default function ProfileScreen({ navigation }: Props) {
           onPress={() => navigation.getParent()?.goBack()}
           activeOpacity={0.7}
         >
-          <Ionicons name="close" size={24} color="#333" />
+          <Ionicons name="close" size={24} color={colors.text} />
         </TouchableOpacity>
       </View>
 
@@ -97,7 +98,7 @@ export default function ProfileScreen({ navigation }: Props) {
         {/* Avatar + email */}
         <View style={styles.heroSection}>
           <View style={styles.avatarCircle}>
-            <Ionicons name="person" size={40} color="#C9A96E" />
+            <Ionicons name="person" size={40} color={colors.accent} />
           </View>
           {email && <Text style={styles.emailText}>{email}</Text>}
         </View>
@@ -112,13 +113,13 @@ export default function ProfileScreen({ navigation }: Props) {
               activeOpacity={0.7}
             >
               <View style={styles.menuIconWrap}>
-                <Ionicons name={item.icon} size={22} color="#C9A96E" />
+                <Ionicons name={item.icon} size={22} color={colors.accent} />
               </View>
               <View style={styles.menuText}>
                 <Text style={styles.menuLabel}>{item.label}</Text>
                 <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#CCC" />
+              <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
             </TouchableOpacity>
           ))}
         </View>
@@ -128,7 +129,7 @@ export default function ProfileScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAFA' },
+  container: { flex: 1, backgroundColor: colors.canvas },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -136,34 +137,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: '#333' },
+  headerTitle: { fontSize: 20, fontFamily: fonts.serif700, color: colors.text },
   closeButton: { padding: 4 },
   heroSection: {
     alignItems: 'center',
     paddingVertical: 28,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   avatarCircle: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#F5EFE6',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
-  emailText: { fontSize: 14, color: '#888' },
+  emailText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted },
   menuList: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     marginTop: 20,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#F0F0F0',
+    borderColor: colors.border,
   },
   menuRow: {
     flexDirection: 'row',
@@ -171,19 +172,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F5F5F5',
+    borderBottomColor: colors.border,
   },
   menuRowLast: { borderBottomWidth: 0 },
   menuIconWrap: {
     width: 38,
     height: 38,
-    borderRadius: 10,
-    backgroundColor: '#FBF4EA',
+    borderRadius: radii.card,
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
   },
   menuText: { flex: 1 },
-  menuLabel: { fontSize: 15, fontWeight: '600', color: '#333', marginBottom: 2 },
-  menuSubtitle: { fontSize: 12, color: '#AAA' },
+  menuLabel: { fontSize: 15, fontFamily: fonts.sans600, color: colors.text, marginBottom: 2 },
+  menuSubtitle: { fontFamily: fonts.sans400, fontSize: 12, color: colors.textMuted },
 });

@@ -24,6 +24,7 @@ import { getStorageUrl } from '../../utils/image';
 import { navigationRef } from '../../navigation/navigationRef';
 import type { BoutiqueDress } from '../../types/dress';
 import { ExploreStackParamList } from '../../types/navigation';
+import { colors, fonts, radii, shadows } from '../../theme';
 
 type Props = StackScreenProps<ExploreStackParamList, 'ExploreScreen'>;
 
@@ -212,7 +213,7 @@ export default function ExploreScreen({ navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View style={styles.centered}>
@@ -254,16 +255,15 @@ export default function ExploreScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
   },
   tabRow: {
     flexGrow: 0,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    flexShrink: 0,
+    backgroundColor: colors.canvas,
   },
   tabContent: {
     paddingHorizontal: 12,
@@ -271,23 +271,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tab: {
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: '#F5F5F5',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: radii.pill,
+    backgroundColor: 'transparent',
     marginRight: 4,
   },
   tabActive: {
-    backgroundColor: '#C9A96E',
+    backgroundColor: colors.accent,
+    ...shadows.button,
   },
   tabLabel: {
     fontSize: 13,
-    fontWeight: '500',
-    color: '#666',
+    fontFamily: fonts.sans500,
+    color: colors.textMuted,
   },
   tabLabelActive: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+    color: colors.white,
+    fontFamily: fonts.sans600,
   },
   centered: {
     flex: 1,
@@ -297,25 +298,27 @@ const styles = StyleSheet.create({
     minHeight: 200,
   },
   errorText: {
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#CC3333',
+    color: colors.error,
     textAlign: 'center',
     marginBottom: 16,
   },
   emptyText: {
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#999',
+    color: colors.textMuted,
     textAlign: 'center',
   },
   retryButton: {
     paddingHorizontal: 24,
     paddingVertical: 10,
-    backgroundColor: '#C9A96E',
-    borderRadius: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
   },
   retryText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+    color: colors.white,
+    fontFamily: fonts.sans600,
     fontSize: 14,
   },
   section: {
@@ -329,14 +332,14 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   sectionTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#333',
+    fontSize: 22,
+    fontFamily: fonts.serif600,
+    color: colors.text,
   },
   seeAll: {
     fontSize: 13,
-    color: '#C9A96E',
-    fontWeight: '500',
+    color: colors.accent,
+    fontFamily: fonts.sans500,
   },
   sectionList: {
     paddingHorizontal: 16,
@@ -344,11 +347,11 @@ const styles = StyleSheet.create({
   },
   card: {
     width: CARD_WIDTH,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     overflow: 'hidden',
     marginRight: 4,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 6,
@@ -361,34 +364,35 @@ const styles = StyleSheet.create({
   cardImagePlaceholder: {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
-    backgroundColor: '#F0EDE8',
+    backgroundColor: colors.surfaceMuted,
   },
   dealBadge: {
     position: 'absolute',
     top: 8,
     right: 8,
-    backgroundColor: '#E53935',
-    borderRadius: 6,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
   dealBadgeText: {
-    color: '#FFFFFF',
+    color: colors.white,
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: fonts.sans700,
   },
   cardInfo: {
     padding: 10,
   },
   cardTitle: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: fonts.sans600,
+    color: colors.text,
     marginBottom: 2,
   },
   cardBoutique: {
+    fontFamily: fonts.sans400,
     fontSize: 11,
-    color: '#999',
+    color: colors.textMuted,
     marginBottom: 4,
   },
   priceRow: {
@@ -398,12 +402,13 @@ const styles = StyleSheet.create({
   },
   cardPrice: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#C9A96E',
+    fontFamily: fonts.sans700,
+    color: colors.accent,
   },
   cardOriginalPrice: {
+    fontFamily: fonts.sans400,
     fontSize: 11,
-    color: '#BBB',
+    color: colors.textFaint,
     textDecorationLine: 'line-through',
   },
 });

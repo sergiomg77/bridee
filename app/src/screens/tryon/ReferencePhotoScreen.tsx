@@ -17,6 +17,7 @@ import { getTryOnResultUrl } from '../../lib/supabase';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { ReferencePhoto, ReferencePhotoType } from '../../types/tryon';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = {
   navigation: {
@@ -127,7 +128,7 @@ export default function ReferencePhotoScreen({ route, navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('tryon.reference_title')}</Text>
         <View style={styles.headerSpacer} />
@@ -137,7 +138,7 @@ export default function ReferencePhotoScreen({ route, navigation }: Props) {
         <Text style={styles.bodyText}>{t('tryon.reference_body')}</Text>
 
         {loading ? (
-          <ActivityIndicator color="#C9A96E" size="large" style={{ marginTop: 40 }} />
+          <ActivityIndicator color={colors.accent} size="large" style={{ marginTop: 40 }} />
         ) : (
           <View style={styles.slotsRow}>
             {slots.map((slot) => (
@@ -149,7 +150,7 @@ export default function ReferencePhotoScreen({ route, navigation }: Props) {
                   disabled={slot.uploading}
                 >
                   {slot.uploading ? (
-                    <ActivityIndicator color="#C9A96E" />
+                    <ActivityIndicator color={colors.accent} />
                   ) : slot.signedUrl ? (
                     <Image
                       source={{ uri: slot.signedUrl }}
@@ -158,13 +159,13 @@ export default function ReferencePhotoScreen({ route, navigation }: Props) {
                     />
                   ) : (
                     <View style={styles.photoPlaceholder}>
-                      <Ionicons name="camera-outline" size={36} color="#CCC" />
+                      <Ionicons name="camera-outline" size={36} color={colors.textFaint} />
                     </View>
                   )}
 
                   {slot.photo && !slot.uploading && (
                     <View style={styles.editOverlay}>
-                      <Ionicons name="pencil" size={13} color="#FFFFFF" />
+                      <Ionicons name="pencil" size={13} color={colors.white} />
                       <Text style={styles.editOverlayText}>Change</Text>
                     </View>
                   )}
@@ -201,7 +202,7 @@ export default function ReferencePhotoScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAF8',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -212,21 +213,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle: {
     flex: 1,
     textAlign: 'center',
     fontSize: 17,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: fonts.sans600,
+    color: colors.text,
   },
   headerSpacer: { width: 40 },
 
   body: { flex: 1, padding: 24 },
-  bodyText: { fontSize: 15, color: '#666', textAlign: 'center', lineHeight: 24, marginBottom: 32 },
+  bodyText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted, textAlign: 'center', lineHeight: 24, marginBottom: 32 },
 
   slotsRow: { flexDirection: 'row', justifyContent: 'center', gap: 20 },
   slotCard: { alignItems: 'center', gap: 10 },
@@ -241,12 +242,12 @@ const styles = StyleSheet.create({
   photoPlaceholder: {
     width: 140,
     height: 180,
-    backgroundColor: '#F0EDE8',
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#E8E0D8',
+    borderColor: colors.border,
     borderStyle: 'dashed',
   },
   editOverlay: {
@@ -254,7 +255,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: 'rgba(58,46,43,0.45)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -262,27 +263,27 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   editOverlayText: {
-    color: '#FFFFFF',
+    color: colors.white,
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fonts.sans600,
   },
-  slotLabel: { fontSize: 13, fontWeight: '600', color: '#333' },
-  slotStatus: { fontSize: 12, color: '#C9A96E', fontWeight: '500' },
+  slotLabel: { fontSize: 13, fontFamily: fonts.sans600, color: colors.text },
+  slotStatus: { fontSize: 12, color: colors.accent, fontFamily: fonts.sans500 },
 
   footer: {
     paddingHorizontal: 24,
     paddingBottom: 32,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderTopColor: colors.border,
+    backgroundColor: colors.surface,
   },
   continueButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 14,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 16,
     alignItems: 'center',
   },
   continueButtonDisabled: { opacity: 0.5 },
-  continueButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  continueButtonText: { color: colors.white, fontSize: 16, fontFamily: fonts.sans700 },
 });

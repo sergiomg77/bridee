@@ -19,6 +19,7 @@ import { getTryOnResultUrl } from '../../lib/supabase';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { TryOnJob } from '../../types/tryon';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = {
   navigation: {
@@ -105,10 +106,10 @@ export default function TryOnResultScreen({ route, navigation }: Props) {
 
   function statusColor(status: TryOnJob['status']): string {
     switch (status) {
-      case 'pending': return '#F0A500';
-      case 'processing': return '#2196F3';
-      case 'completed': return '#4CAF50';
-      case 'failed': return '#CC3333';
+      case 'pending': return colors.warning;
+      case 'processing': return colors.info;
+      case 'completed': return colors.success;
+      case 'failed': return colors.error;
     }
   }
 
@@ -152,7 +153,7 @@ export default function TryOnResultScreen({ route, navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('tryon.result_title')}</Text>
         <View style={styles.headerSpacer} />
@@ -160,7 +161,7 @@ export default function TryOnResultScreen({ route, navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View style={styles.centered}>
@@ -182,13 +183,13 @@ export default function TryOnResultScreen({ route, navigation }: Props) {
             <View style={styles.resultPlaceholder}>
               {job.status === 'pending' || job.status === 'processing' ? (
                 <>
-                  <ActivityIndicator color="#C9A96E" size="large" />
+                  <ActivityIndicator color={colors.accent} size="large" />
                   <Text style={styles.processingText}>{statusLabel(job.status)}</Text>
                   <Text style={styles.processingSubtext}>We'll refresh automatically</Text>
                 </>
               ) : (
                 <>
-                  <Ionicons name="alert-circle-outline" size={48} color="#CC3333" />
+                  <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
                   <Text style={styles.failedText}>{statusLabel(job.status)}</Text>
                 </>
               )}
@@ -215,7 +216,7 @@ export default function TryOnResultScreen({ route, navigation }: Props) {
                 onPress={handleDownload}
                 activeOpacity={0.85}
               >
-                <Ionicons name="download-outline" size={18} color="#C9A96E" />
+                <Ionicons name="download-outline" size={18} color={colors.accent} />
                 <Text style={styles.downloadText}>{t('tryon.download')}</Text>
               </TouchableOpacity>
             )}
@@ -236,7 +237,7 @@ export default function TryOnResultScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAF8',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -247,22 +248,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#333' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: fonts.sans600, color: colors.text },
   headerSpacer: { width: 40 },
 
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center', marginBottom: 16 },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center', marginBottom: 16 },
   retryButton: {
     paddingHorizontal: 24,
     paddingVertical: 10,
-    backgroundColor: '#C9A96E',
-    borderRadius: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
   },
-  retryText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
+  retryText: { color: colors.white, fontFamily: fonts.sans600, fontSize: 14 },
 
   body: { flex: 1 },
 
@@ -273,14 +274,14 @@ const styles = StyleSheet.create({
   resultPlaceholder: {
     flex: 1,
     width: '100%',
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 16,
   },
-  processingText: { fontSize: 16, fontWeight: '600', color: '#333' },
-  processingSubtext: { fontSize: 13, color: '#999' },
-  failedText: { fontSize: 16, fontWeight: '600', color: '#CC3333' },
+  processingText: { fontSize: 16, fontFamily: fonts.sans600, color: colors.text },
+  processingSubtext: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted },
+  failedText: { fontSize: 16, fontFamily: fonts.sans600, color: colors.error },
 
   statusRow: {
     flexDirection: 'row',
@@ -290,12 +291,12 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   statusBadge: {
-    borderRadius: 8,
+    borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
-  statusText: { fontSize: 13, fontWeight: '600' },
-  dateText: { fontSize: 12, color: '#BBB' },
+  statusText: { fontSize: 13, fontFamily: fonts.sans600 },
+  dateText: { fontFamily: fonts.sans400, fontSize: 12, color: colors.textFaint },
 
   actions: {
     flexDirection: 'row',
@@ -310,18 +311,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1.5,
-    borderColor: '#C9A96E',
-    borderRadius: 12,
+    borderColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 14,
   },
-  downloadText: { fontSize: 14, fontWeight: '600', color: '#C9A96E' },
+  downloadText: { fontSize: 14, fontFamily: fonts.sans600, color: colors.accent },
   viewDressButton: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#C9A96E',
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 14,
   },
-  viewDressText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  viewDressText: { fontSize: 14, fontFamily: fonts.sans700, color: colors.white },
 });

@@ -17,6 +17,7 @@ import { bookAppointment } from '../../services/appointment/appointmentService';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { AppointmentSlot } from '../../types/appointment';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = {
   navigation: { goBack(): void };
@@ -102,13 +103,13 @@ export default function BookAppointmentScreen({ route, navigation }: Props) {
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-            <Ionicons name="chevron-back" size={28} color="#333" />
+            <Ionicons name="chevron-back" size={28} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{t('appointment.title')}</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.centered}>
-          <Ionicons name="checkmark-circle" size={64} color="#4CAF50" />
+          <Ionicons name="checkmark-circle" size={64} color={colors.success} />
           <Text style={styles.successTitle}>{t('appointment.booking_success')}</Text>
           <Text style={styles.successBody}>{t('appointment.booking_success_body')}</Text>
           <TouchableOpacity style={styles.doneButton} onPress={() => navigation.goBack()} activeOpacity={0.85}>
@@ -123,7 +124,7 @@ export default function BookAppointmentScreen({ route, navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('appointment.title')}</Text>
         <View style={styles.headerSpacer} />
@@ -131,7 +132,7 @@ export default function BookAppointmentScreen({ route, navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.form}>
@@ -166,7 +167,7 @@ export default function BookAppointmentScreen({ route, navigation }: Props) {
             value={fullName}
             onChangeText={setFullName}
             placeholder={t('appointment.full_name')}
-            placeholderTextColor="#BBB"
+            placeholderTextColor={colors.textFaint}
             returnKeyType="next"
           />
 
@@ -177,7 +178,7 @@ export default function BookAppointmentScreen({ route, navigation }: Props) {
             value={phone}
             onChangeText={setPhone}
             placeholder={t('appointment.phone')}
-            placeholderTextColor="#BBB"
+            placeholderTextColor={colors.textFaint}
             keyboardType="phone-pad"
             returnKeyType="next"
           />
@@ -198,8 +199,8 @@ export default function BookAppointmentScreen({ route, navigation }: Props) {
             <Switch
               value={tryMultiple}
               onValueChange={setTryMultiple}
-              trackColor={{ true: '#C9A96E', false: '#DDD' }}
-              thumbColor="#FFFFFF"
+              trackColor={{ true: colors.accent, false: colors.textFaint }}
+              thumbColor={colors.white}
             />
           </View>
 
@@ -210,7 +211,7 @@ export default function BookAppointmentScreen({ route, navigation }: Props) {
             value={specialRequest}
             onChangeText={setSpecialRequest}
             placeholder={t('appointment.special_request')}
-            placeholderTextColor="#BBB"
+            placeholderTextColor={colors.textFaint}
             multiline
             numberOfLines={3}
             textAlignVertical="top"
@@ -227,7 +228,7 @@ export default function BookAppointmentScreen({ route, navigation }: Props) {
             activeOpacity={0.85}
           >
             {submitting ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.white} />
             ) : (
               <Text style={styles.submitButtonText}>{t('appointment.confirm')}</Text>
             )}
@@ -242,7 +243,7 @@ export default function BookAppointmentScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAF8',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -253,70 +254,71 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#333' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: fonts.sans600, color: colors.text },
   headerSpacer: { width: 40 },
 
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 },
-  successTitle: { fontSize: 22, fontWeight: '700', color: '#333', textAlign: 'center' },
-  successBody: { fontSize: 15, color: '#666', textAlign: 'center', lineHeight: 24 },
+  successTitle: { fontSize: 22, fontFamily: fonts.serif700, color: colors.text, textAlign: 'center' },
+  successBody: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted, textAlign: 'center', lineHeight: 24 },
   doneButton: {
     marginTop: 8,
-    backgroundColor: '#C9A96E',
-    borderRadius: 14,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 40,
     paddingVertical: 14,
   },
-  doneButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  doneButtonText: { fontSize: 16, fontFamily: fonts.sans700, color: colors.white },
 
   form: { padding: 20, gap: 14 },
 
   sectionLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#999',
+    fontFamily: fonts.sans700,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: -4,
   },
   noSlots: {
-    backgroundColor: '#F5F5F5',
-    borderRadius: 12,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.card,
     padding: 16,
     alignItems: 'center',
   },
-  noSlotsText: { fontSize: 14, color: '#999' },
+  noSlotsText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted },
   slotsRow: { gap: 10 },
   slotChip: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#F5F5F5',
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceMuted,
     borderWidth: 1.5,
     borderColor: 'transparent',
   },
-  slotChipActive: { backgroundColor: '#FFF8EE', borderColor: '#C9A96E' },
-  slotText: { fontSize: 13, fontWeight: '500', color: '#666' },
-  slotTextActive: { color: '#C9A96E', fontWeight: '700' },
+  slotChipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  slotText: { fontSize: 13, fontFamily: fonts.sans500, color: colors.textMuted },
+  slotTextActive: { color: colors.accent, fontFamily: fonts.sans700 },
 
   fieldLabel: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#555',
+    fontFamily: fonts.sans600,
+    color: colors.textMuted,
     marginBottom: -6,
   },
   input: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     borderWidth: 1,
-    borderColor: '#E8E8E8',
+    borderColor: colors.border,
     paddingHorizontal: 14,
     paddingVertical: 12,
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#333',
+    color: colors.text,
   },
   inputSmall: { width: 80 },
   inputMultiline: { height: 88, paddingTop: 12 },
@@ -327,17 +329,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 4,
   },
-  switchLabel: { fontSize: 15, color: '#333', fontWeight: '500' },
+  switchLabel: { fontSize: 15, color: colors.text, fontFamily: fonts.sans500 },
 
-  errorText: { fontSize: 14, color: '#CC3333', textAlign: 'center' },
+  errorText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.error, textAlign: 'center' },
 
   submitButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 14,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 16,
     alignItems: 'center',
     marginTop: 8,
   },
   submitButtonDisabled: { opacity: 0.5 },
-  submitButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  submitButtonText: { fontSize: 16, fontFamily: fonts.sans700, color: colors.white },
 });

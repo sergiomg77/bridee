@@ -19,6 +19,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { NestedDressPhoto } from '../../types/dress';
 import type { ReferencePhoto } from '../../types/tryon';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = {
   navigation: {
@@ -101,13 +102,13 @@ export default function TryOnScreen({ route, navigation }: Props) {
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-            <Ionicons name="chevron-back" size={28} color="#333" />
+            <Ionicons name="chevron-back" size={28} color={colors.text} />
           </TouchableOpacity>
           <Text testID="tryon-title" style={styles.headerTitle}>{t('tryon.title')}</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -117,7 +118,7 @@ export default function TryOnScreen({ route, navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text testID="tryon-title" style={styles.headerTitle}>{t('tryon.title')}</Text>
         <View style={styles.headerSpacer} />
@@ -150,7 +151,7 @@ export default function TryOnScreen({ route, navigation }: Props) {
                 />
                 {selectedDressPhotoId === photo.id && (
                   <View style={styles.selectedBadge}>
-                    <Ionicons name="checkmark-circle" size={22} color="#C9A96E" />
+                    <Ionicons name="checkmark-circle" size={22} color={colors.accent} />
                   </View>
                 )}
               </TouchableOpacity>
@@ -191,7 +192,7 @@ export default function TryOnScreen({ route, navigation }: Props) {
                   />
                 ) : (
                   <View style={styles.refPhotoPlaceholder}>
-                    <Ionicons name="person-outline" size={32} color="#CCC" />
+                    <Ionicons name="person-outline" size={32} color={colors.textFaint} />
                   </View>
                 )}
                 <Text style={styles.refPhotoLabel} numberOfLines={1}>
@@ -199,7 +200,7 @@ export default function TryOnScreen({ route, navigation }: Props) {
                 </Text>
                 {selectedRefPhotoId === ref.id && (
                   <View style={styles.selectedBadge}>
-                    <Ionicons name="checkmark-circle" size={22} color="#C9A96E" />
+                    <Ionicons name="checkmark-circle" size={22} color={colors.accent} />
                   </View>
                 )}
               </TouchableOpacity>
@@ -209,7 +210,7 @@ export default function TryOnScreen({ route, navigation }: Props) {
               onPress={() => navigation.navigate('ReferencePhotoScreen', { boutiqueDressId })}
               activeOpacity={0.85}
             >
-              <Ionicons name="add-circle-outline" size={32} color="#C9A96E" />
+              <Ionicons name="add-circle-outline" size={32} color={colors.accent} />
               <Text style={styles.addRefText}>{t('tryon.reference_upload')}</Text>
             </TouchableOpacity>
           </ScrollView>
@@ -229,10 +230,10 @@ export default function TryOnScreen({ route, navigation }: Props) {
           activeOpacity={0.85}
         >
           {creating ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={colors.white} />
           ) : (
             <>
-              <Ionicons name="sparkles-outline" size={18} color="#FFFFFF" />
+              <Ionicons name="sparkles-outline" size={18} color={colors.white} />
               <Text style={styles.startButtonText}>{t('tryon.start')}</Text>
             </>
           )}
@@ -245,7 +246,7 @@ export default function TryOnScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAF8',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -256,11 +257,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#333' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: fonts.sans600, color: colors.text },
   headerSpacer: { width: 40 },
 
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -268,8 +269,8 @@ const styles = StyleSheet.create({
 
   sectionLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#999',
+    fontFamily: fonts.sans700,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1,
     paddingHorizontal: 20,
@@ -280,36 +281,37 @@ const styles = StyleSheet.create({
   dressPhotoCard: {
     width: 110,
     height: 145,
-    borderRadius: 12,
+    borderRadius: radii.thumb,
     overflow: 'hidden',
     borderWidth: 2,
     borderColor: 'transparent',
     position: 'relative',
   },
-  dressPhotoCardSelected: { borderColor: '#C9A96E' },
+  dressPhotoCardSelected: { borderColor: colors.accent },
   dressPhoto: { width: '100%', height: '100%' },
 
   refPhotoCard: {
     width: 100,
-    borderRadius: 12,
+    borderRadius: radii.thumb,
     overflow: 'hidden',
     borderWidth: 2,
     borderColor: 'transparent',
     position: 'relative',
     alignItems: 'center',
   },
-  refPhotoCardSelected: { borderColor: '#C9A96E' },
+  refPhotoCardSelected: { borderColor: colors.accent },
   refPhoto: { width: 100, height: 130 },
   refPhotoPlaceholder: {
     width: 100,
     height: 130,
-    backgroundColor: '#F0EDE8',
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
   refPhotoLabel: {
+    fontFamily: fonts.sans400,
     fontSize: 11,
-    color: '#666',
+    color: colors.textMuted,
     paddingVertical: 6,
     textAlign: 'center',
     paddingHorizontal: 4,
@@ -318,44 +320,45 @@ const styles = StyleSheet.create({
   addRefCard: {
     width: 100,
     height: 145,
-    borderRadius: 12,
+    borderRadius: radii.card,
     borderWidth: 2,
-    borderColor: '#E8E0D8',
+    borderColor: colors.border,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
-  addRefText: { fontSize: 11, color: '#C9A96E', fontWeight: '600' },
+  addRefText: { fontSize: 11, color: colors.accent, fontFamily: fonts.sans600 },
 
   selectedBadge: {
     position: 'absolute',
     top: 6,
     right: 6,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radii.pill,
   },
 
   emptyBox: {
     marginHorizontal: 20,
-    backgroundColor: '#F5F5F5',
-    borderRadius: 12,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.card,
     padding: 20,
     alignItems: 'center',
     gap: 12,
   },
-  emptyText: { fontSize: 14, color: '#999', textAlign: 'center' },
+  emptyText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   uploadRefButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 10,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
-  uploadRefText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
+  uploadRefText: { color: colors.white, fontSize: 13, fontFamily: fonts.sans600 },
 
   errorText: {
+    fontFamily: fonts.sans400,
     fontSize: 14,
-    color: '#CC3333',
+    color: colors.error,
     textAlign: 'center',
     paddingHorizontal: 20,
   },
@@ -365,12 +368,12 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderTopColor: colors.border,
+    backgroundColor: colors.surface,
   },
   startButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 14,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
@@ -378,5 +381,5 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   startButtonDisabled: { opacity: 0.5 },
-  startButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  startButtonText: { color: colors.white, fontSize: 16, fontFamily: fonts.sans700 },
 });

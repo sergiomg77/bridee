@@ -27,6 +27,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { FilterConfig, VendorListing } from '../../types/marketplace';
 import type { MarketplaceStackParamList } from '../../types/navigation';
+import { colors, fonts, radii, shadows } from '../../theme';
 
 type Props = StackScreenProps<MarketplaceStackParamList, 'CategoryListingScreen'>;
 
@@ -243,7 +244,7 @@ export default function CategoryListingScreen({ route, navigation }: Props) {
             <Image source={{ uri: photoUrl }} style={styles.cardImage} resizeMode="cover" />
           ) : (
             <View style={[styles.cardImage, styles.cardImagePlaceholder]}>
-              <Ionicons name="image-outline" size={32} color="#DDD" />
+              <Ionicons name="image-outline" size={32} color={colors.textFaint} />
             </View>
           )}
           {item.is_new && (
@@ -258,8 +259,8 @@ export default function CategoryListingScreen({ route, navigation }: Props) {
           >
             <Ionicons
               name={isSaved ? 'heart' : 'heart-outline'}
-              size={18}
-              color={isSaved ? '#E53935' : '#FFFFFF'}
+              size={16}
+              color={isSaved ? colors.accent : colors.text}
             />
           </TouchableOpacity>
         </View>
@@ -284,7 +285,7 @@ export default function CategoryListingScreen({ route, navigation }: Props) {
           activeOpacity={0.7}
           style={styles.backButton}
         >
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{categoryName}</Text>
         <View style={styles.headerSpacer} />
@@ -299,14 +300,14 @@ export default function CategoryListingScreen({ route, navigation }: Props) {
           onPress={() => setSortModalVisible(true)}
           activeOpacity={0.75}
         >
-          <Ionicons name="swap-vertical-outline" size={16} color="#C9A96E" />
+          <Ionicons name="swap-vertical-outline" size={16} color={colors.accent} />
           <Text style={styles.sortLabel}>{getSortLabel(sort)}</Text>
         </TouchableOpacity>
       </View>
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : error ? (
         <View style={styles.centered}>
@@ -356,7 +357,7 @@ export default function CategoryListingScreen({ route, navigation }: Props) {
                 <Text style={[styles.sortOptionText, sort === key && styles.sortOptionActive]}>
                   {getSortLabel(key)}
                 </Text>
-                {sort === key && <Ionicons name="checkmark" size={18} color="#C9A96E" />}
+                {sort === key && <Ionicons name="checkmark" size={18} color={colors.accent} />}
               </TouchableOpacity>
             ))}
           </View>
@@ -384,7 +385,7 @@ export default function CategoryListingScreen({ route, navigation }: Props) {
               />
             ) : (
               <View style={[styles.quickViewImage, styles.cardImagePlaceholder]}>
-                <Ionicons name="image-outline" size={40} color="#DDD" />
+                <Ionicons name="image-outline" size={40} color={colors.textFaint} />
               </View>
             )}
             <View style={styles.quickViewBody}>
@@ -416,33 +417,33 @@ export default function CategoryListingScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
   },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center' },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center' },
   retryButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
-  retryText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
-  emptyText: { fontSize: 15, color: '#999', textAlign: 'center' },
+  retryText: { color: colors.white, fontFamily: fonts.sans600, fontSize: 14 },
+  emptyText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted, textAlign: 'center' },
 
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#333' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: fonts.sans600, color: colors.text },
   headerSpacer: { width: 40 },
 
   filterRow: {
@@ -453,14 +454,14 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    borderRadius: radii.pill,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: colors.border,
   },
-  chipActive: { backgroundColor: '#C9A96E', borderColor: '#C9A96E' },
-  chipText: { fontSize: 13, color: '#555', fontWeight: '500' },
-  chipTextActive: { color: '#FFFFFF' },
+  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chipText: { fontSize: 13, color: colors.textMuted, fontFamily: fonts.sans500 },
+  chipTextActive: { color: colors.white },
 
   sortBar: {
     flexDirection: 'row',
@@ -469,22 +470,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  resultCount: { fontSize: 13, color: '#888' },
+  resultCount: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted },
   sortButton: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  sortLabel: { fontSize: 13, color: '#C9A96E', fontWeight: '600' },
+  sortLabel: { fontSize: 13, color: colors.accent, fontFamily: fonts.sans600 },
 
   list: { paddingHorizontal: 12, paddingVertical: 12, paddingBottom: 32 },
   row: { gap: 12, marginBottom: 12 },
 
   card: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.07,
     shadowRadius: 4,
@@ -493,7 +494,7 @@ const styles = StyleSheet.create({
   cardImageWrapper: { position: 'relative' },
   cardImage: { width: '100%', aspectRatio: 4 / 3 },
   cardImagePlaceholder: {
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
     height: 120,
@@ -502,71 +503,72 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
-    backgroundColor: '#E53935',
-    borderRadius: 4,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
-  newBadgeText: { fontSize: 10, color: '#FFFFFF', fontWeight: '700' },
+  newBadgeText: { fontSize: 10, color: colors.white, fontFamily: fonts.sans700 },
   cardSaveButton: {
     position: 'absolute',
     top: 8,
     right: 8,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    width: 32,
+    height: 32,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceGlassLight,
     alignItems: 'center',
     justifyContent: 'center',
+    ...shadows.button,
   },
   cardBody: { padding: 10 },
-  cardTitle: { fontSize: 13, fontWeight: '600', color: '#333', marginBottom: 2 },
-  cardVendor: { fontSize: 11, color: '#888' },
-  cardCity: { fontSize: 11, color: '#AAA' },
-  cardPrice: { fontSize: 13, color: '#C9A96E', fontWeight: '600', marginTop: 6 },
+  cardTitle: { fontSize: 13, fontFamily: fonts.sans600, color: colors.text, marginBottom: 2 },
+  cardVendor: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textMuted },
+  cardCity: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textMuted },
+  cardPrice: { fontSize: 13, color: colors.accent, fontFamily: fonts.sans600, marginTop: 6 },
 
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: 'rgba(58,46,43,0.4)',
     justifyContent: 'flex-end',
   },
   sortSheet: {
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
     padding: 24,
     gap: 4,
   },
-  sortSheetTitle: { fontSize: 16, fontWeight: '700', color: '#333', marginBottom: 12 },
+  sortSheetTitle: { fontSize: 16, fontFamily: fonts.sans700, color: colors.text, marginBottom: 12 },
   sortOption: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F5F5F5',
+    borderBottomColor: colors.border,
   },
-  sortOptionText: { fontSize: 15, color: '#555' },
-  sortOptionActive: { color: '#C9A96E', fontWeight: '600' },
+  sortOptionText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted },
+  sortOptionActive: { color: colors.accent, fontFamily: fonts.sans600 },
 
   quickViewSheet: {
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
     overflow: 'hidden',
   },
   quickViewImage: { width: '100%', height: 200 },
   quickViewBody: { padding: 20, gap: 4 },
-  quickViewTitle: { fontSize: 18, fontWeight: '700', color: '#333' },
-  quickViewVendor: { fontSize: 14, color: '#888' },
-  quickViewCity: { fontSize: 13, color: '#AAA' },
-  quickViewPrice: { fontSize: 16, color: '#C9A96E', fontWeight: '700', marginTop: 8 },
+  quickViewTitle: { fontSize: 18, fontFamily: fonts.sans700, color: colors.text },
+  quickViewVendor: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted },
+  quickViewCity: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted },
+  quickViewPrice: { fontSize: 16, color: colors.accent, fontFamily: fonts.sans700, marginTop: 8 },
   viewFullButton: {
     marginTop: 16,
-    backgroundColor: '#C9A96E',
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 14,
     alignItems: 'center',
   },
-  viewFullButtonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
+  viewFullButtonText: { color: colors.white, fontFamily: fonts.sans700, fontSize: 15 },
 });

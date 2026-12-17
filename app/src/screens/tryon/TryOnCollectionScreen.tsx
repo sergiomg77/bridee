@@ -22,6 +22,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { TryOnJob } from '../../types/tryon';
 import type { SavedStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<SavedStackParamList, 'TryOnCollectionScreen'>;
 
@@ -107,10 +108,10 @@ export default function TryOnCollectionScreen({ navigation }: Props) {
 
   function statusColor(status: TryOnJob['status']): string {
     switch (status) {
-      case 'pending': return '#F0A500';
-      case 'processing': return '#2196F3';
-      case 'completed': return '#4CAF50';
-      case 'failed': return '#CC3333';
+      case 'pending': return colors.warning;
+      case 'processing': return colors.info;
+      case 'completed': return colors.success;
+      case 'failed': return colors.error;
     }
   }
 
@@ -127,9 +128,9 @@ export default function TryOnCollectionScreen({ navigation }: Props) {
         ) : (
           <View style={styles.cardPlaceholder}>
             {item.status === 'pending' || item.status === 'processing' ? (
-              <ActivityIndicator color="#C9A96E" />
+              <ActivityIndicator color={colors.accent} />
             ) : (
-              <Ionicons name="image-outline" size={32} color="#CCC" />
+              <Ionicons name="image-outline" size={32} color={colors.textFaint} />
             )}
           </View>
         )}
@@ -151,7 +152,7 @@ export default function TryOnCollectionScreen({ navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View style={styles.centered}>
@@ -162,7 +163,7 @@ export default function TryOnCollectionScreen({ navigation }: Props) {
         </View>
       ) : jobs.length === 0 ? (
         <View style={styles.centered}>
-          <Ionicons name="sparkles-outline" size={48} color="#DDD" />
+          <Ionicons name="sparkles-outline" size={48} color={colors.textFaint} />
           <Text style={styles.emptyTitle}>{t('tryon.collection_empty_title')}</Text>
           <Text style={styles.emptySubtitle}>{t('tryon.collection_empty_subtitle')}</Text>
         </View>
@@ -184,7 +185,7 @@ export default function TryOnCollectionScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -195,32 +196,32 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 32,
   },
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center', marginBottom: 16 },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center', marginBottom: 16 },
   retryButton: {
     paddingHorizontal: 24,
     paddingVertical: 10,
-    backgroundColor: '#C9A96E',
-    borderRadius: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
   },
-  retryText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
+  retryText: { color: colors.white, fontFamily: fonts.sans600, fontSize: 14 },
   emptyTitle: {
     fontSize: 20,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: fonts.serif600,
+    color: colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
-  emptySubtitle: { fontSize: 14, color: '#999', textAlign: 'center' },
+  emptySubtitle: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
 
   grid: { padding: 16 },
   row: { justifyContent: 'space-between', marginBottom: 16 },
 
   card: {
     width: CARD_SIZE,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 6,
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
   cardPlaceholder: {
     width: CARD_SIZE,
     height: CARD_SIZE * 1.3,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -240,6 +241,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  statusLabel: { fontSize: 12, fontWeight: '600' },
-  dateText: { fontSize: 11, color: '#BBB' },
+  statusLabel: { fontSize: 12, fontFamily: fonts.sans600 },
+  dateText: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textFaint },
 });

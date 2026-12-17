@@ -17,6 +17,7 @@ import { deleteAccount } from '../../services/profile/profileService';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'LoginSecurityScreen'>;
 
@@ -89,7 +90,7 @@ export default function LoginSecurityScreen({ navigation }: Props) {
   ) {
     return (
       <View style={styles.menuItem}>
-        <Ionicons name={icon} size={20} color="#555" style={styles.menuIcon} />
+        <Ionicons name={icon} size={20} color={colors.textMuted} style={styles.menuIcon} />
         <Text style={styles.menuLabel}>{label}</Text>
         <Text style={styles.menuValue} numberOfLines={1}>{value ?? '—'}</Text>
       </View>
@@ -104,9 +105,9 @@ export default function LoginSecurityScreen({ navigation }: Props) {
   ) {
     return (
       <TouchableOpacity style={styles.menuItem} onPress={onPress} activeOpacity={0.7}>
-        <Ionicons name={icon} size={20} color={destructive ? '#E53935' : '#555'} style={styles.menuIcon} />
+        <Ionicons name={icon} size={20} color={destructive ? colors.accent : colors.textMuted} style={styles.menuIcon} />
         <Text style={[styles.menuLabel, destructive && styles.menuLabelDestructive]}>{label}</Text>
-        <Ionicons name="chevron-forward" size={16} color="#CCC" />
+        <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
       </TouchableOpacity>
     );
   }
@@ -124,7 +125,7 @@ export default function LoginSecurityScreen({ navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.topBar}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.topBarTitle}>{t('login_security.title')}</Text>
         <View style={styles.topBarSpacer} />
@@ -132,7 +133,7 @@ export default function LoginSecurityScreen({ navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
@@ -150,7 +151,7 @@ export default function LoginSecurityScreen({ navigation }: Props) {
 
       {deleting && (
         <View style={styles.deletingOverlay}>
-          <ActivityIndicator size="large" color="#FFFFFF" />
+          <ActivityIndicator size="large" color={colors.white} />
         </View>
       )}
     </SafeAreaView>
@@ -160,7 +161,7 @@ export default function LoginSecurityScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -170,12 +171,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   backButton: { padding: 4, marginRight: 8 },
-  topBarTitle: { flex: 1, fontSize: 20, fontWeight: '700', color: '#333' },
+  topBarTitle: { flex: 1, fontSize: 20, fontFamily: fonts.serif700, color: colors.text },
   topBarSpacer: { width: 36 },
 
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -184,18 +185,18 @@ const styles = StyleSheet.create({
   section: { marginTop: 20 },
   sectionHeader: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#AAA',
+    fontFamily: fonts.sans600,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     paddingHorizontal: 20,
     marginBottom: 8,
   },
   sectionCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#F0F0F0',
+    borderColor: colors.border,
   },
   menuItem: {
     flexDirection: 'row',
@@ -203,16 +204,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F5F5F5',
+    borderBottomColor: colors.border,
   },
   menuIcon: { marginRight: 14 },
-  menuLabel: { flex: 1, fontSize: 15, color: '#333' },
-  menuLabelDestructive: { color: '#E53935' },
-  menuValue: { fontSize: 13, color: '#AAA', marginRight: 8, maxWidth: 180 },
+  menuLabel: { flex: 1, fontFamily: fonts.sans400, fontSize: 15, color: colors.text },
+  menuLabelDestructive: { color: colors.error },
+  menuValue: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted, marginRight: 8, maxWidth: 180 },
 
   deletingOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: 'rgba(58,46,43,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },

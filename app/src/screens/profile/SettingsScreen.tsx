@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
 import { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'SettingsScreen'>;
 
@@ -33,7 +34,7 @@ export default function SettingsScreen({ navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={24} color="#333" />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Settings</Text>
         <View style={styles.headerSpacer} />
@@ -43,9 +44,9 @@ export default function SettingsScreen({ navigation }: Props) {
         {/* Profile picture placeholder */}
         <View style={styles.avatarSection}>
           <View style={styles.avatarCircle}>
-            <Ionicons name="person" size={44} color="#C9A96E" />
+            <Ionicons name="person" size={44} color={colors.accent} />
             <View style={styles.cameraBadge}>
-              <Ionicons name="camera" size={14} color="#FFFFFF" />
+              <Ionicons name="camera" size={14} color={colors.white} />
             </View>
           </View>
           <Text style={styles.avatarHint}>Profile picture coming soon</Text>
@@ -60,10 +61,10 @@ export default function SettingsScreen({ navigation }: Props) {
             disabled={loggingOut}
           >
             {loggingOut ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.white} />
             ) : (
               <>
-                <Ionicons name="log-out-outline" size={20} color="#FFFFFF" style={styles.logOutIcon} />
+                <Ionicons name="log-out-outline" size={20} color={colors.white} style={styles.logOutIcon} />
                 <Text style={styles.logOutText}>Log Out</Text>
               </>
             )}
@@ -75,17 +76,17 @@ export default function SettingsScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAFA' },
+  container: { flex: 1, backgroundColor: colors.canvas },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '700', color: '#333', textAlign: 'center' },
+  headerTitle: { flex: 1, fontSize: 18, fontFamily: fonts.sans700, color: colors.text, textAlign: 'center' },
   headerSpacer: { width: 24 },
   content: { flex: 1, alignItems: 'center', paddingTop: 40, paddingHorizontal: 24 },
   avatarSection: { alignItems: 'center', marginBottom: 48 },
@@ -93,7 +94,7 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: '#F5EFE6',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
@@ -104,24 +105,24 @@ const styles = StyleSheet.create({
     right: 0,
     width: 28,
     height: 28,
-    borderRadius: 14,
-    backgroundColor: '#C9A96E',
+    borderRadius: radii.pill,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#FAFAFA',
+    borderColor: colors.border,
   },
-  avatarHint: { fontSize: 13, color: '#AAA' },
+  avatarHint: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted },
   section: { width: '100%' },
   logOutButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#C9A96E',
+    backgroundColor: colors.accent,
     paddingVertical: 15,
-    borderRadius: 12,
+    borderRadius: radii.pill,
   },
   logOutIcon: { marginRight: 8 },
-  logOutText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
+  logOutText: { fontSize: 16, fontFamily: fonts.sans600, color: colors.white },
   disabled: { opacity: 0.6 },
 });

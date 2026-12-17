@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { AuthMode } from '../../types/auth';
+import { colors, fonts, radii } from '../../theme';
 
 interface AuthToggleTabsProps {
   mode: AuthMode;
@@ -35,8 +36,8 @@ export default function AuthToggleTabs({ mode, onModeChange }: AuthToggleTabsPro
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: '#F0F0F0',
-    borderRadius: 12,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.card,
     padding: 4,
     marginBottom: 32,
     width: '100%',
@@ -45,11 +46,11 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     alignItems: 'center',
-    borderRadius: 10,
+    borderRadius: radii.pill,
   },
   activeTab: {
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000',
+    backgroundColor: colors.surface,
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -57,11 +58,11 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: 15,
-    color: '#999',
-    fontWeight: '500',
+    color: colors.textMuted,
+    fontFamily: fonts.sans500,
   },
   activeTabText: {
-    color: '#333',
-    fontWeight: '600',
+    color: colors.text,
+    fontFamily: fonts.sans600,
   },
 });

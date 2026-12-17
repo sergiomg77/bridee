@@ -15,6 +15,7 @@ import type { BoutiqueDress } from '../../types/dress';
 import { getStorageUrl } from '../../utils/image';
 import { formatPrice } from '../../utils/currency';
 import { t } from '../../i18n';
+import { colors, fonts, radii } from '../../theme';
 
 interface DressCardProps {
   dress: BoutiqueDress;
@@ -124,7 +125,7 @@ export default function DressCard({ dress, onLike, onSkip, onPress }: DressCardP
       )}
 
       <LinearGradient
-        colors={['transparent', 'rgba(0,0,0,0.75)']}
+        colors={['transparent', 'rgba(58,46,43,0.75)']}
         style={styles.gradient}
       >
         <Text style={styles.title}>{dress.dresses?.title}</Text>
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
     height: CARD_HEIGHT,
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#F0EDE8',
+    backgroundColor: colors.surfaceMuted,
     alignSelf: 'center',
   },
   image: {
@@ -165,7 +166,7 @@ const styles = StyleSheet.create({
   imagePlaceholder: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#E8E0D5',
+    backgroundColor: colors.surfaceMuted,
     position: 'absolute',
   },
   gradient: {
@@ -179,41 +180,42 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.serif700,
+    color: colors.white,
     marginBottom: 4,
   },
   subtitle: {
+    fontFamily: fonts.sans400,
     fontSize: 15,
     color: 'rgba(255,255,255,0.85)',
     marginBottom: 6,
   },
   price: {
     fontSize: 14,
-    color: '#C9A96E',
-    fontWeight: '600',
+    color: colors.accent,
+    fontFamily: fonts.sans600,
   },
   swipeLabel: {
     position: 'absolute',
     top: 48,
     zIndex: 10,
     borderWidth: 3,
-    borderRadius: 8,
+    borderRadius: radii.card,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
   swipeLabelLike: {
     left: 20,
-    borderColor: '#C9A96E',
+    borderColor: colors.accent,
   },
   swipeLabelSkip: {
     right: 20,
-    borderColor: '#CC3333',
+    borderColor: colors.error,
   },
   swipeLabelText: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontFamily: fonts.sans700,
+    color: colors.white,
     letterSpacing: 2,
   },
   actions: {
@@ -228,28 +230,29 @@ const styles = StyleSheet.create({
   actionButton: {
     width: 60,
     height: 60,
-    borderRadius: 30,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 6,
     elevation: 4,
   },
   skipButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   likeButton: {
-    backgroundColor: '#C9A96E',
+    backgroundColor: colors.accent,
   },
   skipIcon: {
     fontSize: 22,
-    color: '#CC3333',
-    fontWeight: '700',
+    color: colors.error,
+    fontFamily: fonts.serif700,
   },
   likeIcon: {
+    fontFamily: fonts.serif600,
     fontSize: 24,
-    color: '#FFFFFF',
+    color: colors.white,
   },
 });

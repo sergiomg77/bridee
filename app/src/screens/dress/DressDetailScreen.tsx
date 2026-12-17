@@ -24,6 +24,7 @@ import logger from '../../lib/logger';
 import type { BoutiqueDress } from '../../types/dress';
 import type { Boutique } from '../../types/boutique';
 import type { DiscoverStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 // Minimal navigation interface — compatible with DiscoverStack, ExploreStack, SavedStack
 type Props = {
@@ -102,11 +103,11 @@ export default function DressDetailScreen({ route, navigation }: Props) {
       <SafeAreaView style={styles.container}>
         <View style={styles.backRow}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
-            <Ionicons name="chevron-back" size={28} color="#333" />
+            <Ionicons name="chevron-back" size={28} color={colors.text} />
           </TouchableOpacity>
         </View>
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -117,7 +118,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
       <SafeAreaView style={styles.container}>
         <View style={styles.backRow}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
-            <Ionicons name="chevron-back" size={28} color="#333" />
+            <Ionicons name="chevron-back" size={28} color={colors.text} />
           </TouchableOpacity>
         </View>
         <View style={styles.centered}>
@@ -187,7 +188,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
           )}
           <SafeAreaView style={styles.modalClose}>
             <TouchableOpacity onPress={() => setModalVisible(false)}>
-              <Ionicons name="close" size={28} color="#FFFFFF" />
+              <Ionicons name="close" size={28} color={colors.white} />
             </TouchableOpacity>
           </SafeAreaView>
         </View>
@@ -228,7 +229,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
           )}
 
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} activeOpacity={0.8}>
-            <Ionicons name="chevron-back" size={24} color="#333" />
+            <Ionicons name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
 
           {photos.length > 1 && (
@@ -370,23 +371,23 @@ export default function DressDetailScreen({ route, navigation }: Props) {
           {/* Social share row */}
           <View style={styles.shareRow}>
             <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
-              <Ionicons name="logo-tiktok" size={22} color="#333" />
+              <Ionicons name="logo-tiktok" size={22} color={colors.text} />
             </TouchableOpacity>
             <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
-              <Ionicons name="logo-instagram" size={22} color="#333" />
+              <Ionicons name="logo-instagram" size={22} color={colors.text} />
             </TouchableOpacity>
             <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
-              <Ionicons name="share-social-outline" size={22} color="#333" />
+              <Ionicons name="share-social-outline" size={22} color={colors.text} />
             </TouchableOpacity>
             <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
-              <Ionicons name="logo-facebook" size={22} color="#333" />
+              <Ionicons name="logo-facebook" size={22} color={colors.text} />
             </TouchableOpacity>
           </View>
 
           {/* CTA buttons */}
           <View style={styles.ctaRow}>
             <TouchableOpacity testID="dress-tryon-button" style={styles.ctaSecondary} onPress={handleTryOn} activeOpacity={0.85}>
-              <Ionicons name="sparkles-outline" size={18} color="#C9A96E" />
+              <Ionicons name="sparkles-outline" size={18} color={colors.accent} />
               <Text style={styles.ctaSecondaryText}>{t('dress_detail.virtual_try_on')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -405,7 +406,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.serviceList}>
                 {(boutique.services ?? []).map((svc) => (
                   <View key={svc.id} style={styles.serviceCard}>
-                    <Ionicons name="checkmark-circle-outline" size={18} color="#C9A96E" />
+                    <Ionicons name="checkmark-circle-outline" size={18} color={colors.accent} />
                     <Text style={styles.serviceText}>{svc.name}</Text>
                   </View>
                 ))}
@@ -456,7 +457,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -492,7 +493,7 @@ const styles = StyleSheet.create({
   imagePlaceholder: {
     width: CAROUSEL_W,
     height: CAROUSEL_HEIGHT,
-    backgroundColor: '#F0EDE8',
+    backgroundColor: colors.surfaceMuted,
   },
   backButton: {
     position: 'absolute',
@@ -500,11 +501,11 @@ const styles = StyleSheet.create({
     left: 16,
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: radii.pill,
     backgroundColor: 'rgba(255,255,255,0.9)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -525,11 +526,11 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 3.5,
   },
-  dotActive: { backgroundColor: '#C9A96E' },
+  dotActive: { backgroundColor: colors.accent },
   dotInactive: { backgroundColor: 'rgba(255,255,255,0.6)' },
 
   // Modal
-  modalContainer: { flex: 1, backgroundColor: '#000' },
+  modalContainer: { flex: 1, backgroundColor: colors.black },
   modalScroll: { flex: 1 },
   modalPage: {
     width: SCREEN_W,
@@ -556,29 +557,31 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontSize: 26,
-    fontWeight: '700',
-    color: '#333',
+    fontFamily: fonts.serif700,
+    color: colors.text,
   },
   dealBadge: {
-    backgroundColor: '#E53935',
-    borderRadius: 6,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 8,
     paddingVertical: 4,
     marginTop: 4,
   },
   dealText: {
-    color: '#FFF',
+    color: colors.white,
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: fonts.sans700,
   },
   boutiqueLine: {
+    fontFamily: fonts.sans400,
     fontSize: 14,
-    color: '#888',
+    color: colors.textMuted,
     marginBottom: 4,
   },
   subtitle: {
+    fontFamily: fonts.sans400,
     fontSize: 16,
-    color: '#666',
+    color: colors.textMuted,
     marginBottom: 12,
   },
 
@@ -592,31 +595,34 @@ const styles = StyleSheet.create({
   },
   salePrice: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#C9A96E',
+    fontFamily: fonts.serif700,
+    color: colors.accent,
   },
   rentalPrice: {
     fontSize: 18,
-    fontWeight: '600',
-    color: '#5A8A6E',
+    fontFamily: fonts.sans600,
+    color: colors.success,
   },
   strikePrice: {
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#BBB',
+    color: colors.textFaint,
     textDecorationLine: 'line-through',
   },
   priceTag: {
+    fontFamily: fonts.sans400,
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
     borderWidth: 1,
-    borderColor: '#DDD',
-    borderRadius: 4,
+    borderColor: colors.borderStrong,
+    borderRadius: radii.pill,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
   priceRange: {
+    fontFamily: fonts.sans400,
     fontSize: 16,
-    color: '#666',
+    color: colors.textMuted,
     marginBottom: 4,
   },
 
@@ -628,22 +634,22 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   infoChip: {
-    backgroundColor: '#F5F5F5',
-    borderRadius: 8,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
   infoChipLabel: {
     fontSize: 10,
-    color: '#999',
-    fontWeight: '600',
+    color: colors.textMuted,
+    fontFamily: fonts.sans600,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   infoChipValue: {
     fontSize: 13,
-    color: '#333',
-    fontWeight: '500',
+    color: colors.text,
+    fontFamily: fonts.sans500,
     marginTop: 2,
   },
 
@@ -651,8 +657,8 @@ const styles = StyleSheet.create({
   section: { marginBottom: 20 },
   label: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#999',
+    fontFamily: fonts.sans600,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: 10,
@@ -661,31 +667,31 @@ const styles = StyleSheet.create({
   colorSwatch: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: '#E8E8E8',
+    borderColor: colors.border,
   },
-  colorName: { fontSize: 15, color: '#333' },
+  colorName: { fontFamily: fonts.sans400, fontSize: 15, color: colors.text },
 
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     borderWidth: 1,
-    borderColor: '#E8E8E8',
-    borderRadius: 8,
+    borderColor: colors.border,
+    borderRadius: radii.pill,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   tagChip: {
-    backgroundColor: '#F5F0EA',
-    borderRadius: 8,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  chipText: { fontSize: 14, color: '#333', fontWeight: '500' },
+  chipText: { fontSize: 14, color: colors.text, fontFamily: fonts.sans500 },
 
-  bodyText: { fontSize: 15, color: '#555' },
-  description: { fontSize: 15, color: '#555', lineHeight: 24 },
+  bodyText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted },
+  description: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted, lineHeight: 24 },
 
   // Share row
   shareRow: {
@@ -695,14 +701,14 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#F0F0F0',
+    borderColor: colors.border,
     marginBottom: 16,
   },
   shareIcon: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -716,20 +722,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1.5,
-    borderColor: '#C9A96E',
-    borderRadius: 12,
+    borderColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 14,
   },
-  ctaSecondaryText: { fontSize: 14, fontWeight: '600', color: '#C9A96E' },
+  ctaSecondaryText: { fontSize: 14, fontFamily: fonts.sans600, color: colors.accent },
   ctaPrimary: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#C9A96E',
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 14,
   },
-  ctaPrimaryText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  ctaPrimaryText: { fontSize: 14, fontFamily: fonts.sans700, color: colors.white },
 
   // Better Together
   serviceList: { paddingBottom: 4, gap: 10 },
@@ -737,19 +743,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderWidth: 1,
-    borderColor: '#F0EDE8',
-    shadowColor: '#000',
+    borderColor: colors.border,
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
     elevation: 1,
   },
-  serviceText: { fontSize: 13, color: '#333', fontWeight: '500' },
+  serviceText: { fontSize: 13, color: colors.text, fontFamily: fonts.sans500 },
 
   // Similar Styles
   similarGrid: {
@@ -759,10 +765,10 @@ const styles = StyleSheet.create({
   },
   similarCard: {
     width: SIMILAR_CARD_W,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 6,
@@ -775,12 +781,12 @@ const styles = StyleSheet.create({
   similarPlaceholder: {
     width: '100%',
     height: SIMILAR_CARD_W * 1.3,
-    backgroundColor: '#F0EDE8',
+    backgroundColor: colors.surfaceMuted,
   },
   similarInfo: { padding: 10 },
-  similarTitle: { fontSize: 13, fontWeight: '600', color: '#333', marginBottom: 2 },
-  similarBoutique: { fontSize: 11, color: '#999', marginBottom: 3 },
-  similarPrice: { fontSize: 13, fontWeight: '700', color: '#C9A96E' },
+  similarTitle: { fontSize: 13, fontFamily: fonts.sans600, color: colors.text, marginBottom: 2 },
+  similarBoutique: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textMuted, marginBottom: 3 },
+  similarPrice: { fontSize: 13, fontFamily: fonts.sans700, color: colors.accent },
 
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center' },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center' },
 });

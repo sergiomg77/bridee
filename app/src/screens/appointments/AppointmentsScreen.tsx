@@ -20,6 +20,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import type { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'AppointmentsScreen'>;
 type Tab = 'upcoming' | 'past';
@@ -41,11 +42,11 @@ function getStatusLabel(status: AppointmentStatus): string {
 
 function getStatusColor(status: AppointmentStatus): string {
   switch (status) {
-    case 'confirmed': return '#4CAF50';
-    case 'pending': return '#F5A623';
+    case 'confirmed': return colors.success;
+    case 'pending': return colors.warning;
     case 'cancelled_by_bride':
     case 'cancelled_by_boutique':
-      return '#E53935';
+      return colors.accent;
   }
 }
 
@@ -143,7 +144,7 @@ export default function AppointmentsScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.dateRow}>
-          <Ionicons name="calendar-outline" size={14} color="#888" />
+          <Ionicons name="calendar-outline" size={14} color={colors.textMuted} />
           <Text style={styles.dateText}>
             {formatSlotDate(item.slot.slot_date)} {item.slot.slot_time}
           </Text>
@@ -151,14 +152,14 @@ export default function AppointmentsScreen({ navigation }: Props) {
 
         {item.guest_count > 0 ? (
           <View style={styles.detailRow}>
-            <Ionicons name="people-outline" size={14} color="#888" />
+            <Ionicons name="people-outline" size={14} color={colors.textMuted} />
             <Text style={styles.detailText}>{item.guest_count} {t('appointments.guests')}</Text>
           </View>
         ) : null}
 
         {item.dresses && item.dresses.length > 0 ? (
           <View style={styles.detailRow}>
-            <Ionicons name="shirt-outline" size={14} color="#888" />
+            <Ionicons name="shirt-outline" size={14} color={colors.textMuted} />
             <Text style={styles.detailText} numberOfLines={1}>
               {t('appointments.dresses')}: {item.dresses.map(d => d.dresses?.title ?? d.sku).join(', ')}
             </Text>
@@ -167,7 +168,7 @@ export default function AppointmentsScreen({ navigation }: Props) {
 
         {item.special_request ? (
           <View style={styles.detailRow}>
-            <Ionicons name="chatbubble-outline" size={14} color="#888" />
+            <Ionicons name="chatbubble-outline" size={14} color={colors.textMuted} />
             <Text style={styles.detailText} numberOfLines={2}>{item.special_request}</Text>
           </View>
         ) : null}
@@ -189,7 +190,7 @@ export default function AppointmentsScreen({ navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('appointments.title')}</Text>
         <View style={styles.headerSpacer} />
@@ -219,7 +220,7 @@ export default function AppointmentsScreen({ navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View style={styles.centered}>
@@ -236,11 +237,11 @@ export default function AppointmentsScreen({ navigation }: Props) {
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#C9A96E" />
+            <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.accent} />
           }
           ListEmptyComponent={
             <View style={styles.centered}>
-              <Ionicons name="calendar-outline" size={48} color="#DDD" />
+              <Ionicons name="calendar-outline" size={48} color={colors.textFaint} />
               <Text style={styles.emptyTitle}>
                 {activeTab === 'upcoming'
                   ? t('appointments.empty_upcoming')
@@ -260,36 +261,36 @@ export default function AppointmentsScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
   },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center' },
-  retryButton: { backgroundColor: '#C9A96E', borderRadius: 8, paddingHorizontal: 20, paddingVertical: 10 },
-  retryText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
-  emptyTitle: { fontSize: 17, fontWeight: '600', color: '#333', textAlign: 'center' },
-  emptySubtitle: { fontSize: 14, color: '#999', textAlign: 'center' },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center' },
+  retryButton: { backgroundColor: colors.accent, borderRadius: radii.pill, paddingHorizontal: 20, paddingVertical: 10 },
+  retryText: { color: colors.white, fontFamily: fonts.sans600, fontSize: 14 },
+  emptyTitle: { fontSize: 17, fontFamily: fonts.sans600, color: colors.text, textAlign: 'center' },
+  emptySubtitle: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
 
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#333' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: fonts.sans600, color: colors.text },
   headerSpacer: { width: 40 },
 
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   tab: {
     flex: 1,
@@ -298,17 +299,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
   },
-  tabActive: { borderBottomColor: '#C9A96E' },
-  tabText: { fontSize: 15, fontWeight: '500', color: '#888' },
-  tabTextActive: { color: '#C9A96E', fontWeight: '700' },
+  tabActive: { borderBottomColor: colors.accent },
+  tabText: { fontSize: 15, fontFamily: fonts.sans500, color: colors.textMuted },
+  tabTextActive: { color: colors.accent, fontFamily: fonts.sans700 },
 
   list: { padding: 16, gap: 12, paddingBottom: 32 },
 
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     padding: 16,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.07,
     shadowRadius: 4,
@@ -320,26 +321,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
-  boutiqueName: { flex: 1, fontSize: 16, fontWeight: '700', color: '#333', marginRight: 10 },
+  boutiqueName: { flex: 1, fontSize: 16, fontFamily: fonts.sans700, color: colors.text, marginRight: 10 },
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: radii.pill,
   },
-  statusText: { fontSize: 12, fontWeight: '600' },
+  statusText: { fontSize: 12, fontFamily: fonts.sans600 },
 
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
-  dateText: { fontSize: 14, color: '#555', fontWeight: '500' },
+  dateText: { fontSize: 14, color: colors.textMuted, fontFamily: fonts.sans500 },
   detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginBottom: 4 },
-  detailText: { flex: 1, fontSize: 13, color: '#888', lineHeight: 18 },
+  detailText: { flex: 1, fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted, lineHeight: 18 },
 
   cancelButton: {
     marginTop: 12,
     paddingVertical: 10,
-    borderRadius: 8,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
-    borderColor: '#E53935',
+    borderColor: colors.error,
     alignItems: 'center',
   },
-  cancelButtonText: { fontSize: 14, fontWeight: '600', color: '#E53935' },
+  cancelButtonText: { fontSize: 14, fontFamily: fonts.sans600, color: colors.error },
 });

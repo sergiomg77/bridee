@@ -23,6 +23,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { Message } from '../../types/message';
 import type { MessagesStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<MessagesStackParamList, 'ConversationScreen'>;
 
@@ -235,7 +236,7 @@ export default function ConversationScreen({ route, navigation }: Props) {
           activeOpacity={0.7}
           style={styles.backButton}
         >
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{participantName}</Text>
         <View style={styles.headerSpacer} />
@@ -243,7 +244,7 @@ export default function ConversationScreen({ route, navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View style={styles.centered}>
@@ -281,7 +282,7 @@ export default function ConversationScreen({ route, navigation }: Props) {
               disabled={sending}
               activeOpacity={0.7}
             >
-              <Ionicons name="image-outline" size={22} color={sending ? '#CCC' : '#C9A96E'} />
+              <Ionicons name="image-outline" size={22} color={sending ? colors.textFaint : colors.accent} />
             </TouchableOpacity>
 
             <TextInput
@@ -289,7 +290,7 @@ export default function ConversationScreen({ route, navigation }: Props) {
               value={text}
               onChangeText={setText}
               placeholder={t('messages.type_message')}
-              placeholderTextColor="#BBB"
+              placeholderTextColor={colors.textFaint}
               multiline
               maxLength={2000}
               returnKeyType="default"
@@ -302,9 +303,9 @@ export default function ConversationScreen({ route, navigation }: Props) {
               activeOpacity={0.85}
             >
               {sending ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.white} />
               ) : (
-                <Ionicons name="send" size={18} color="#FFFFFF" />
+                <Ionicons name="send" size={18} color={colors.white} />
               )}
             </TouchableOpacity>
           </View>
@@ -317,7 +318,7 @@ export default function ConversationScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -330,28 +331,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle: {
     flex: 1,
     textAlign: 'center',
     fontSize: 17,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: fonts.sans600,
+    color: colors.text,
   },
   headerSpacer: { width: 40 },
 
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center' },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center' },
   retryButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
-  retryText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
+  retryText: { color: colors.white, fontFamily: fonts.sans600, fontSize: 14 },
 
   messageList: {
     paddingVertical: 16,
@@ -364,7 +365,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 40,
   },
-  emptyText: { fontSize: 14, color: '#BBB', textAlign: 'center' },
+  emptyText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textFaint, textAlign: 'center' },
 
   bubbleRow: { flexDirection: 'row', marginVertical: 2 },
   bubbleRowSent: { justifyContent: 'flex-end' },
@@ -377,40 +378,40 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   bubbleSent: {
-    backgroundColor: '#C9A96E',
+    backgroundColor: colors.accent,
     borderBottomRightRadius: 4,
   },
   bubbleReceived: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomLeftRadius: 4,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 3,
     elevation: 1,
   },
 
-  bubbleTextSent: { fontSize: 15, color: '#FFFFFF', lineHeight: 22 },
-  bubbleTextReceived: { fontSize: 15, color: '#333', lineHeight: 22 },
+  bubbleTextSent: { fontFamily: fonts.sans400, fontSize: 15, color: colors.white, lineHeight: 22 },
+  bubbleTextReceived: { fontFamily: fonts.sans400, fontSize: 15, color: colors.text, lineHeight: 22 },
 
   imageMessage: {
     width: 200,
     height: 200,
-    borderRadius: 12,
+    borderRadius: radii.thumb,
   },
 
-  timeStamp: { fontSize: 10, marginTop: 4 },
+  timeStamp: { fontFamily: fonts.sans400, fontSize: 10, marginTop: 4 },
   timeStampSent: { color: 'rgba(255,255,255,0.7)', textAlign: 'right' },
-  timeStampReceived: { color: '#BBB' },
+  timeStampReceived: { color: colors.textFaint },
 
   inputBar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
+    borderTopColor: colors.border,
     gap: 10,
   },
   attachButton: {
@@ -421,19 +422,20 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 9,
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#333',
+    color: colors.text,
     maxHeight: 100,
   },
   sendButton: {
     width: 38,
     height: 38,
-    borderRadius: 19,
-    backgroundColor: '#C9A96E',
+    borderRadius: radii.pill,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
