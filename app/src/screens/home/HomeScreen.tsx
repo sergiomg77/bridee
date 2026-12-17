@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { colors, fonts } from '../../theme';
 
 export default function HomeScreen() {
   return (
@@ -12,13 +13,13 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: {
     fontSize: 20,
-    color: '#999',
-    fontWeight: '500',
+    color: colors.textMuted,
+    fontFamily: fonts.serif500,
   },
 });

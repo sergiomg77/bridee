@@ -17,6 +17,7 @@ import {
 import { getLocale, setLanguage } from '../../i18n';
 import logger from '../../lib/logger';
 import { AuthMode } from '../../types/auth';
+import { colors, fonts, radii } from '../../theme';
 
 export default function AuthScreen() {
   const [mode, setMode] = useState<AuthMode>('signin');
@@ -161,7 +162,7 @@ export default function AuthScreen() {
       </ScrollView>
 
       <TouchableOpacity style={styles.langToggle} onPress={handleToggleLanguage} activeOpacity={0.7}>
-        <Ionicons name="language-outline" size={15} color="#C9A96E" />
+        <Ionicons name="language-outline" size={15} color={colors.accent} />
         <Text style={styles.langToggleText}>{locale.toUpperCase()}</Text>
       </TouchableOpacity>
     </View>
@@ -174,34 +175,36 @@ const styles = StyleSheet.create({
   },
   container: {
     flexGrow: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
   },
   logo: {
     fontSize: 42,
-    fontWeight: '700',
-    color: '#C9A96E',
+    fontFamily: fonts.serif700,
+    color: colors.accent,
     letterSpacing: 2,
     marginBottom: 8,
   },
   tagline: {
+    fontFamily: fonts.sans400,
     fontSize: 16,
-    color: '#999',
+    color: colors.textMuted,
     marginBottom: 40,
   },
   errorBox: {
     width: '100%',
-    backgroundColor: '#FFF0F0',
+    backgroundColor: colors.errorSoft,
     borderWidth: 1,
-    borderColor: '#FFCCCC',
-    borderRadius: 10,
+    borderColor: colors.errorBorder,
+    borderRadius: radii.card,
     padding: 12,
     marginBottom: 16,
   },
   errorText: {
-    color: '#CC3333',
+    color: colors.error,
+    fontFamily: fonts.sans400,
     fontSize: 14,
   },
   langToggle: {
@@ -213,14 +216,14 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 20,
+    borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: '#C9A96E',
-    backgroundColor: '#FAFAFA',
+    borderColor: colors.accent,
+    backgroundColor: colors.canvas,
   },
   langToggleText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#C9A96E',
+    fontFamily: fonts.sans600,
+    color: colors.accent,
   },
 });

@@ -26,6 +26,7 @@ import { navigationRef } from '../../navigation/navigationRef';
 import logger from '../../lib/logger';
 import type { UserProfile } from '../../types/profile';
 import type { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'UserProfileScreen'>;
 
@@ -184,10 +185,10 @@ export default function UserProfileScreen({ navigation }: Props) {
   ) {
     return (
       <TouchableOpacity style={styles.menuItem} onPress={onPress} activeOpacity={0.7}>
-        <Ionicons name={icon} size={20} color="#555" style={styles.menuIcon} />
+        <Ionicons name={icon} size={20} color={colors.textMuted} style={styles.menuIcon} />
         <Text style={styles.menuLabel}>{label}</Text>
         {rightText ? <Text style={styles.menuRight}>{rightText}</Text> : null}
-        <Ionicons name="chevron-forward" size={16} color="#CCC" />
+        <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
       </TouchableOpacity>
     );
   }
@@ -208,11 +209,11 @@ export default function UserProfileScreen({ navigation }: Props) {
           <View style={styles.topBar}>
             <Text style={styles.topBarTitle}>{t('user_profile.title')}</Text>
             <TouchableOpacity onPress={() => navigation.getParent()?.goBack()} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color="#333" />
+              <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
           <View style={styles.centered}>
-            <ActivityIndicator size="large" color="#C9A96E" />
+            <ActivityIndicator size="large" color={colors.accent} />
           </View>
         </View>
       </View>
@@ -225,7 +226,7 @@ export default function UserProfileScreen({ navigation }: Props) {
       <View style={styles.topBar}>
         <Text style={styles.topBarTitle}>{t('user_profile.title')}</Text>
         <TouchableOpacity onPress={() => navigation.getParent()?.goBack()} style={styles.closeBtn}>
-          <Ionicons name="close" size={24} color="#333" />
+          <Ionicons name="close" size={24} color={colors.text} />
         </TouchableOpacity>
       </View>
 
@@ -237,7 +238,7 @@ export default function UserProfileScreen({ navigation }: Props) {
               <Image source={{ uri: avatarUri }} style={styles.avatar} resizeMode="cover" />
             ) : (
               <View style={styles.avatarPlaceholder}>
-                <Ionicons name="person" size={40} color="#C9A96E" />
+                <Ionicons name="person" size={40} color={colors.accent} />
               </View>
             )}
           </View>
@@ -257,7 +258,7 @@ export default function UserProfileScreen({ navigation }: Props) {
               activeOpacity={0.75}
             >
               <View style={styles.quickIcon}>
-                <Ionicons name={item.icon} size={22} color="#C9A96E" />
+                <Ionicons name={item.icon} size={22} color={colors.accent} />
               </View>
               <Text style={styles.quickLabel} numberOfLines={2}>
                 {t(item.labelKey)}
@@ -309,7 +310,7 @@ export default function UserProfileScreen({ navigation }: Props) {
           activeOpacity={0.8}
         >
           {loggingOut ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={colors.white} />
           ) : (
             <Text style={styles.logOutText}>{t('user_profile.log_out')}</Text>
           )}
@@ -344,7 +345,7 @@ export default function UserProfileScreen({ navigation }: Props) {
                 <Text style={[styles.langOptionText, selectedLang === lang && styles.langOptionActive]}>
                   {lang === 'vi' ? t('user_profile.language_vi') : t('user_profile.language_en')}
                 </Text>
-                {selectedLang === lang && <Ionicons name="checkmark" size={18} color="#C9A96E" />}
+                {selectedLang === lang && <Ionicons name="checkmark" size={18} color={colors.accent} />}
               </TouchableOpacity>
             ))}
 
@@ -366,7 +367,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: Platform.OS === 'web' ? undefined : 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -381,44 +382,44 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
-  topBarTitle: { fontSize: 20, fontWeight: '700', color: '#333' },
+  topBarTitle: { fontSize: 20, fontFamily: fonts.serif700, color: colors.text },
   closeBtn: { padding: 4 },
 
   heroSection: {
     alignItems: 'center',
     paddingVertical: 28,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   avatarWrapper: { marginBottom: 12 },
   avatar: {
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: '#F5EFE6',
+    backgroundColor: colors.accentSoft,
   },
   avatarPlaceholder: {
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: '#F5EFE6',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroName: { fontSize: 18, fontWeight: '700', color: '#333', marginBottom: 4 },
-  heroEmail: { fontSize: 14, color: '#888' },
+  heroName: { fontSize: 18, fontFamily: fonts.sans700, color: colors.text, marginBottom: 4 },
+  heroEmail: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted },
 
   quickGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
     paddingVertical: 8,
   },
   quickCell: {
@@ -431,34 +432,34 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#FDF6ED',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
   },
   quickLabel: {
     fontSize: 10,
-    color: '#555',
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 14,
-    fontWeight: '500',
+    fontFamily: fonts.sans500,
   },
 
   section: { marginTop: 20 },
   sectionHeader: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#AAA',
+    fontFamily: fonts.sans600,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     paddingHorizontal: 20,
     marginBottom: 8,
   },
   sectionCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#F0F0F0',
+    borderColor: colors.border,
   },
   menuItem: {
     flexDirection: 'row',
@@ -466,35 +467,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F5F5F5',
+    borderBottomColor: colors.border,
   },
   menuIcon: { marginRight: 14 },
-  menuLabel: { flex: 1, fontSize: 15, color: '#333' },
-  menuRight: { fontSize: 13, color: '#AAA', marginRight: 8 },
+  menuLabel: { flex: 1, fontFamily: fonts.sans400, fontSize: 15, color: colors.text },
+  menuRight: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted, marginRight: 8 },
 
   logOutButton: {
     marginHorizontal: 20,
     marginTop: 28,
-    backgroundColor: '#C9A96E',
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 15,
     alignItems: 'center',
   },
   logOutDisabled: { opacity: 0.5 },
-  logOutText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
+  logOutText: { fontSize: 16, fontFamily: fonts.sans600, color: colors.white },
 
   versionRow: { alignItems: 'center', marginTop: 20 },
-  versionText: { fontSize: 12, color: '#CCC' },
+  versionText: { fontFamily: fonts.sans400, fontSize: 12, color: colors.textFaint },
 
   langOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: 'rgba(58,46,43,0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 32,
   },
   langSheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     width: '100%',
     maxWidth: 340,
@@ -502,12 +503,12 @@ const styles = StyleSheet.create({
   },
   langTitle: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#333',
+    fontFamily: fonts.sans700,
+    color: colors.text,
     textAlign: 'center',
     paddingVertical: 18,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   langOption: {
     flexDirection: 'row',
@@ -516,13 +517,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F5F5F5',
+    borderBottomColor: colors.border,
   },
-  langOptionText: { fontSize: 16, color: '#333' },
-  langOptionActive: { color: '#C9A96E', fontWeight: '600' },
+  langOptionText: { fontFamily: fonts.sans400, fontSize: 16, color: colors.text },
+  langOptionActive: { color: colors.accent, fontFamily: fonts.sans600 },
   langCancel: {
     alignItems: 'center',
     paddingVertical: 16,
   },
-  langCancelText: { fontSize: 15, color: '#999' },
+  langCancelText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted },
 });

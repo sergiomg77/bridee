@@ -20,6 +20,7 @@ import { supabase } from '../../lib/supabase';
 import { loadProfile, saveProfile } from '../../services/profile/profileService';
 import logger from '../../lib/logger';
 import { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'GeneralInformationScreen'>;
 
@@ -77,7 +78,7 @@ const MONTHS = [
 // ─── Body Shape Icon ──────────────────────────────────────────────────────────
 
 function BodyShapeIcon({ shape, selected }: { shape: string; selected: boolean }) {
-  const color = selected ? '#C9A96E' : '#CCC';
+  const color = selected ? colors.accent : colors.textFaint;
   switch (shape) {
     case 'Rectangle':
       return <View style={{ width: 18, height: 34, backgroundColor: color, borderRadius: 2 }} />;
@@ -139,7 +140,7 @@ function PickerModal({ visible, title, options, selected, onSelect, onClose }: P
         <View style={pickerStyles.header}>
           <Text style={pickerStyles.title}>{title}</Text>
           <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
-            <Ionicons name="close" size={24} color="#333" />
+            <Ionicons name="close" size={24} color={colors.text} />
           </TouchableOpacity>
         </View>
         <FlatList
@@ -152,7 +153,7 @@ function PickerModal({ visible, title, options, selected, onSelect, onClose }: P
               activeOpacity={0.7}
             >
               <Text style={pickerStyles.rowText}>{item}</Text>
-              {selected === item && <Ionicons name="checkmark" size={20} color="#C9A96E" />}
+              {selected === item && <Ionicons name="checkmark" size={20} color={colors.accent} />}
             </TouchableOpacity>
           )}
         />
@@ -162,7 +163,7 @@ function PickerModal({ visible, title, options, selected, onSelect, onClose }: P
 }
 
 const pickerStyles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAFA' },
+  container: { flex: 1, backgroundColor: colors.canvas },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -170,10 +171,10 @@ const pickerStyles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
-  title: { fontSize: 17, fontWeight: '700', color: '#333' },
+  title: { fontSize: 17, fontFamily: fonts.sans700, color: colors.text },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -181,10 +182,10 @@ const pickerStyles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F5F5F5',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  rowText: { fontSize: 16, color: '#333' },
+  rowText: { fontFamily: fonts.sans400, fontSize: 16, color: colors.text },
 });
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -275,7 +276,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -286,7 +287,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={24} color="#333" />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>General Information</Text>
         <View style={styles.headerSpacer} />
@@ -322,7 +323,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
                 value={firstName}
                 onChangeText={setFirstName}
                 placeholder="Your first name"
-                placeholderTextColor="#BBB"
+                placeholderTextColor={colors.textFaint}
               />
             </View>
             <View style={styles.halfField}>
@@ -332,7 +333,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
                 value={lastName}
                 onChangeText={setLastName}
                 placeholder="Your last name"
-                placeholderTextColor="#BBB"
+                placeholderTextColor={colors.textFaint}
               />
             </View>
           </View>
@@ -358,7 +359,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
             <Text style={[styles.selectText, !city && styles.selectPlaceholder]}>
               {city ?? 'Select your city'}
             </Text>
-            <Ionicons name="chevron-down" size={18} color="#999" />
+            <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
           </TouchableOpacity>
 
           {/* Age */}
@@ -369,7 +370,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
             onChangeText={setAge}
             keyboardType="numeric"
             placeholder="e.g. 28"
-            placeholderTextColor="#BBB"
+            placeholderTextColor={colors.textFaint}
           />
 
           {/* Wedding Date Window */}
@@ -383,7 +384,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
               <Text style={[styles.selectText, !weddingMonth && styles.selectPlaceholder]}>
                 {weddingMonth ? MONTHS[weddingMonth - 1] : 'Month'}
               </Text>
-              <Ionicons name="chevron-down" size={18} color="#999" />
+              <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
             </TouchableOpacity>
             <View style={styles.halfField}>
               <TextInput
@@ -392,7 +393,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
                 onChangeText={setWeddingYear}
                 keyboardType="numeric"
                 placeholder="Year"
-                placeholderTextColor="#BBB"
+                placeholderTextColor={colors.textFaint}
                 maxLength={4}
               />
             </View>
@@ -411,7 +412,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
                 onChangeText={setHeight}
                 keyboardType="numeric"
                 placeholder="e.g. 165"
-                placeholderTextColor="#BBB"
+                placeholderTextColor={colors.textFaint}
               />
             </View>
             <View style={styles.halfField}>
@@ -422,7 +423,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
                 onChangeText={setWeight}
                 keyboardType="numeric"
                 placeholder="e.g. 55"
-                placeholderTextColor="#BBB"
+                placeholderTextColor={colors.textFaint}
               />
             </View>
           </View>
@@ -459,7 +460,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
             disabled={saving}
           >
             {saving ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.white} />
             ) : (
               <Text style={styles.saveButtonText}>Save</Text>
             )}
@@ -493,7 +494,7 @@ export default function GeneralInformationScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAFA' },
+  container: { flex: 1, backgroundColor: colors.canvas },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   header: {
     flexDirection: 'row',
@@ -501,32 +502,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '700', color: '#333', textAlign: 'center' },
+  headerTitle: { flex: 1, fontSize: 18, fontFamily: fonts.sans700, color: colors.text, textAlign: 'center' },
   headerSpacer: { width: 24 },
   scroll: { padding: 20 },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#333',
+    fontSize: 22,
+    fontFamily: fonts.serif600,
+    color: colors.text,
     marginBottom: 16,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#EFEFEF',
+    borderBottomColor: colors.border,
   },
-  label: { fontSize: 13, fontWeight: '600', color: '#777', marginBottom: 8, marginTop: 16 },
-  labelOptional: { fontWeight: '400', color: '#AAA' },
+  label: { fontSize: 13, fontFamily: fonts.sans600, color: colors.textMuted, marginBottom: 8, marginTop: 16 },
+  labelOptional: { fontFamily: fonts.sans400, color: colors.textMuted },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E8E8E8',
-    borderRadius: 10,
+    borderColor: colors.border,
+    borderRadius: radii.card,
     paddingHorizontal: 14,
     paddingVertical: 12,
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#333',
+    color: colors.text,
   },
   row2: { flexDirection: 'row', gap: 12 },
   halfField: { flex: 1 },
@@ -534,27 +536,27 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
-    borderColor: '#E0E0E0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  chipSelected: { borderColor: '#C9A96E', backgroundColor: '#FBF4EA' },
-  chipText: { fontSize: 14, color: '#666' },
-  chipTextSelected: { color: '#C9A96E', fontWeight: '600' },
+  chipSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  chipText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted },
+  chipTextSelected: { color: colors.accent, fontFamily: fonts.sans600 },
   selectRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E8E8E8',
-    borderRadius: 10,
+    borderColor: colors.border,
+    borderRadius: radii.card,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  selectText: { fontSize: 15, color: '#333' },
-  selectPlaceholder: { color: '#BBB' },
+  selectText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.text },
+  selectPlaceholder: { color: colors.textFaint },
   shapeGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -566,26 +568,26 @@ const styles = StyleSheet.create({
     aspectRatio: 0.9,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#E0E0E0',
-    borderRadius: 12,
+    borderColor: colors.border,
+    borderRadius: radii.card,
     padding: 8,
     gap: 8,
   },
-  shapeCardSelected: { borderColor: '#C9A96E', backgroundColor: '#FBF4EA' },
+  shapeCardSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   shapeIconArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  shapeLabel: { fontSize: 11, color: '#888', textAlign: 'center' },
-  shapeLabelSelected: { color: '#C9A96E', fontWeight: '600' },
+  shapeLabel: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textMuted, textAlign: 'center' },
+  shapeLabelSelected: { color: colors.accent, fontFamily: fonts.sans600 },
   saveButton: {
-    backgroundColor: '#C9A96E',
+    backgroundColor: colors.accent,
     paddingVertical: 15,
-    borderRadius: 12,
+    borderRadius: radii.pill,
     alignItems: 'center',
     marginTop: 32,
   },
   saveButtonDisabled: { opacity: 0.6 },
-  saveButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-  errorText: { fontSize: 14, color: '#CC3333', textAlign: 'center', marginTop: 12 },
-  successText: { fontSize: 14, color: '#2E7D32', textAlign: 'center', marginTop: 12 },
+  saveButtonText: { color: colors.white, fontSize: 16, fontFamily: fonts.sans600 },
+  errorText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.error, textAlign: 'center', marginTop: 12 },
+  successText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.success, textAlign: 'center', marginTop: 12 },
 });

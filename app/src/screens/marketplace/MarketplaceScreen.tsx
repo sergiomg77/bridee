@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ScreenHeader from '../../components/shared/ScreenHeader';
+import { colors, fonts } from '../../theme';
 
 export default function MarketplaceScreen() {
   return (
@@ -18,7 +19,7 @@ export default function MarketplaceScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -30,7 +31,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 20,
-    color: '#999',
-    fontWeight: '500',
+    color: colors.textMuted,
+    fontFamily: fonts.serif500,
   },
 });

@@ -19,6 +19,7 @@ import { getStorageUrl } from '../../utils/image';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { SavedBoutique } from '../../types/boutique';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = {
   navigation: {
@@ -81,14 +82,14 @@ export default function SavedBoutiquesScreen({ navigation }: Props) {
         {/* Cover placeholder — cover photos are not returned by the saved boutiques endpoint */}
         <View style={styles.coverWrapper}>
           <View style={[styles.coverImage, styles.coverPlaceholder]}>
-            <Ionicons name="storefront-outline" size={40} color="#DDD" />
+            <Ionicons name="storefront-outline" size={40} color={colors.textFaint} />
           </View>
           <TouchableOpacity
             style={styles.unsaveButton}
             onPress={() => handleUnsave(item.boutiques.id)}
             activeOpacity={0.8}
           >
-            <Ionicons name="heart" size={18} color="#E53935" />
+            <Ionicons name="heart" size={18} color={colors.accent} />
           </TouchableOpacity>
         </View>
 
@@ -103,7 +104,7 @@ export default function SavedBoutiquesScreen({ navigation }: Props) {
 
           {item.boutiques.city ? (
             <View style={styles.locationRow}>
-              <Ionicons name="location-outline" size={13} color="#888" />
+              <Ionicons name="location-outline" size={13} color={colors.textMuted} />
               <Text style={styles.locationText}>{item.boutiques.city}</Text>
             </View>
           ) : null}
@@ -144,31 +145,31 @@ export default function SavedBoutiquesScreen({ navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('saved_boutiques.title')}</Text>
         <View style={styles.headerSpacer} />
       </View>
 
       <View style={styles.searchBar}>
-        <Ionicons name="search-outline" size={16} color="#BBB" />
+        <Ionicons name="search-outline" size={16} color={colors.textFaint} />
         <TextInput
           style={styles.searchInput}
           value={query}
           onChangeText={setQuery}
           placeholder={t('saved_boutiques.search_placeholder')}
-          placeholderTextColor="#BBB"
+          placeholderTextColor={colors.textFaint}
         />
         {query.length > 0 ? (
           <TouchableOpacity onPress={() => setQuery('')} activeOpacity={0.7}>
-            <Ionicons name="close-circle" size={16} color="#BBB" />
+            <Ionicons name="close-circle" size={16} color={colors.textFaint} />
           </TouchableOpacity>
         ) : null}
       </View>
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View style={styles.centered}>
@@ -185,11 +186,11 @@ export default function SavedBoutiquesScreen({ navigation }: Props) {
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#C9A96E" />
+            <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.accent} />
           }
           ListEmptyComponent={
             <View style={styles.centered}>
-              <Ionicons name="heart-outline" size={48} color="#DDD" />
+              <Ionicons name="heart-outline" size={48} color={colors.textFaint} />
               <Text style={styles.emptyTitle}>
                 {query ? t('search.no_results') : t('saved_boutiques.empty_title')}
               </Text>
@@ -207,53 +208,53 @@ export default function SavedBoutiquesScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
   },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center' },
-  retryButton: { backgroundColor: '#C9A96E', borderRadius: 8, paddingHorizontal: 20, paddingVertical: 10 },
-  retryText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
-  emptyTitle: { fontSize: 18, fontWeight: '600', color: '#333', textAlign: 'center' },
-  emptySubtitle: { fontSize: 14, color: '#999', textAlign: 'center' },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center' },
+  retryButton: { backgroundColor: colors.accent, borderRadius: radii.pill, paddingHorizontal: 20, paddingVertical: 10 },
+  retryText: { color: colors.white, fontFamily: fonts.sans600, fontSize: 14 },
+  emptyTitle: { fontSize: 18, fontFamily: fonts.sans600, color: colors.text, textAlign: 'center' },
+  emptySubtitle: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
 
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#333' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: fonts.sans600, color: colors.text },
   headerSpacer: { width: 40 },
 
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     marginHorizontal: 16,
     marginVertical: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 8,
     borderWidth: 1,
-    borderColor: '#F0F0F0',
+    borderColor: colors.border,
   },
-  searchInput: { flex: 1, fontSize: 14, color: '#333', padding: 0 },
+  searchInput: { flex: 1, fontFamily: fonts.sans400, fontSize: 14, color: colors.text, padding: 0 },
 
   list: { paddingHorizontal: 16, paddingVertical: 12, gap: 16, paddingBottom: 32 },
 
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
@@ -261,18 +262,18 @@ const styles = StyleSheet.create({
   },
   coverWrapper: { position: 'relative' },
   coverImage: { width: '100%', height: 180 },
-  coverPlaceholder: { backgroundColor: '#F5F5F5', alignItems: 'center', justifyContent: 'center' },
+  coverPlaceholder: { backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
   unsaveButton: {
     position: 'absolute',
     top: 12,
     right: 12,
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    borderRadius: radii.pill,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -281,43 +282,43 @@ const styles = StyleSheet.create({
 
   cardBody: { padding: 16 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  logo: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#F5F5F5' },
-  boutiqueName: { flex: 1, fontSize: 18, fontWeight: '700', color: '#333' },
+  logo: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.surfaceMuted },
+  boutiqueName: { flex: 1, fontSize: 18, fontFamily: fonts.sans700, color: colors.text },
 
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
-  ratingText: { fontSize: 14, fontWeight: '600', color: '#333' },
-  reviewCount: { fontSize: 12, color: '#888' },
+  ratingText: { fontSize: 14, fontFamily: fonts.sans600, color: colors.text },
+  reviewCount: { fontFamily: fonts.sans400, fontSize: 12, color: colors.textMuted },
 
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 8 },
-  locationText: { fontSize: 13, color: '#888' },
+  locationText: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted },
 
-  aboutText: { fontSize: 13, color: '#666', lineHeight: 20, marginBottom: 10 },
+  aboutText: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted, lineHeight: 20, marginBottom: 10 },
 
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 },
   tag: {
-    backgroundColor: '#FDF6ED',
-    borderRadius: 6,
+    backgroundColor: colors.accentSoft,
+    borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  tagText: { fontSize: 11, color: '#C9A96E', fontWeight: '600' },
+  tagText: { fontSize: 11, color: colors.accent, fontFamily: fonts.sans600 },
 
   ctaRow: { flexDirection: 'row', gap: 10 },
   ctaSecondary: {
     flex: 1,
     paddingVertical: 11,
-    borderRadius: 10,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
-    borderColor: '#C9A96E',
+    borderColor: colors.accent,
     alignItems: 'center',
   },
-  ctaSecondaryText: { fontSize: 14, fontWeight: '600', color: '#C9A96E' },
+  ctaSecondaryText: { fontSize: 14, fontFamily: fonts.sans600, color: colors.accent },
   ctaPrimary: {
     flex: 1,
     paddingVertical: 11,
-    borderRadius: 10,
-    backgroundColor: '#C9A96E',
+    borderRadius: radii.pill,
+    backgroundColor: colors.accent,
     alignItems: 'center',
   },
-  ctaPrimaryText: { fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
+  ctaPrimaryText: { fontSize: 14, fontFamily: fonts.sans600, color: colors.white },
 });

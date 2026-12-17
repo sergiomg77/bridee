@@ -15,6 +15,7 @@ import { supabase } from '../../lib/supabase';
 import { saveBridalDNA } from '../../services/profile/bridalDNAService';
 import logger from '../../lib/logger';
 import { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'BridalDNAScreen'>;
 
@@ -215,13 +216,13 @@ export default function BridalDNAScreen({ navigation }: Props) {
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
-            <Ionicons name="arrow-back" size={24} color="#333" />
+            <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Bridal DNA</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.resultContainer}>
-          <Ionicons name="sparkles" size={56} color="#C9A96E" />
+          <Ionicons name="sparkles" size={56} color={colors.accent} />
           <Text style={styles.resultTitle}>You're all set!</Text>
           <Text style={styles.resultSubtitle}>
             Your Bridal DNA results are coming soon…
@@ -244,7 +245,7 @@ export default function BridalDNAScreen({ navigation }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={24} color="#333" />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Bridal DNA</Text>
         <View style={styles.headerSpacer} />
@@ -288,7 +289,7 @@ export default function BridalDNAScreen({ navigation }: Props) {
                   {option}
                 </Text>
                 {isSelected && (
-                  <Ionicons name="checkmark-circle" size={20} color="#C9A96E" />
+                  <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
                 )}
               </TouchableOpacity>
             );
@@ -305,7 +306,7 @@ export default function BridalDNAScreen({ navigation }: Props) {
               onPress={() => setCurrentQ((q) => q - 1)}
               activeOpacity={0.7}
             >
-              <Ionicons name="arrow-back" size={18} color="#999" />
+              <Ionicons name="arrow-back" size={18} color={colors.textMuted} />
               <Text style={styles.backButtonText}>Back</Text>
             </TouchableOpacity>
           )}
@@ -327,7 +328,7 @@ export default function BridalDNAScreen({ navigation }: Props) {
             disabled={!canAdvance || saving}
           >
             {saving ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.white} />
             ) : (
               <Text style={styles.nextButtonText}>{isLast ? 'Submit' : 'Next'}</Text>
             )}
@@ -341,17 +342,17 @@ export default function BridalDNAScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAFA' },
+  container: { flex: 1, backgroundColor: colors.canvas },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '700', color: '#333', textAlign: 'center' },
+  headerTitle: { flex: 1, fontSize: 18, fontFamily: fonts.sans700, color: colors.text, textAlign: 'center' },
   headerSpacer: { width: 24 },
   progressContainer: {
     flexDirection: 'row',
@@ -359,37 +360,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     gap: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   progressTrack: {
     flex: 1,
     height: 4,
-    backgroundColor: '#EFEFEF',
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 2,
     overflow: 'hidden',
   },
-  progressFill: { height: '100%', backgroundColor: '#C9A96E', borderRadius: 2 },
-  progressLabel: { fontSize: 12, color: '#AAA', width: 36, textAlign: 'right' },
+  progressFill: { height: '100%', backgroundColor: colors.accent, borderRadius: 2 },
+  progressLabel: { fontFamily: fonts.sans400, fontSize: 12, color: colors.textMuted, width: 36, textAlign: 'right' },
   scroll: { padding: 20 },
-  questionText: { fontSize: 20, fontWeight: '700', color: '#333', marginBottom: 8, lineHeight: 28 },
-  maxHint: { fontSize: 13, color: '#AAA', marginBottom: 20 },
+  questionText: { fontSize: 20, fontFamily: fonts.serif700, color: colors.text, marginBottom: 8, lineHeight: 28 },
+  maxHint: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted, marginBottom: 20 },
   optionsList: { gap: 10, marginTop: 12 },
   optionCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#E0E0E0',
-    borderRadius: 12,
+    borderColor: colors.border,
+    borderRadius: radii.card,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
-  optionCardSelected: { borderColor: '#C9A96E', backgroundColor: '#FBF4EA' },
-  optionText: { fontSize: 15, color: '#444', flex: 1 },
-  optionTextSelected: { color: '#C9A96E', fontWeight: '600' },
+  optionCardSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  optionText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.text, flex: 1 },
+  optionTextSelected: { color: colors.accent, fontFamily: fonts.sans600 },
   navRow: { flexDirection: 'row', gap: 12, marginTop: 32 },
   backButton: {
     flexDirection: 'row',
@@ -397,23 +398,23 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 15,
     paddingHorizontal: 20,
-    borderRadius: 12,
+    borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  backButtonText: { fontSize: 15, color: '#999' },
+  backButtonText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted },
   nextButton: {
     flex: 1,
     alignItems: 'center',
     paddingVertical: 15,
-    borderRadius: 12,
-    backgroundColor: '#C9A96E',
+    borderRadius: radii.pill,
+    backgroundColor: colors.accent,
   },
   nextButtonFull: { flex: 1 },
-  nextButtonDisabled: { backgroundColor: '#E0D5C5' },
-  nextButtonText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
-  errorText: { fontSize: 14, color: '#CC3333', textAlign: 'center', marginTop: 12 },
+  nextButtonDisabled: { backgroundColor: colors.surfaceMuted },
+  nextButtonText: { fontSize: 16, fontFamily: fonts.sans600, color: colors.white },
+  errorText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.error, textAlign: 'center', marginTop: 12 },
   resultContainer: {
     flex: 1,
     alignItems: 'center',
@@ -421,14 +422,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     gap: 16,
   },
-  resultTitle: { fontSize: 24, fontWeight: '700', color: '#333' },
-  resultSubtitle: { fontSize: 16, color: '#777', textAlign: 'center', lineHeight: 24 },
+  resultTitle: { fontSize: 24, fontFamily: fonts.serif700, color: colors.text },
+  resultSubtitle: { fontFamily: fonts.sans400, fontSize: 16, color: colors.textMuted, textAlign: 'center', lineHeight: 24 },
   doneButton: {
     marginTop: 16,
-    backgroundColor: '#C9A96E',
+    backgroundColor: colors.accent,
     paddingVertical: 15,
     paddingHorizontal: 48,
-    borderRadius: 12,
+    borderRadius: radii.pill,
   },
-  doneButtonText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
+  doneButtonText: { fontSize: 16, fontFamily: fonts.sans600, color: colors.white },
 });

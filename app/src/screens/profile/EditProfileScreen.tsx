@@ -24,6 +24,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { UserProfile } from '../../types/profile';
 import type { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'EditProfileScreen'>;
 
@@ -152,7 +153,7 @@ export default function EditProfileScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -162,7 +163,7 @@ export default function EditProfileScreen({ navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('edit_profile.title')}</Text>
         <View style={styles.headerSpacer} />
@@ -180,14 +181,14 @@ export default function EditProfileScreen({ navigation }: Props) {
                 <Image source={{ uri: avatarUri }} style={styles.avatar} resizeMode="cover" />
               ) : (
                 <View style={styles.avatarPlaceholder}>
-                  <Ionicons name="person" size={44} color="#C9A96E" />
+                  <Ionicons name="person" size={44} color={colors.accent} />
                 </View>
               )}
               <View style={styles.cameraBadge}>
                 {uploadingAvatar ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.white} />
                 ) : (
-                  <Ionicons name="camera" size={14} color="#FFFFFF" />
+                  <Ionicons name="camera" size={14} color={colors.white} />
                 )}
               </View>
             </TouchableOpacity>
@@ -202,7 +203,7 @@ export default function EditProfileScreen({ navigation }: Props) {
               value={fullName}
               onChangeText={setFullName}
               placeholder={t('edit_profile.full_name')}
-              placeholderTextColor="#BBB"
+              placeholderTextColor={colors.textFaint}
               autoCapitalize="words"
             />
 
@@ -212,7 +213,7 @@ export default function EditProfileScreen({ navigation }: Props) {
               value={phone}
               onChangeText={setPhone}
               placeholder={t('edit_profile.phone')}
-              placeholderTextColor="#BBB"
+              placeholderTextColor={colors.textFaint}
               keyboardType="phone-pad"
             />
 
@@ -222,7 +223,7 @@ export default function EditProfileScreen({ navigation }: Props) {
               value={city}
               onChangeText={setCity}
               placeholder={t('edit_profile.city')}
-              placeholderTextColor="#BBB"
+              placeholderTextColor={colors.textFaint}
               autoCapitalize="words"
             />
 
@@ -233,7 +234,7 @@ export default function EditProfileScreen({ navigation }: Props) {
                 value={budgetMin}
                 onChangeText={setBudgetMin}
                 placeholder={t('edit_profile.budget_min')}
-                placeholderTextColor="#BBB"
+                placeholderTextColor={colors.textFaint}
                 keyboardType="numeric"
               />
               <View style={styles.budgetDash} />
@@ -242,7 +243,7 @@ export default function EditProfileScreen({ navigation }: Props) {
                 value={budgetMax}
                 onChangeText={setBudgetMax}
                 placeholder={t('edit_profile.budget_max')}
-                placeholderTextColor="#BBB"
+                placeholderTextColor={colors.textFaint}
                 keyboardType="numeric"
               />
             </View>
@@ -278,7 +279,7 @@ export default function EditProfileScreen({ navigation }: Props) {
             activeOpacity={0.85}
           >
             {saving ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.white} />
             ) : (
               <Text style={styles.saveButtonText}>{t('edit_profile.save')}</Text>
             )}
@@ -292,7 +293,7 @@ export default function EditProfileScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -306,27 +307,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#333' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: fonts.sans600, color: colors.text },
   headerSpacer: { width: 40 },
 
   avatarSection: {
     alignItems: 'center',
     paddingVertical: 28,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   avatar: { width: 96, height: 96, borderRadius: 48 },
   avatarPlaceholder: {
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: '#F5EFE6',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -336,40 +337,41 @@ const styles = StyleSheet.create({
     right: 0,
     width: 30,
     height: 30,
-    borderRadius: 15,
-    backgroundColor: '#C9A96E',
+    borderRadius: radii.pill,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: colors.white,
   },
-  avatarHint: { fontSize: 13, color: '#C9A96E', fontWeight: '500', marginTop: 10 },
+  avatarHint: { fontSize: 13, color: colors.accent, fontFamily: fonts.sans500, marginTop: 10 },
 
-  fieldsSection: { backgroundColor: '#FFFFFF', padding: 20, marginTop: 16 },
-  stylesSection: { backgroundColor: '#FFFFFF', padding: 20, marginTop: 1 },
+  fieldsSection: { backgroundColor: colors.surface, padding: 20, marginTop: 16 },
+  stylesSection: { backgroundColor: colors.surface, padding: 20, marginTop: 1 },
   fieldLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#888',
+    fontFamily: fonts.sans600,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 6,
     marginTop: 14,
   },
   input: {
-    backgroundColor: '#F5F5F5',
-    borderRadius: 10,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.card,
     paddingHorizontal: 14,
     paddingVertical: 12,
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#333',
+    color: colors.text,
   },
   budgetRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   budgetInput: { flex: 1 },
   budgetDash: {
     width: 12,
     height: 2,
-    backgroundColor: '#CCC',
+    backgroundColor: colors.textFaint,
     borderRadius: 1,
   },
 
@@ -377,23 +379,23 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#F5F5F5',
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: colors.border,
   },
-  chipActive: { backgroundColor: '#C9A96E', borderColor: '#C9A96E' },
-  chipText: { fontSize: 13, color: '#555', fontWeight: '500' },
-  chipTextActive: { color: '#FFFFFF' },
+  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chipText: { fontSize: 13, color: colors.textMuted, fontFamily: fonts.sans500 },
+  chipTextActive: { color: colors.white },
 
   saveButton: {
     marginHorizontal: 20,
     marginTop: 24,
-    backgroundColor: '#C9A96E',
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 15,
     alignItems: 'center',
   },
   saveButtonDisabled: { opacity: 0.5 },
-  saveButtonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
+  saveButtonText: { color: colors.white, fontFamily: fonts.sans700, fontSize: 16 },
 });

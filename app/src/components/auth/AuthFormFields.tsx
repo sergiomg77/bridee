@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { AuthMode } from '../../types/auth';
+import { colors, fonts, radii } from '../../theme';
 
 interface AuthFormFieldsProps {
   mode: AuthMode;
@@ -29,7 +30,7 @@ export default function AuthFormFields({
         testID="auth-email"
         style={styles.input}
         placeholder="Email"
-        placeholderTextColor="#999"
+        placeholderTextColor={colors.textMuted}
         value={email}
         onChangeText={onEmailChange}
         keyboardType="email-address"
@@ -41,7 +42,7 @@ export default function AuthFormFields({
         testID="auth-password"
         style={styles.input}
         placeholder="Password"
-        placeholderTextColor="#999"
+        placeholderTextColor={colors.textMuted}
         value={password}
         onChangeText={onPasswordChange}
         secureTextEntry
@@ -55,7 +56,7 @@ export default function AuthFormFields({
         activeOpacity={0.85}
       >
         {loading ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={colors.white} />
         ) : (
           <Text style={styles.primaryButtonText}>{submitLabel}</Text>
         )}
@@ -66,18 +67,19 @@ export default function AuthFormFields({
 
 const styles = StyleSheet.create({
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E8E8E8',
-    borderRadius: 12,
+    borderColor: colors.border,
+    borderRadius: radii.card,
     padding: 16,
+    fontFamily: fonts.sans400,
     fontSize: 16,
-    color: '#333',
+    color: colors.text,
     marginBottom: 12,
   },
   primaryButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     padding: 16,
     alignItems: 'center',
     marginTop: 8,
@@ -87,8 +89,8 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
+    color: colors.white,
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: fonts.sans600,
   },
 });

@@ -19,6 +19,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { BoutiqueDress } from '../../types/dress';
 import type { DiscoverStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<DiscoverStackParamList, 'DiscoverScreen'>;
 
@@ -101,7 +102,7 @@ export default function DiscoverScreen({ navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View testID="discover-error" style={styles.centered}>
@@ -133,16 +134,16 @@ export default function DiscoverScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
   },
   tabRow: {
     flexGrow: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   tabContent: {
     paddingHorizontal: 12,
@@ -152,20 +153,20 @@ const styles = StyleSheet.create({
   tab: {
     paddingHorizontal: 16,
     paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: '#F5F5F5',
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceMuted,
   },
   tabActive: {
-    backgroundColor: '#C9A96E',
+    backgroundColor: colors.accent,
   },
   tabLabel: {
     fontSize: 13,
-    fontWeight: '500',
-    color: '#666',
+    fontFamily: fonts.sans500,
+    color: colors.textMuted,
   },
   tabLabelActive: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+    color: colors.white,
+    fontFamily: fonts.sans600,
   },
   cardContainer: {
     flex: 1,
@@ -179,31 +180,33 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   errorText: {
+    fontFamily: fonts.sans400,
     fontSize: 16,
-    color: '#CC3333',
+    color: colors.error,
     textAlign: 'center',
     marginBottom: 16,
   },
   retryButton: {
     paddingHorizontal: 24,
     paddingVertical: 10,
-    backgroundColor: '#C9A96E',
-    borderRadius: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
   },
   retryText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+    color: colors.white,
+    fontFamily: fonts.sans600,
     fontSize: 14,
   },
   emptyTitle: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#333',
+    fontFamily: fonts.serif700,
+    color: colors.text,
     marginBottom: 8,
   },
   emptySubtitle: {
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#999',
+    color: colors.textMuted,
     textAlign: 'center',
   },
 });

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
+import { colors, fonts, radii } from '../../theme';
 
 interface SocialLoginButtonsProps {
   loading: boolean;
@@ -56,26 +57,27 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E8E8E8',
+    backgroundColor: colors.surfaceMuted,
   },
   dividerText: {
-    color: '#999',
+    color: colors.textMuted,
     paddingHorizontal: 12,
+    fontFamily: fonts.sans400,
     fontSize: 14,
   },
   socialButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E8E8E8',
-    borderRadius: 12,
+    borderColor: colors.border,
+    borderRadius: radii.pill,
     padding: 16,
     alignItems: 'center',
     marginBottom: 12,
   },
   socialButtonText: {
-    color: '#333',
+    color: colors.text,
     fontSize: 16,
-    fontWeight: '500',
+    fontFamily: fonts.sans500,
   },
   appleButton: {
     height: 52,

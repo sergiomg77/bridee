@@ -34,6 +34,7 @@ import type {
   VendorPackage,
 } from '../../types/marketplace';
 import type { MarketplaceStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<MarketplaceStackParamList, 'VendorListingScreen'>;
 
@@ -135,7 +136,7 @@ export default function VendorListingScreen({ route, navigation }: Props) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -150,7 +151,7 @@ export default function VendorListingScreen({ route, navigation }: Props) {
             style={styles.backButton}
             activeOpacity={0.7}
           >
-            <Ionicons name="chevron-back" size={28} color="#333" />
+            <Ionicons name="chevron-back" size={28} color={colors.text} />
           </TouchableOpacity>
         </View>
         <View style={styles.centered}>
@@ -204,7 +205,7 @@ export default function VendorListingScreen({ route, navigation }: Props) {
             />
           ) : (
             <View style={[styles.photoPlaceholder, { width: photoWidth }]}>
-              <Ionicons name="image-outline" size={48} color="#DDD" />
+              <Ionicons name="image-outline" size={48} color={colors.textFaint} />
             </View>
           )}
 
@@ -222,13 +223,13 @@ export default function VendorListingScreen({ route, navigation }: Props) {
               style={styles.overlayButton}
               activeOpacity={0.7}
             >
-              <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
+              <Ionicons name="chevron-back" size={24} color={colors.white} />
             </TouchableOpacity>
             <TouchableOpacity onPress={handleSave} style={styles.overlayButton} activeOpacity={0.7}>
               <Ionicons
                 name={isSaved ? 'heart' : 'heart-outline'}
                 size={22}
-                color={isSaved ? '#E53935' : '#FFFFFF'}
+                color={isSaved ? colors.accent : colors.white}
               />
             </TouchableOpacity>
           </View>
@@ -242,13 +243,13 @@ export default function VendorListingScreen({ route, navigation }: Props) {
             <Text style={styles.vendorName}>{listing.vendor_name}</Text>
             {listing.city && (
               <View style={styles.cityRow}>
-                <Ionicons name="location-outline" size={14} color="#888" />
+                <Ionicons name="location-outline" size={14} color={colors.textMuted} />
                 <Text style={styles.city}>{listing.city}</Text>
               </View>
             )}
             {listing.avg_rating != null && (
               <View style={styles.ratingRow}>
-                <Ionicons name="star" size={14} color="#F5A623" />
+                <Ionicons name="star" size={14} color={colors.warning} />
                 <Text style={styles.rating}>{listing.avg_rating.toFixed(1)}</Text>
                 {listing.review_count != null && (
                   <Text style={styles.reviewCount}>
@@ -308,7 +309,7 @@ export default function VendorListingScreen({ route, navigation }: Props) {
           activeOpacity={0.85}
         >
           {startingChat ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={colors.white} />
           ) : (
             <Text style={styles.inquireButtonText}>{t('marketplace.inquire')}</Text>
           )}
@@ -321,34 +322,34 @@ export default function VendorListingScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
   },
   scroll: { paddingBottom: 100 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center' },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center' },
   retryButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
-  retryText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
+  retryText: { color: colors.white, fontFamily: fonts.sans600, fontSize: 14 },
 
   simpleHeader: {
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 
   photoPlaceholder: {
     height: 280,
-    backgroundColor: '#F0F0F0',
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -364,8 +365,10 @@ const styles = StyleSheet.create({
   overlayButton: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    borderRadius: radii.pill,
+    backgroundColor: colors.overlayGlass,
+    borderWidth: 1,
+    borderColor: colors.overlayGlassBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -384,34 +387,34 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: 'rgba(255,255,255,0.5)',
   },
-  dotActive: { backgroundColor: '#FFFFFF', width: 18 },
+  dotActive: { backgroundColor: colors.surface, width: 18 },
 
   content: { paddingHorizontal: 20, paddingTop: 20 },
 
   infoSection: { marginBottom: 20 },
-  title: { fontSize: 22, fontWeight: '700', color: '#333', marginBottom: 4 },
-  vendorName: { fontSize: 15, color: '#888', marginBottom: 6 },
+  title: { fontSize: 22, fontFamily: fonts.serif700, color: colors.text, marginBottom: 4 },
+  vendorName: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted, marginBottom: 6 },
   cityRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 6 },
-  city: { fontSize: 14, color: '#888' },
+  city: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  rating: { fontSize: 14, fontWeight: '600', color: '#333' },
-  reviewCount: { fontSize: 13, color: '#888' },
+  rating: { fontSize: 14, fontFamily: fonts.sans600, color: colors.text },
+  reviewCount: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted },
 
   section: {
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
+    borderTopColor: colors.border,
     paddingTop: 20,
     marginBottom: 20,
   },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#333', marginBottom: 14 },
-  sectionBody: { fontSize: 14, color: '#555', lineHeight: 22 },
+  sectionTitle: { fontSize: 22, fontFamily: fonts.serif600, color: colors.text, marginBottom: 14 },
+  sectionBody: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, lineHeight: 22 },
 
   packageCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     padding: 16,
     marginBottom: 10,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
@@ -423,19 +426,19 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 6,
   },
-  packageName: { fontSize: 15, fontWeight: '600', color: '#333', flex: 1, marginRight: 12 },
-  packagePrice: { fontSize: 15, fontWeight: '700', color: '#C9A96E' },
-  packageDescription: { fontSize: 13, color: '#777', lineHeight: 20 },
+  packageName: { fontSize: 15, fontFamily: fonts.sans600, color: colors.text, flex: 1, marginRight: 12 },
+  packagePrice: { fontSize: 15, fontFamily: fonts.sans700, color: colors.accent },
+  packageDescription: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted, lineHeight: 20 },
 
   attributeRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F5F5F5',
+    borderBottomColor: colors.border,
   },
-  attributeLabel: { fontSize: 14, color: '#888', flex: 1 },
-  attributeValue: { fontSize: 14, color: '#333', fontWeight: '500', textAlign: 'right', flex: 1 },
+  attributeLabel: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, flex: 1 },
+  attributeValue: { fontSize: 14, color: colors.text, fontFamily: fonts.sans500, textAlign: 'right', flex: 1 },
 
   footer: {
     position: 'absolute',
@@ -443,16 +446,16 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
+    borderTopColor: colors.border,
   },
   inquireButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 14,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 16,
     alignItems: 'center',
   },
   inquireButtonDisabled: { opacity: 0.5 },
-  inquireButtonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
+  inquireButtonText: { color: colors.white, fontFamily: fonts.sans700, fontSize: 16 },
 });

@@ -16,6 +16,7 @@ import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
 import { addToTryOnQueue } from '../../services/tryon/tryonService';
 import { t } from '../../i18n';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = {
   navigation: { goBack: () => void };
@@ -136,7 +137,7 @@ export default function TryOnInstructionScreen({ route, navigation }: Props) {
           onPress={() => navigation.goBack()}
           activeOpacity={0.7}
         >
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Try it on</Text>
         <View style={styles.headerSpacer} />
@@ -197,7 +198,7 @@ export default function TryOnInstructionScreen({ route, navigation }: Props) {
             activeOpacity={0.85}
           >
             {uploading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.white} />
             ) : (
               <Text style={styles.primaryButtonText}>Upload your photo</Text>
             )}
@@ -211,7 +212,7 @@ export default function TryOnInstructionScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAF8',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -224,8 +225,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
   backButton: {
     width: 40,
@@ -237,8 +238,8 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontSize: 17,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: fonts.sans600,
+    color: colors.text,
   },
   headerSpacer: {
     width: 40,
@@ -254,12 +255,12 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 20,
     overflow: 'hidden',
     alignItems: 'center',
     paddingVertical: 20,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
@@ -268,13 +269,13 @@ const styles = StyleSheet.create({
   stepImage: {
     width: 280,
     height: 180,
-    borderRadius: 12,
+    borderRadius: radii.thumb,
   },
   imagePlaceholder: {
     width: 280,
     height: 180,
-    borderRadius: 12,
-    backgroundColor: '#ECECEC',
+    borderRadius: radii.thumb,
+    backgroundColor: colors.surfaceMuted,
   },
 
   // ── Footer ────────────────────────────────────────────────────────────────
@@ -283,13 +284,13 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     paddingBottom: 24,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderTopColor: colors.border,
+    backgroundColor: colors.surface,
     gap: 12,
   },
   primaryButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 14,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 16,
     alignItems: 'center',
     justifyContent: 'center',
@@ -298,30 +299,33 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
+    color: colors.white,
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: fonts.sans700,
   },
   errorText: {
+    fontFamily: fonts.sans400,
     fontSize: 14,
-    color: '#CC3333',
+    color: colors.error,
     textAlign: 'center',
   },
   successBox: {
-    backgroundColor: '#F0F7EE',
-    borderRadius: 12,
+    backgroundColor: colors.successSoft,
+    borderRadius: radii.card,
     padding: 16,
   },
   hintText: {
+    fontFamily: fonts.sans400,
     fontSize: 13,
-    color: '#666',
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 12,
   },
   successText: {
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#3A7D44',
+    color: colors.success,
     textAlign: 'center',
     lineHeight: 22,
   },

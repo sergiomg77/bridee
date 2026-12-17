@@ -21,6 +21,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { BoutiqueDress } from '../../types/dress';
 import type { SearchStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<SearchStackParamList, 'SearchScreen'>;
 
@@ -96,16 +97,16 @@ export default function SearchScreen({ navigation }: Props) {
       {/* Search bar */}
       <View style={styles.searchBar}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={26} color="#333" />
+          <Ionicons name="chevron-back" size={26} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.inputWrapper}>
-          <Ionicons name="search-outline" size={18} color="#999" style={styles.searchIcon} />
+          <Ionicons name="search-outline" size={18} color={colors.textMuted} style={styles.searchIcon} />
           <TextInput
             style={styles.input}
             value={query}
             onChangeText={setQuery}
             placeholder={t('search.placeholder')}
-            placeholderTextColor="#BBB"
+            placeholderTextColor={colors.textFaint}
             autoFocus
             returnKeyType="search"
             onSubmitEditing={() => {
@@ -114,7 +115,7 @@ export default function SearchScreen({ navigation }: Props) {
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => setQuery('')} activeOpacity={0.7}>
-              <Ionicons name="close-circle" size={18} color="#BBB" />
+              <Ionicons name="close-circle" size={18} color={colors.textFaint} />
             </TouchableOpacity>
           )}
         </View>
@@ -122,12 +123,12 @@ export default function SearchScreen({ navigation }: Props) {
 
       {searching ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={styles.searchingText}>{t('search.searching')}</Text>
         </View>
       ) : hasSearched && results.length === 0 ? (
         <View style={styles.centered}>
-          <Ionicons name="search-outline" size={48} color="#DDD" />
+          <Ionicons name="search-outline" size={48} color={colors.textFaint} />
           <Text style={styles.noResultsText}>{t('search.no_results')}</Text>
           <Text style={styles.tryDifferentText}>{t('search.try_different')}</Text>
         </View>
@@ -153,7 +154,7 @@ export default function SearchScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -164,9 +165,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
     gap: 8,
   },
   backButton: { padding: 4 },
@@ -174,8 +175,8 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F5F5F5',
-    borderRadius: 12,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.card,
     paddingHorizontal: 12,
     paddingVertical: 8,
     gap: 8,
@@ -183,8 +184,9 @@ const styles = StyleSheet.create({
   searchIcon: {},
   input: {
     flex: 1,
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#333',
+    color: colors.text,
     padding: 0,
   },
 
@@ -194,29 +196,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 32,
   },
-  searchingText: { fontSize: 14, color: '#999', marginTop: 12 },
-  noResultsText: { fontSize: 18, fontWeight: '600', color: '#333', marginTop: 16, marginBottom: 8 },
-  tryDifferentText: { fontSize: 14, color: '#999', textAlign: 'center' },
+  searchingText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, marginTop: 12 },
+  noResultsText: { fontSize: 18, fontFamily: fonts.sans600, color: colors.text, marginTop: 16, marginBottom: 8 },
+  tryDifferentText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
 
   flatList: { flex: 1 },
   list: { padding: 16, gap: 12 },
-  resultCount: { fontSize: 13, color: '#999', marginBottom: 8 },
+  resultCount: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted, marginBottom: 8 },
 
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     overflow: 'hidden',
     flexDirection: 'row',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 6,
     elevation: 2,
   },
   cardImage: { width: 90, height: 110 },
-  cardImagePlaceholder: { width: 90, height: 110, backgroundColor: '#F0EDE8' },
+  cardImagePlaceholder: { width: 90, height: 110, backgroundColor: colors.surfaceMuted },
   cardInfo: { flex: 1, padding: 14, justifyContent: 'center', gap: 4 },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: '#333' },
-  cardBoutique: { fontSize: 12, color: '#999' },
-  cardPrice: { fontSize: 14, fontWeight: '700', color: '#C9A96E' },
+  cardTitle: { fontSize: 15, fontFamily: fonts.sans600, color: colors.text },
+  cardBoutique: { fontFamily: fonts.sans400, fontSize: 12, color: colors.textMuted },
+  cardPrice: { fontSize: 14, fontFamily: fonts.sans700, color: colors.accent },
 });

@@ -5,6 +5,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'ShoppingPreferencesScreen'>;
 
@@ -13,13 +14,13 @@ export default function ShoppingPreferencesScreen({ navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={24} color="#333" />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Shopping Preferences</Text>
         <View style={styles.headerSpacer} />
       </View>
       <View style={styles.content}>
-        <Ionicons name="bag-outline" size={48} color="#DDD" />
+        <Ionicons name="bag-outline" size={48} color={colors.textFaint} />
         <Text style={styles.comingSoon}>Coming soon…</Text>
       </View>
     </SafeAreaView>
@@ -27,18 +28,18 @@ export default function ShoppingPreferencesScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAFA' },
+  container: { flex: 1, backgroundColor: colors.canvas },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '700', color: '#333', textAlign: 'center' },
+  headerTitle: { flex: 1, fontSize: 18, fontFamily: fonts.sans700, color: colors.text, textAlign: 'center' },
   headerSpacer: { width: 24 },
   content: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  comingSoon: { fontSize: 16, color: '#999' },
+  comingSoon: { fontFamily: fonts.sans400, fontSize: 16, color: colors.textMuted },
 });

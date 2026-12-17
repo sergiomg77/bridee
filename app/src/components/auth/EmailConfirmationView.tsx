@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { colors, fonts, radii } from '../../theme';
 
 interface EmailConfirmationViewProps {
   onBackToSignIn: () => void;
@@ -27,32 +28,34 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   icon: {
+    fontFamily: fonts.serif600,
     fontSize: 48,
     marginBottom: 24,
   },
   title: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#333',
+    fontFamily: fonts.serif700,
+    color: colors.text,
     marginBottom: 12,
   },
   message: {
+    fontFamily: fonts.sans400,
     fontSize: 16,
-    color: '#666',
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 24,
     marginBottom: 40,
   },
   button: {
     width: '100%',
-    backgroundColor: '#C9A96E',
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     padding: 16,
     alignItems: 'center',
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: colors.white,
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: fonts.sans600,
   },
 });

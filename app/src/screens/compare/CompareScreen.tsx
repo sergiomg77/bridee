@@ -20,6 +20,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { BoutiqueDress } from '../../types/dress';
 import type { SavedStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<SavedStackParamList, 'CompareScreen'>;
 
@@ -107,7 +108,7 @@ export default function CompareScreen({ route, navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('compare.title')}</Text>
         <View style={styles.headerSpacer} />
@@ -115,7 +116,7 @@ export default function CompareScreen({ route, navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View style={styles.centered}>
@@ -173,7 +174,7 @@ export default function CompareScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -184,54 +185,54 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#333' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: fonts.sans600, color: colors.text },
   headerSpacer: { width: 40 },
 
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center', marginBottom: 16 },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center', marginBottom: 16 },
   retryButton: {
     paddingHorizontal: 24,
     paddingVertical: 10,
-    backgroundColor: '#C9A96E',
-    borderRadius: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
   },
-  retryText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
+  retryText: { color: colors.white, fontFamily: fonts.sans600, fontSize: 14 },
 
-  row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
-  dataRow: { backgroundColor: '#FFFFFF' },
+  row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border },
+  dataRow: { backgroundColor: colors.surface },
 
   labelCell: {
     width: 92,
     paddingVertical: 14,
     paddingHorizontal: 12,
     justifyContent: 'center',
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
   },
   labelText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#999',
+    fontFamily: fonts.sans700,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
 
   headerCell: { paddingVertical: 16, paddingHorizontal: 4, alignItems: 'center', gap: 8 },
-  headerImage: { borderRadius: 10 },
-  headerImagePlaceholder: { borderRadius: 10, backgroundColor: '#F0EDE8' },
+  headerImage: { borderRadius: radii.thumb },
+  headerImagePlaceholder: { borderRadius: radii.thumb, backgroundColor: colors.surfaceMuted },
 
   dataCell: { paddingVertical: 14, paddingHorizontal: 8, justifyContent: 'center' },
-  cellText: { fontSize: 13, color: '#333' },
+  cellText: { fontFamily: fonts.sans400, fontSize: 13, color: colors.text },
 
   viewButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 8,
     alignItems: 'center',
     marginTop: 4,
   },
-  viewButtonText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
+  viewButtonText: { fontSize: 12, fontFamily: fonts.sans700, color: colors.white },
 });

@@ -11,6 +11,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import type { ProfileStackParamList } from '../../types/navigation';
+import { colors, fonts } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'AboutScreen'>;
 
@@ -46,7 +47,7 @@ export default function AboutScreen({ navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <View style={styles.topBar}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color="#333" />
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.topBarTitle}>About Bridee</Text>
         <View style={styles.topBarSpacer} />
@@ -76,7 +77,7 @@ export default function AboutScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -86,12 +87,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   backButton: { padding: 4, marginRight: 8 },
-  topBarTitle: { flex: 1, fontSize: 20, fontWeight: '700', color: '#333' },
+  topBarTitle: { flex: 1, fontSize: 20, fontFamily: fonts.serif700, color: colors.text },
   topBarSpacer: { width: 36 },
 
   scroll: {
@@ -99,15 +100,16 @@ const styles = StyleSheet.create({
     paddingBottom: 48,
   },
   subtitle: {
+    fontFamily: fonts.sans400,
     fontSize: 12,
-    color: '#AAA',
+    color: colors.textMuted,
     marginTop: 16,
     marginBottom: 20,
   },
   hero: {
     fontSize: 16,
-    color: '#C9A96E',
-    fontWeight: '600',
+    color: colors.accent,
+    fontFamily: fonts.sans600,
     textAlign: 'center',
     lineHeight: 26,
     marginBottom: 32,
@@ -118,24 +120,27 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 14,
-    fontWeight: '700',
-    color: '#C9A96E',
+    fontFamily: fonts.sans700,
+    color: colors.accent,
     marginBottom: 6,
   },
   sectionBody: {
+    fontFamily: fonts.sans400,
     fontSize: 14,
-    color: '#555',
+    color: colors.textMuted,
     lineHeight: 22,
   },
   footer: {
     textAlign: 'center',
-    color: '#AAA',
+    color: colors.textMuted,
+    fontFamily: fonts.sans400,
     fontSize: 12,
     marginTop: 8,
   },
   version: {
     textAlign: 'center',
-    color: '#CCC',
+    color: colors.textFaint,
+    fontFamily: fonts.sans400,
     fontSize: 11,
     marginTop: 4,
   },

@@ -21,6 +21,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { Boutique, BoutiqueReview } from '../../types/boutique';
 import type { BoutiqueDress } from '../../types/dress';
+import { colors, fonts, radii } from '../../theme';
 
 type Tab = 'collection' | 'about' | 'reviews';
 
@@ -119,7 +120,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
           key={i}
           name={i <= Math.round(rating) ? 'star' : 'star-outline'}
           size={12}
-          color="#F0A500"
+          color={colors.warning}
         />
       );
     }
@@ -178,7 +179,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
 
         {boutique.address || boutique.city ? (
           <View style={styles.aboutRow}>
-            <Ionicons name="location-outline" size={16} color="#C9A96E" />
+            <Ionicons name="location-outline" size={16} color={colors.accent} />
             <Text style={styles.aboutText}>
               {[boutique.address, boutique.city, boutique.country].filter(Boolean).join(', ')}
             </Text>
@@ -187,21 +188,21 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
 
         {boutique.phone ? (
           <View style={styles.aboutRow}>
-            <Ionicons name="call-outline" size={16} color="#C9A96E" />
+            <Ionicons name="call-outline" size={16} color={colors.accent} />
             <Text style={styles.aboutText}>{boutique.phone}</Text>
           </View>
         ) : null}
 
         {boutique.email ? (
           <View style={styles.aboutRow}>
-            <Ionicons name="mail-outline" size={16} color="#C9A96E" />
+            <Ionicons name="mail-outline" size={16} color={colors.accent} />
             <Text style={styles.aboutText}>{boutique.email}</Text>
           </View>
         ) : null}
 
         {boutique.website ? (
           <View style={styles.aboutRow}>
-            <Ionicons name="globe-outline" size={16} color="#C9A96E" />
+            <Ionicons name="globe-outline" size={16} color={colors.accent} />
             <Text style={styles.aboutText}>{boutique.website}</Text>
           </View>
         ) : null}
@@ -210,7 +211,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
         <View style={styles.socialRow}>
           {boutique.instagram ? (
             <View style={styles.socialChip}>
-              <Ionicons name="logo-instagram" size={16} color="#C9A96E" />
+              <Ionicons name="logo-instagram" size={16} color={colors.accent} />
               <Text style={styles.socialText}>{boutique.instagram}</Text>
             </View>
           ) : null}
@@ -222,7 +223,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
           ) : null}
           {boutique.tiktok ? (
             <View style={styles.socialChip}>
-              <Ionicons name="logo-tiktok" size={16} color="#333" />
+              <Ionicons name="logo-tiktok" size={16} color={colors.text} />
               <Text style={styles.socialText}>{boutique.tiktok}</Text>
             </View>
           ) : null}
@@ -255,7 +256,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
             <Text style={styles.hoursTitle}>{t('boutique.services')}</Text>
             {(boutique.services ?? []).map((s) => (
               <View key={s.id} style={styles.serviceRow}>
-                <Ionicons name="checkmark-circle-outline" size={16} color="#C9A96E" />
+                <Ionicons name="checkmark-circle-outline" size={16} color={colors.accent} />
                 <Text style={styles.serviceText}>{s.name}</Text>
               </View>
             ))}
@@ -300,13 +301,13 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-            <Ionicons name="chevron-back" size={28} color="#333" />
+            <Ionicons name="chevron-back" size={28} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{t('boutique.profile_title')}</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -317,7 +318,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-            <Ionicons name="chevron-back" size={28} color="#333" />
+            <Ionicons name="chevron-back" size={28} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{t('boutique.profile_title')}</Text>
           <View style={styles.headerSpacer} />
@@ -344,7 +345,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
       {navigation.canGoBack() && (
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
-            <Ionicons name="chevron-back" size={28} color="#333" />
+            <Ionicons name="chevron-back" size={28} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{boutique.name}</Text>
           <View style={styles.headerSpacer} />
@@ -366,7 +367,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
               <Image source={{ uri: logoUri }} style={styles.logo} resizeMode="cover" />
             ) : (
               <View style={styles.logoPlaceholder}>
-                <Ionicons name="storefront-outline" size={24} color="#C9A96E" />
+                <Ionicons name="storefront-outline" size={24} color={colors.accent} />
               </View>
             )}
             <View style={styles.identityInfo}>
@@ -389,7 +390,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
               <Ionicons
                 name={isSaved ? 'heart' : 'heart-outline'}
                 size={20}
-                color={isSaved ? '#FFFFFF' : '#C9A96E'}
+                color={isSaved ? colors.white : colors.accent}
               />
             </TouchableOpacity>
           </View>
@@ -431,10 +432,10 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
             activeOpacity={0.85}
           >
             {startingChat ? (
-              <ActivityIndicator size="small" color="#C9A96E" />
+              <ActivityIndicator size="small" color={colors.accent} />
             ) : (
               <>
-                <Ionicons name="chatbubble-outline" size={18} color="#C9A96E" />
+                <Ionicons name="chatbubble-outline" size={18} color={colors.accent} />
                 <Text style={styles.chatButtonText}>{t('messages.chat')}</Text>
               </>
             )}
@@ -444,7 +445,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
             onPress={() => navigation.navigate('BookAppointmentScreen', { boutiqueId })}
             activeOpacity={0.85}
           >
-            <Ionicons name="calendar-outline" size={18} color="#FFFFFF" />
+            <Ionicons name="calendar-outline" size={18} color={colors.white} />
             <Text style={styles.bookButtonText}>{t('boutique.book_appointment')}</Text>
           </TouchableOpacity>
         </View>
@@ -456,7 +457,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -467,20 +468,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
   },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#333' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: fonts.sans600, color: colors.text },
   headerSpacer: { width: 40 },
 
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center' },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center' },
 
   // Cover
   coverImage: { width: '100%', height: COVER_H },
-  coverPlaceholder: { width: '100%', height: COVER_H, backgroundColor: '#F0EDE8' },
-  coverHeaderBar: { width: '100%', height: 56, backgroundColor: '#FAFAFA' },
+  coverPlaceholder: { width: '100%', height: COVER_H, backgroundColor: colors.surfaceMuted },
+  coverHeaderBar: { width: '100%', height: 56, backgroundColor: colors.canvas },
 
   // Identity row
   identityRow: {
@@ -488,7 +489,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     gap: 12,
   },
   logo: { width: 52, height: 52, borderRadius: 26 },
@@ -496,31 +497,31 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#F5EDE0',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   identityInfo: { flex: 1 },
-  boutiqueName: { fontSize: 17, fontWeight: '700', color: '#333' },
-  boutiqueCity: { fontSize: 13, color: '#888', marginTop: 1 },
-  specialtyTags: { fontSize: 11, color: '#C9A96E', marginTop: 3, fontWeight: '500' },
+  boutiqueName: { fontSize: 17, fontFamily: fonts.sans700, color: colors.text },
+  boutiqueCity: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted, marginTop: 1 },
+  specialtyTags: { fontSize: 11, color: colors.accent, marginTop: 3, fontFamily: fonts.sans500 },
   saveButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
-    borderColor: '#C9A96E',
+    borderColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  saveButtonActive: { backgroundColor: '#C9A96E', borderColor: '#C9A96E' },
+  saveButtonActive: { backgroundColor: colors.accent, borderColor: colors.accent },
 
   // Tab bar
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: colors.border,
   },
   tabItem: {
     flex: 1,
@@ -529,13 +530,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
   },
-  tabItemActive: { borderBottomColor: '#C9A96E' },
-  tabLabel: { fontSize: 13, fontWeight: '500', color: '#999' },
-  tabLabelActive: { color: '#C9A96E', fontWeight: '700' },
+  tabItemActive: { borderBottomColor: colors.accent },
+  tabLabel: { fontSize: 13, fontFamily: fonts.sans500, color: colors.textMuted },
+  tabLabelActive: { color: colors.accent, fontFamily: fonts.sans700 },
 
   tabContent: { paddingVertical: 16 },
   tabEmpty: { alignItems: 'center', padding: 40 },
-  tabEmptyText: { fontSize: 15, color: '#999' },
+  tabEmptyText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted },
 
   // Collection
   dressGrid: {
@@ -546,68 +547,68 @@ const styles = StyleSheet.create({
   },
   dressCard: {
     width: DRESS_CARD_W,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 6,
     elevation: 2,
   },
   dressImage: { width: DRESS_CARD_W, height: DRESS_CARD_W * 1.3 },
-  dressImagePlaceholder: { width: DRESS_CARD_W, height: DRESS_CARD_W * 1.3, backgroundColor: '#F0EDE8' },
+  dressImagePlaceholder: { width: DRESS_CARD_W, height: DRESS_CARD_W * 1.3, backgroundColor: colors.surfaceMuted },
   dressInfo: { padding: 10 },
-  dressTitle: { fontSize: 13, fontWeight: '600', color: '#333' },
-  dressPrice: { fontSize: 12, fontWeight: '700', color: '#C9A96E', marginTop: 3 },
+  dressTitle: { fontSize: 13, fontFamily: fonts.sans600, color: colors.text },
+  dressPrice: { fontSize: 12, fontFamily: fonts.sans700, color: colors.accent, marginTop: 3 },
 
   // About
   aboutSection: { paddingHorizontal: 20, gap: 16 },
   aboutBlock: { marginBottom: 8 },
-  aboutBody: { fontSize: 15, color: '#555', lineHeight: 24 },
+  aboutBody: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted, lineHeight: 24 },
   aboutRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
   },
-  aboutText: { flex: 1, fontSize: 14, color: '#444', lineHeight: 22 },
+  aboutText: { flex: 1, fontFamily: fonts.sans400, fontSize: 14, color: colors.text, lineHeight: 22 },
   socialRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   socialChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#F5F5F5',
-    borderRadius: 8,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  socialText: { fontSize: 12, color: '#333' },
+  socialText: { fontFamily: fonts.sans400, fontSize: 12, color: colors.text },
 
   hoursBlock: { marginTop: 8 },
   hoursTitle: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#999',
+    fontFamily: fonts.sans700,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: 10,
   },
   hoursRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5 },
-  dayText: { fontSize: 13, fontWeight: '600', color: '#333', width: 40 },
-  timeText: { fontSize: 13, color: '#666' },
+  dayText: { fontSize: 13, fontFamily: fonts.sans600, color: colors.text, width: 40 },
+  timeText: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted },
 
   servicesBlock: { marginTop: 8 },
   serviceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
-  serviceText: { fontSize: 14, color: '#333' },
+  serviceText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.text },
 
   // Reviews
   reviewsList: { paddingHorizontal: 16, gap: 12 },
   reviewCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     padding: 16,
     gap: 8,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
@@ -615,9 +616,9 @@ const styles = StyleSheet.create({
   },
   reviewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   starsRow: { flexDirection: 'row', gap: 2 },
-  reviewDate: { fontSize: 11, color: '#BBB' },
-  reviewText: { fontSize: 14, color: '#444', lineHeight: 22 },
-  reviewRole: { fontSize: 12, color: '#C9A96E', fontWeight: '500' },
+  reviewDate: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textFaint },
+  reviewText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.text, lineHeight: 22 },
+  reviewRole: { fontSize: 12, color: colors.accent, fontFamily: fonts.sans500 },
 
   // Footer
   footer: {
@@ -625,8 +626,8 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
-    backgroundColor: '#FFFFFF',
+    borderTopColor: colors.border,
+    backgroundColor: colors.surface,
   },
   footerRow: { flexDirection: 'row', gap: 12 },
   chatButton: {
@@ -636,21 +637,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1.5,
-    borderColor: '#C9A96E',
-    borderRadius: 14,
+    borderColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 14,
     minHeight: 52,
   },
-  chatButtonText: { fontSize: 15, fontWeight: '600', color: '#C9A96E' },
+  chatButtonText: { fontSize: 15, fontFamily: fonts.sans600, color: colors.accent },
   bookButton: {
     flex: 2,
-    backgroundColor: '#C9A96E',
-    borderRadius: 14,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  bookButtonText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  bookButtonText: { fontSize: 15, fontFamily: fonts.sans700, color: colors.white },
 });

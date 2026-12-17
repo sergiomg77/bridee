@@ -15,6 +15,7 @@ import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
 import { createSignedUrl } from '../../services/tryon/tryonResultService';
 import { TryOnStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<TryOnStackParamList, 'TryOnResultDetailScreen'>;
 
@@ -69,13 +70,13 @@ export default function TryOnResultDetailScreen({ navigation, route }: Props) {
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={24} color={colors.white} />
         </TouchableOpacity>
       </SafeAreaView>
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View style={styles.centered}>
@@ -107,7 +108,7 @@ export default function TryOnResultDetailScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.black,
   },
   safeArea: {
     position: 'absolute',
@@ -120,8 +121,10 @@ const styles = StyleSheet.create({
     margin: 16,
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: radii.pill,
+    backgroundColor: colors.overlayGlass,
+    borderWidth: 1,
+    borderColor: colors.overlayGlassBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -137,15 +140,15 @@ const styles = StyleSheet.create({
   },
   viewDressButton: {
     margin: 24,
-    backgroundColor: '#C9A96E',
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 16,
     alignItems: 'center',
   },
   viewDressText: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.sans700,
+    color: colors.white,
     letterSpacing: 0.5,
   },
   centered: {
@@ -155,8 +158,9 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   errorText: {
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#CCCCCC',
+    color: colors.textFaint,
     textAlign: 'center',
   },
 });

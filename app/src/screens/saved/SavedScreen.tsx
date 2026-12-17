@@ -19,6 +19,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { SavedDressRecord } from '../../types/dress';
 import type { SavedStackParamList } from '../../types/navigation';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<SavedStackParamList, 'SavedScreen'>;
 
@@ -94,9 +95,9 @@ export default function SavedScreen({ navigation }: Props) {
           onPress={() => navigation.navigate('TryOnCollectionScreen')}
           activeOpacity={0.85}
         >
-          <Ionicons name="sparkles-outline" size={16} color="#C9A96E" />
+          <Ionicons name="sparkles-outline" size={16} color={colors.accent} />
           <Text style={styles.tryOnBarText}>{t('saved.my_tryons')}</Text>
-          <Ionicons name="chevron-forward" size={16} color="#C9A96E" />
+          <Ionicons name="chevron-forward" size={16} color={colors.accent} />
         </TouchableOpacity>
       )}
 
@@ -111,7 +112,7 @@ export default function SavedScreen({ navigation }: Props) {
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : errorMessage ? (
         <View style={styles.centered}>
@@ -119,7 +120,7 @@ export default function SavedScreen({ navigation }: Props) {
         </View>
       ) : dresses.length === 0 ? (
         <View style={styles.centered}>
-          <Ionicons name="heart-outline" size={48} color="#DDD" />
+          <Ionicons name="heart-outline" size={48} color={colors.textFaint} />
           <Text style={styles.emptyTitle}>{t('saved.empty_title')}</Text>
           <Text style={styles.emptySubtitle}>{t('saved.empty_subtitle')}</Text>
         </View>
@@ -159,7 +160,7 @@ export default function SavedScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -170,18 +171,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: '#FFF8EE',
+    backgroundColor: colors.accentSoft,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0E8D8',
+    borderBottomColor: colors.accentSoft,
   },
   selectHint: {
+    fontFamily: fonts.sans400,
     fontSize: 13,
-    color: '#C9A96E',
+    color: colors.accent,
   },
   doneText: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#C9A96E',
+    fontFamily: fonts.sans600,
+    color: colors.accent,
   },
   grid: {
     padding: 16,
@@ -196,39 +198,41 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   errorText: {
+    fontFamily: fonts.sans400,
     fontSize: 15,
-    color: '#CC3333',
+    color: colors.error,
     textAlign: 'center',
   },
   emptyTitle: {
     fontSize: 20,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: fonts.serif600,
+    color: colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   emptySubtitle: {
+    fontFamily: fonts.sans400,
     fontSize: 14,
-    color: '#999',
+    color: colors.textMuted,
     textAlign: 'center',
   },
   compareBar: {
     padding: 16,
     paddingBottom: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
+    borderTopColor: colors.border,
   },
   compareButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingVertical: 14,
     alignItems: 'center',
   },
   compareButtonText: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.sans700,
+    color: colors.white,
     letterSpacing: 0.3,
   },
   tryOnBar: {
@@ -237,14 +241,14 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFF8EE',
+    backgroundColor: colors.accentSoft,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0E8D8',
+    borderBottomColor: colors.accentSoft,
   },
   tryOnBarText: {
     flex: 1,
     fontSize: 14,
-    fontWeight: '600',
-    color: '#C9A96E',
+    fontFamily: fonts.sans600,
+    color: colors.accent,
   },
 });

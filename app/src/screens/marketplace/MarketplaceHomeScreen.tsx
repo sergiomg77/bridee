@@ -21,6 +21,7 @@ import logger from '../../lib/logger';
 import type { MarketplaceCategory, VendorListing } from '../../types/marketplace';
 import type { MarketplaceStackParamList } from '../../types/navigation';
 import ScreenHeader from '../../components/shared/ScreenHeader';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<MarketplaceStackParamList, 'MarketplaceHomeScreen'>;
 
@@ -99,7 +100,7 @@ export default function MarketplaceHomeScreen({ navigation }: Props) {
         activeOpacity={0.75}
       >
         <View style={styles.categoryIcon}>
-          <Ionicons name={iconName} size={24} color="#C9A96E" />
+          <Ionicons name={iconName} size={24} color={colors.accent} />
         </View>
         <Text style={styles.categoryName} numberOfLines={2}>{item.name}</Text>
       </TouchableOpacity>
@@ -121,7 +122,7 @@ export default function MarketplaceHomeScreen({ navigation }: Props) {
             <Image source={{ uri: photoUrl }} style={styles.listingImage} resizeMode="cover" />
           ) : (
             <View style={[styles.listingImage, styles.listingImagePlaceholder]}>
-              <Ionicons name="image-outline" size={28} color="#DDD" />
+              <Ionicons name="image-outline" size={28} color={colors.textFaint} />
             </View>
           )}
           {listing.is_new && (
@@ -170,7 +171,7 @@ export default function MarketplaceHomeScreen({ navigation }: Props) {
       <ScreenHeader title={t('marketplace.title')} />
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#C9A96E" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : error ? (
         <View style={styles.centered}>
@@ -209,7 +210,7 @@ export default function MarketplaceHomeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -222,24 +223,24 @@ const styles = StyleSheet.create({
     padding: 32,
     gap: 12,
   },
-  errorText: { fontSize: 15, color: '#CC3333', textAlign: 'center' },
+  errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center' },
   retryButton: {
-    backgroundColor: '#C9A96E',
-    borderRadius: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
-  retryText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
+  retryText: { color: colors.white, fontFamily: fonts.sans600, fontSize: 14 },
 
   hero: {
-    backgroundColor: '#FDF6ED',
+    backgroundColor: colors.accentSoft,
     paddingHorizontal: 20,
     paddingVertical: 28,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0E8D8',
+    borderBottomColor: colors.accentSoft,
   },
-  heroTitle: { fontSize: 22, fontWeight: '700', color: '#333', marginBottom: 6 },
-  heroSubtitle: { fontSize: 14, color: '#888' },
+  heroTitle: { fontSize: 26, fontFamily: fonts.serif600, color: colors.text, marginBottom: 6 },
+  heroSubtitle: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted },
 
   categoriesSection: { paddingTop: 20, paddingHorizontal: 12 },
   categoryRow: { justifyContent: 'space-around', marginBottom: 12 },
@@ -248,9 +249,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     marginHorizontal: 4,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    shadowColor: '#000',
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
@@ -260,12 +261,12 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#FDF6ED',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
   },
-  categoryName: { fontSize: 11, color: '#555', textAlign: 'center', fontWeight: '500' },
+  categoryName: { fontSize: 11, color: colors.textMuted, textAlign: 'center', fontFamily: fonts.sans500 },
 
   section: { marginTop: 24, paddingHorizontal: 16 },
   sectionHeader: {
@@ -274,16 +275,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#333' },
-  seeAll: { fontSize: 13, color: '#C9A96E', fontWeight: '600' },
+  sectionTitle: { fontSize: 22, fontFamily: fonts.serif600, color: colors.text },
+  seeAll: { fontSize: 13, color: colors.accent, fontFamily: fonts.sans600 },
   listingRow: { gap: 12 },
 
   listingCard: {
     width: 148,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.07,
     shadowRadius: 4,
@@ -292,7 +293,7 @@ const styles = StyleSheet.create({
   listingImageWrapper: { position: 'relative' },
   listingImage: { width: 148, height: 110 },
   listingImagePlaceholder: {
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -300,24 +301,24 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
-    backgroundColor: '#E53935',
-    borderRadius: 4,
+    backgroundColor: colors.accent,
+    borderRadius: radii.pill,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
-  newBadgeText: { fontSize: 10, color: '#FFFFFF', fontWeight: '700' },
+  newBadgeText: { fontSize: 10, color: colors.white, fontFamily: fonts.sans700 },
   listingTitle: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: fonts.sans600,
+    color: colors.text,
     marginTop: 8,
     marginHorizontal: 10,
   },
-  listingVendor: { fontSize: 11, color: '#888', marginHorizontal: 10, marginTop: 2 },
+  listingVendor: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textMuted, marginHorizontal: 10, marginTop: 2 },
   listingPrice: {
     fontSize: 12,
-    color: '#C9A96E',
-    fontWeight: '600',
+    color: colors.accent,
+    fontFamily: fonts.sans600,
     marginHorizontal: 10,
     marginTop: 4,
     marginBottom: 10,

@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
+import { colors, fonts, radii } from '../../theme';
 
 type Props = {
   navigation: { replace(screen: 'MainTabs'): void };
@@ -25,15 +26,15 @@ const SLIDES = [
     icon: 'heart-outline' as const,
     titleKey: 'onboarding.step1_title',
     bodyKey: 'onboarding.step1_body',
-    color: '#F5EDE0',
-    iconColor: '#C9A96E',
+    color: colors.accentSoft,
+    iconColor: colors.accent,
   },
   {
     icon: 'git-compare-outline' as const,
     titleKey: 'onboarding.step2_title',
     bodyKey: 'onboarding.step2_body',
-    color: '#EEF4F0',
-    iconColor: '#5A8A6E',
+    color: colors.successSoft,
+    iconColor: colors.success,
   },
   {
     icon: 'sparkles-outline' as const,
@@ -129,7 +130,7 @@ export default function OnboardingScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAF8',
+    backgroundColor: colors.canvas,
     maxWidth: 430,
     alignSelf: 'center',
     width: '100%',
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
     paddingBottom: 4,
   },
   skipButton: { padding: 8 },
-  skipText: { fontSize: 14, color: '#999', fontWeight: '500' },
+  skipText: { fontSize: 14, color: colors.textMuted, fontFamily: fonts.sans500 },
 
   scrollView: { flex: 1 },
   scrollContent: { flexGrow: 1 },
@@ -164,14 +165,15 @@ const styles = StyleSheet.create({
   },
   slideTitle: {
     fontSize: 26,
-    fontWeight: '700',
-    color: '#333',
+    fontFamily: fonts.serif700,
+    color: colors.text,
     textAlign: 'center',
     marginBottom: 16,
   },
   slideBody: {
+    fontFamily: fonts.sans400,
     fontSize: 16,
-    color: '#666',
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 26,
   },
@@ -184,21 +186,21 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  dotActive: { backgroundColor: '#C9A96E', width: 24 },
-  dotInactive: { backgroundColor: '#DDD' },
+  dotActive: { backgroundColor: colors.accent, width: 24 },
+  dotInactive: { backgroundColor: colors.textFaint },
 
   footer: {
     paddingHorizontal: 24,
     paddingBottom: 32,
   },
   button: {
-    borderRadius: 14,
+    borderRadius: radii.pill,
     paddingVertical: 16,
     alignItems: 'center',
   },
   buttonText: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.sans700,
+    color: colors.white,
   },
 });

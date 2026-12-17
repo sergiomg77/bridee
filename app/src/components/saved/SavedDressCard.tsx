@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import type { SavedDressRecord } from '../../types/dress';
 import { getStorageUrl } from '../../utils/image';
+import { colors, fonts, radii } from '../../theme';
 
 interface SavedDressCardProps {
   dress: SavedDressRecord;
@@ -33,7 +34,7 @@ export default function SavedDressCard({ dress, onPress, selected = false, selec
 
       {selectMode && (
         <View style={[styles.checkCircle, selected && styles.checkCircleSelected]}>
-          {selected && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+          {selected && <Ionicons name="checkmark" size={14} color={colors.white} />}
         </View>
       )}
 
@@ -50,11 +51,11 @@ export default function SavedDressCard({ dress, onPress, selected = false, selec
 const styles = StyleSheet.create({
   card: {
     width: CARD_WIDTH,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
     overflow: 'hidden',
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 8,
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
   },
   cardSelected: {
     borderWidth: 2,
-    borderColor: '#C9A96E',
+    borderColor: colors.accent,
   },
   image: {
     width: '100%',
@@ -71,7 +72,7 @@ const styles = StyleSheet.create({
   imagePlaceholder: {
     width: '100%',
     height: CARD_WIDTH * 1.3,
-    backgroundColor: '#F0EDE8',
+    backgroundColor: colors.surfaceMuted,
   },
   checkCircle: {
     position: 'absolute',
@@ -79,28 +80,29 @@ const styles = StyleSheet.create({
     right: 8,
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: radii.pill,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    borderColor: colors.white,
+    backgroundColor: 'rgba(58,46,43,0.3)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkCircleSelected: {
-    backgroundColor: '#C9A96E',
-    borderColor: '#C9A96E',
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
   info: {
     padding: 10,
   },
   title: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
+    fontFamily: fonts.sans600,
+    color: colors.text,
     marginBottom: 3,
   },
   boutique: {
+    fontFamily: fonts.sans400,
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
   },
 });
