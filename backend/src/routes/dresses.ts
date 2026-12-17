@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { logger } from '../lib/logger';
 import { auth } from '../middleware/auth';
 import { requireRole } from '../middleware/requireRole';
+import { buildLikeProfile, rankCandidates, DnaAnswers, RankableCandidate, RankableDress } from '../services/dnaRanking';
 
 const router = Router();
 
@@ -21,6 +22,34 @@ const BOUTIQUE_DRESS_LIST_SELECT = `
   ),
   boutiques(id, name, city)
 ` as const;
+
+// Feed adds the attributes Bridal DNA ranking scores on
+const BOUTIQUE_DRESS_FEED_SELECT = `
+  id, sku,
+  price_sale, price_original, price_rental, price_currency, price_visible,
+  deal_price, deal_percent, deal_active,
+  available_sizes, created_at,
+  dress_id,
+  boutique_id,
+  dresses(
+    id, title, subtitle, silhouette, color_name, color_code, style_tags, event_types,
+    neckline, sleeve, back_style, length, train, fabric, details, designer,
+    is_deleted,
+    dress_photos(id, path, sort_order, is_tryon_eligible)
+  ),
+  boutiques(id, name, city)
+` as const;
+
+// How many unswiped candidates the feed ranks before returning the top page
+const FEED_CANDIDATE_POOL = 300;
+
+const DNA_SELECT =
+  'energy_anchor, construction_priority, budget_range, silhouette, detail_draw, inspiration_source, non_negotiables, soul_weight';
+
+const LIKED_DRESS_SELECT =
+  'boutique_dresses(dresses(silhouette, neckline, sleeve, back_style, length, color_name, fabric, details, style_tags))';
+
+type LikedSwipeRow = { boutique_dresses: { dresses: RankableDress | null } | null };
 
 // Verify the authenticated user owns at least one boutique that carries the given dress
 async function verifyDressOwnership(dressId: string, userId: string): Promise<boolean> {
@@ -60,17 +89,31 @@ router.get('/feed', auth, async (req, res) => {
   const { style_tags, limit } = req.query as { style_tags?: string; limit?: string };
   const pageLimit = Math.min(parseInt(limit ?? '20', 10), 50);
 
-  // Step 1: IDs already swiped by this user
+  // Step 1: this user's swipes, Bridal DNA answers and liked dress attributes
   const userId = req.user!.id;
-  console.log(`[FEED] user_id: ${userId}`);
 
-  const { data: swiped } = await supabase
-    .from('user_swipes')
-    .select('boutique_dress_id')
-    .eq('user_id', userId);
+  const [swipedRes, dnaRes, likedRes] = await Promise.all([
+    supabase.from('user_swipes').select('boutique_dress_id').eq('user_id', userId),
+    supabase.from('bridal_dna_responses').select(DNA_SELECT).eq('user_id', userId).maybeSingle(),
+    supabase.from('user_swipes').select(LIKED_DRESS_SELECT).eq('user_id', userId).eq('direction', 'like').limit(500),
+  ]);
 
-  const excludeIds = (swiped ?? []).map((s) => (s as { boutique_dress_id: string }).boutique_dress_id);
-  console.log(`[FEED] already-swiped count: ${excludeIds.length}`);
+  if (swipedRes.error) {
+    logger.error('GET /dresses/feed swipes query failed', swipedRes.error);
+    res.status(500).json({ data: null, error: swipedRes.error.message });
+    return;
+  }
+  // Ranking inputs are best-effort: on error, log and fall back to unranked order
+  if (dnaRes.error) logger.warn('GET /dresses/feed Bridal DNA query failed, ranking without it', dnaRes.error);
+  if (likedRes.error) logger.warn('GET /dresses/feed liked dresses query failed, ranking without them', likedRes.error);
+
+  const excludeIds = (swipedRes.data ?? []).map((s) => (s as { boutique_dress_id: string }).boutique_dress_id);
+  const dna = dnaRes.error ? null : ((dnaRes.data as DnaAnswers | null) ?? null);
+  const likedDresses = likedRes.error
+    ? []
+    : ((likedRes.data ?? []) as unknown as LikedSwipeRow[])
+        .map((row) => row.boutique_dresses?.dresses ?? null)
+        .filter((d): d is RankableDress => d !== null);
 
   // Step 2: Optional style_tag pre-filter — get matching dress IDs first
   let dressIdFilter: string[] | null = null;
@@ -91,12 +134,13 @@ router.get('/feed', auth, async (req, res) => {
     }
   }
 
-  // Step 3: Fetch feed
+  // Step 3: Fetch a pool of unswiped candidates (newest first)
   let query = supabase
     .from('boutique_dresses')
-    .select(BOUTIQUE_DRESS_LIST_SELECT)
+    .select(BOUTIQUE_DRESS_FEED_SELECT)
     .eq('is_active', true)
-    .limit(pageLimit);
+    .order('created_at', { ascending: false })
+    .limit(FEED_CANDIDATE_POOL);
 
   if (excludeIds.length > 0) {
     query = query.filter('id', 'not.in', `(${excludeIds.join(',')})`);
@@ -106,7 +150,6 @@ router.get('/feed', auth, async (req, res) => {
   }
 
   const { data, error } = await query;
-  console.log(`[FEED] query result — count: ${data?.length ?? 0}, error: ${error?.message ?? 'none'}`);
 
   if (error) {
     logger.error('GET /dresses/feed failed', error);
@@ -115,12 +158,15 @@ router.get('/feed', auth, async (req, res) => {
   }
 
   // Filter out soft-deleted dresses
-  const feed = (data ?? []).filter((bd) => {
-    const d = (bd as { dresses?: { is_deleted?: boolean } }).dresses;
-    return d && !d.is_deleted;
-  });
+  const candidates = ((data ?? []) as unknown as Array<RankableCandidate & { dresses: { is_deleted?: boolean } | null }>)
+    .filter((bd) => bd.dresses && !bd.dresses.is_deleted);
 
-  console.log(`[FEED] returning ${feed.length} dresses (after soft-delete filter)`);
+  // Step 4: Rank by Bridal DNA + liked-dress attributes, return the top page
+  const feed = rankCandidates(candidates, dna, buildLikeProfile(likedDresses)).slice(0, pageLimit);
+
+  logger.info(
+    `GET /dresses/feed user=${userId} swiped=${excludeIds.length} candidates=${candidates.length} dna=${dna ? 'yes' : 'no'} likes=${likedDresses.length} returning=${feed.length}`
+  );
   res.json({ data: feed, error: null });
 });
 
