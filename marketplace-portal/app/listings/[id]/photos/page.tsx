@@ -30,6 +30,7 @@ import {
 } from '@/services/listing';
 import PortalLayout from '@/components/PortalLayout';
 import logger from '@/lib/logger';
+import { resizeImageForUpload } from '@/lib/resizeImage';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_BRIDEE_SUPABASE_URL!;
 const MAX_PHOTOS = 10;
@@ -279,7 +280,7 @@ export default function ListingPhotosPage() {
 
     try {
       for (let i = 0; i < toUpload.length; i++) {
-        const file = toUpload[i];
+        const file = await resizeImageForUpload(toUpload[i]);
         const sortOrder = photos.length + i;
         const isCover = sortOrder === 0;
 
