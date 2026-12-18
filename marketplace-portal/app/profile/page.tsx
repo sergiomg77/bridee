@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase';
 import { apiFetch } from '@/lib/api';
 import PortalLayout from '@/components/PortalLayout';
 import logger from '@/lib/logger';
+import { resizeImageForUpload } from '@/lib/resizeImage';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_BRIDEE_SUPABASE_URL!;
 
@@ -184,13 +185,14 @@ export default function ProfilePage() {
     setLogoError(null);
 
     try {
-      const ext = file.name.split('.').pop() ?? 'jpg';
+      const uploadFile = await resizeImageForUpload(file, { maxEdge: 512 });
+      const ext = uploadFile.name.split('.').pop() ?? 'jpg';
       const uniqueId = Date.now().toString(36) + Math.random().toString(36).substring(2);
       const path = `logos/${vendorId}/${uniqueId}.${ext}`;
 
       const { error: uploadError } = await supabase.storage
         .from('vendor-photos')
-        .upload(path, file, { upsert: true });
+        .upload(path, uploadFile, { upsert: true });
 
       if (uploadError) {
         logger.error('ProfilePage: logo upload failed', uploadError);
