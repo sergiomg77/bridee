@@ -187,7 +187,12 @@ export default function BridalDNAScreen({ navigation }: Props) {
 
     const { data: sessionData } = await supabase.auth.getSession();
     const userId = sessionData.session?.user.id;
-    if (!userId) { setSaving(false); return; }
+    if (!userId) {
+      logger.error('BridalDNAScreen: no signed-in user, cannot save');
+      setSaveError('Could not save. Please sign in again.');
+      setSaving(false);
+      return;
+    }
 
     const { error } = await saveBridalDNA(userId, {
       energy_anchor: getSingle(answers, 'energy_anchor'),

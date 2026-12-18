@@ -34,6 +34,7 @@ const APP_VERSION = '1.0.0';
 
 type QuickAction =
   | 'coming_soon'
+  | 'bridal_dna'
   | 'saved_dresses'
   | 'saved_tryons'
   | 'saved_boutiques'
@@ -48,7 +49,7 @@ type QuickItem = {
 };
 
 const QUICK_ITEMS: QuickItem[] = [
-  { key: 'bridal_dna', icon: 'sparkles-outline', labelKey: 'user_profile.bridal_dna_quiz', action: 'coming_soon' },
+  { key: 'bridal_dna', icon: 'sparkles-outline', labelKey: 'user_profile.bridal_dna_quiz', action: 'bridal_dna' },
   { key: 'saved_dresses', icon: 'heart-outline', labelKey: 'user_profile.saved_dresses', action: 'saved_dresses' },
   { key: 'saved_tryons', icon: 'body-outline', labelKey: 'user_profile.saved_tryons', action: 'saved_tryons' },
   { key: 'ref_photos', icon: 'camera-outline', labelKey: 'user_profile.ref_photos', action: 'ref_photos' },
@@ -90,6 +91,9 @@ export default function UserProfileScreen({ navigation }: Props) {
     switch (action) {
       case 'coming_soon':
         showComingSoon();
+        break;
+      case 'bridal_dna':
+        navigation.navigate('BridalDNAScreen');
         break;
       case 'saved_dresses':
         navigationRef.dispatch(
