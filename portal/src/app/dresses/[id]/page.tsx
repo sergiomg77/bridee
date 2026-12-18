@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase';
 import { updateDress, updateBoutiqueDress } from '@/services/dress';
 import PortalLayout from '@/components/PortalLayout';
 import logger from '@/lib/logger';
+import { resizeImageForUpload } from '@/lib/resizeImage';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_BRIDEE_SUPABASE_URL!;
 
@@ -377,11 +378,12 @@ export default function EditDressPage() {
     setPhotoError(null);
 
     try {
-      const path = `${boutiqueId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const uploadFile = await resizeImageForUpload(file);
+      const path = `${boutiqueId}/${Date.now()}-${uploadFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
 
       const { error: uploadError } = await supabase.storage
         .from('dress-photos')
-        .upload(path, file, { upsert: false });
+        .upload(path, uploadFile, { upsert: false });
 
       if (uploadError) {
         logger.error('EditDressPage: photo upload failed', uploadError);
