@@ -210,7 +210,89 @@
     "title": "Bridal DNA",
     "next": "Tiếp theo",
     "done": "Hoàn thành",
-    "question_of": "trong"
+    "question_of": "trong",
+    "select_up_to": "Chọn tối đa {n}",
+    "back": "Quay lại",
+    "submit": "Gửi",
+    "all_set": "Bạn đã hoàn tất!",
+    "results_soon": "Kết quả Bridal DNA của bạn sẽ sớm có…",
+    "back_to_profile": "Về trang cá nhân",
+    "save_failed": "Không thể lưu. Vui lòng thử lại.",
+    "sign_in_again": "Không thể lưu. Vui lòng đăng nhập lại.",
+    "questions": {
+      "energy_anchor": {
+        "label": "Trong ngày cưới, bạn muốn mình cảm thấy…",
+        "o0": "Thanh thoát & mơ màng",
+        "o1": "Mạnh mẽ & cuốn hút",
+        "o2": "Lãng mạn & dịu dàng",
+        "o3": "Tinh nghịch & mộng mơ",
+        "o4": "Cổ điển & vượt thời gian",
+        "o5": "Hiện đại & sang trọng",
+        "o6": "Tự do & tự nhiên"
+      },
+      "construction_priority": {
+        "label": "Về độ vừa vặn, điều gì bạn không thể thỏa hiệp?",
+        "o0": "Áo corset tôn dáng",
+        "o1": "Chất vải rủ mềm và bay bổng",
+        "o2": "Độ che phủ giúp tôi thấy thoải mái",
+        "o3": "Phom dáng chắc chắn, giữ mọi thứ vào nếp",
+        "o4": "Tự do cử động là trên hết"
+      },
+      "budget_range": {
+        "label": "Ngân sách cho váy cưới của bạn là bao nhiêu?",
+        "o0": "Dưới 10 triệu đồng",
+        "o1": "10–20 triệu đồng",
+        "o2": "20–50 triệu đồng",
+        "o3": "50–100 triệu đồng",
+        "o4": "Trên 100 triệu đồng"
+      },
+      "silhouette": {
+        "label": "Dáng váy nào khiến bạn rung động? (chọn tối đa 2)",
+        "o0": "Xòe công chúa (Ball Gown)",
+        "o1": "Chữ A (A-Line)",
+        "o2": "Đuôi cá / Loe (Mermaid / Trumpet)",
+        "o3": "Suông ôm (Sheath / Column)",
+        "o4": "Dài qua gối (Tea-Length)",
+        "o5": "Jumpsuit / Hai mảnh",
+        "o6": "Váy ngắn (Mini)"
+      },
+      "detail_draw": {
+        "label": "Chi tiết nào thu hút bạn? (chọn tối đa 3)",
+        "o0": "Ren & thêu",
+        "o1": "Đính hạt & pha lê",
+        "o2": "Bèo nhún & nhiều tầng",
+        "o3": "Đơn giản & tinh tế",
+        "o4": "Đuôi váy dài ấn tượng",
+        "o5": "Hở lưng",
+        "o6": "Tay áo nổi bật"
+      },
+      "inspiration_source": {
+        "label": "Cảm hứng phong cách của bạn đến từ đâu? (chọn tối đa 2)",
+        "o0": "Phim ảnh & truyền hình",
+        "o1": "Tạp chí cưới & bộ ảnh thời trang",
+        "o2": "Mạng xã hội (Pinterest, Instagram)",
+        "o3": "Di sản văn hóa",
+        "o4": "Thiên nhiên & các mùa",
+        "o5": "Kiến trúc & nghệ thuật",
+        "o6": "Một người tôi ngưỡng mộ"
+      },
+      "non_negotiables": {
+        "label": "Những điều bắt buộc phải có ở chiếc váy của bạn? (chọn tối đa 2)",
+        "o0": "Có túi",
+        "o1": "Chân váy tháo rời",
+        "o2": "Kín đáo",
+        "o3": "Vải thoáng mát (cho thời tiết nóng)",
+        "o4": "Nặng dưới 5kg",
+        "o5": "Dễ chỉnh sửa",
+        "o6": "Váy của nhà thiết kế"
+      },
+      "soul_weight": {
+        "label": "Bạn muốn chiếc váy mang lại cảm giác thế nào khi mặc?",
+        "o0": "Nhẹ & thoáng — tôi muốn như đang bay",
+        "o1": "Cân bằng — có cảm giác nhưng không nặng nề",
+        "o2": "Đầy đặn — tôi muốn cảm nhận sức nặng của khoảnh khắc"
+      }
+    }
   },
   "settings": {
     "title": "Cài đặt",
