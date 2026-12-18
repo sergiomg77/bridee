@@ -14,6 +14,7 @@ import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
 import { ProfileStackParamList } from '../../types/navigation';
 import { colors, fonts, radii } from '../../theme';
+import { getAppVersionLabel } from '../../utils/appVersion';
 
 type Props = StackScreenProps<ProfileStackParamList, 'SettingsScreen'>;
 
@@ -70,6 +71,10 @@ export default function SettingsScreen({ navigation }: Props) {
             )}
           </TouchableOpacity>
         </View>
+
+        <Text style={styles.versionText} testID="app-version">
+          Version {getAppVersionLabel()}
+        </Text>
       </View>
     </SafeAreaView>
   );
@@ -125,4 +130,5 @@ const styles = StyleSheet.create({
   logOutIcon: { marginRight: 8 },
   logOutText: { fontSize: 16, fontFamily: fonts.sans600, color: colors.white },
   disabled: { opacity: 0.6 },
+  versionText: { marginTop: 'auto', marginBottom: 16, fontFamily: fonts.sans400, fontSize: 12, color: colors.textMuted },
 });
