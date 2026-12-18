@@ -184,11 +184,12 @@ RootStack
 ---
 
 ## Image Storage Rules
-- `dress-photos` bucket: **public** → `getPublicUrl()`
+- `dress-photos` bucket: **public** → `getStorageUrl('dress-photos', path, size)` in `app/src/utils/image.ts`
+- Always pass a size when displaying a public image: `thumb` (240px, logos/avatars), `card` (600px, grids/cards), `large` (1080px, full-width photos), `zoom` (1600px, full-screen viewer). Sized URLs use Supabase image transformations (`/storage/v1/render/image/public/...`, Pro plan). Originals are 5–9 MB phone photos, so never load them in the app
 - `tryon-photos` bucket: **private** → `createSignedUrl(path, 3600)` always
 - Resolve multiple signed URLs in parallel with `Promise.all()` — never sequentially
 - Never cache or store signed URLs — regenerate on every screen mount
-- Helpers in `app/src/lib/supabase.ts`: `getDressPhotoUrl()` and `getTryOnResultUrl()`
+- Helpers: `getStorageUrl()` in `app/src/utils/image.ts` (public buckets, sized) and `getTryOnResultUrl()` in `app/src/lib/supabase.ts` (private)
 
 ---
 
