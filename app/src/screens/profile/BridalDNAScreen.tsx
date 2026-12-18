@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 import { saveBridalDNA } from '../../services/profile/bridalDNAService';
 import logger from '../../lib/logger';
+import { t } from '../../i18n';
 import { ProfileStackParamList } from '../../types/navigation';
 import { colors, fonts, radii } from '../../theme';
 
@@ -21,9 +22,11 @@ type Props = StackScreenProps<ProfileStackParamList, 'BridalDNAScreen'>;
 
 // ─── Questions ────────────────────────────────────────────────────────────────
 
+// Option strings are the stored values (bridal_dna_responses, and the keys the
+// backend's dnaRanking scores), so they stay in English. What the bride sees
+// comes from i18n: bridal_dna.questions.<id>.label and .o<index>.
 type Question = {
   id: string;
-  label: string;
   type: 'single' | 'multi';
   maxSelect?: number;
   options: string[];
@@ -32,7 +35,6 @@ type Question = {
 const QUESTIONS: Question[] = [
   {
     id: 'energy_anchor',
-    label: 'On your wedding day, you want to feel…',
     type: 'single',
     options: [
       'Ethereal & Dreamy',
@@ -46,7 +48,6 @@ const QUESTIONS: Question[] = [
   },
   {
     id: 'construction_priority',
-    label: "When it comes to fit, what's your non-negotiable?",
     type: 'single',
     options: [
       'A corset that sculpts my silhouette',
@@ -58,7 +59,6 @@ const QUESTIONS: Question[] = [
   },
   {
     id: 'budget_range',
-    label: "What's your dress budget?",
     type: 'single',
     options: [
       'Under 10 million VND',
@@ -70,7 +70,6 @@ const QUESTIONS: Question[] = [
   },
   {
     id: 'silhouette',
-    label: 'Which silhouettes call to you? (choose up to 2)',
     type: 'multi',
     maxSelect: 2,
     options: [
@@ -85,7 +84,6 @@ const QUESTIONS: Question[] = [
   },
   {
     id: 'detail_draw',
-    label: 'Which details draw your eye? (choose up to 3)',
     type: 'multi',
     maxSelect: 3,
     options: [
@@ -100,7 +98,6 @@ const QUESTIONS: Question[] = [
   },
   {
     id: 'inspiration_source',
-    label: 'Where does your style inspiration come from? (choose up to 2)',
     type: 'multi',
     maxSelect: 2,
     options: [
@@ -115,7 +112,6 @@ const QUESTIONS: Question[] = [
   },
   {
     id: 'non_negotiables',
-    label: "What are your dress non-negotiables? (choose up to 2)",
     type: 'multi',
     maxSelect: 2,
     options: [
@@ -130,7 +126,6 @@ const QUESTIONS: Question[] = [
   },
   {
     id: 'soul_weight',
-    label: 'How do you want your dress to feel on your body?',
     type: 'single',
     options: [
       'Light & Airy — I want to float',
@@ -139,6 +134,14 @@ const QUESTIONS: Question[] = [
     ],
   },
 ];
+
+function questionLabel(q: Question): string {
+  return t(`bridal_dna.questions.${q.id}.label`);
+}
+
+function optionLabel(q: Question, index: number): string {
+  return t(`bridal_dna.questions.${q.id}.o${index}`);
+}
 
 // ─── Answer helpers ───────────────────────────────────────────────────────────
 
@@ -189,7 +192,7 @@ export default function BridalDNAScreen({ navigation }: Props) {
     const userId = sessionData.session?.user.id;
     if (!userId) {
       logger.error('BridalDNAScreen: no signed-in user, cannot save');
-      setSaveError('Could not save. Please sign in again.');
+      setSaveError(t('bridal_dna.sign_in_again'));
       setSaving(false);
       return;
     }
@@ -207,7 +210,7 @@ export default function BridalDNAScreen({ navigation }: Props) {
 
     if (error) {
       logger.error('BridalDNAScreen: save failed', error);
-      setSaveError('Could not save. Please try again.');
+      setSaveError(t('bridal_dna.save_failed'));
       setSaving(false);
     } else {
       setSaving(false);
@@ -223,21 +226,19 @@ export default function BridalDNAScreen({ navigation }: Props) {
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
             <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Bridal DNA</Text>
+          <Text style={styles.headerTitle}>{t('bridal_dna.title')}</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.resultContainer}>
           <Ionicons name="sparkles" size={56} color={colors.accent} />
-          <Text style={styles.resultTitle}>You're all set!</Text>
-          <Text style={styles.resultSubtitle}>
-            Your Bridal DNA results are coming soon…
-          </Text>
+          <Text style={styles.resultTitle}>{t('bridal_dna.all_set')}</Text>
+          <Text style={styles.resultSubtitle}>{t('bridal_dna.results_soon')}</Text>
           <TouchableOpacity
             style={styles.doneButton}
             onPress={() => navigation.goBack()}
             activeOpacity={0.8}
           >
-            <Text style={styles.doneButtonText}>Back to Profile</Text>
+            <Text style={styles.doneButtonText}>{t('bridal_dna.back_to_profile')}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -252,7 +253,7 @@ export default function BridalDNAScreen({ navigation }: Props) {
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Bridal DNA</Text>
+        <Text style={styles.headerTitle}>{t('bridal_dna.title')}</Text>
         <View style={styles.headerSpacer} />
       </View>
 
@@ -265,14 +266,16 @@ export default function BridalDNAScreen({ navigation }: Props) {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={styles.questionText}>{question.label}</Text>
+        <Text style={styles.questionText}>{questionLabel(question)}</Text>
 
         {question.type === 'multi' && (
-          <Text style={styles.maxHint}>Select up to {question.maxSelect}</Text>
+          <Text style={styles.maxHint}>
+            {t('bridal_dna.select_up_to').replace('{n}', String(question.maxSelect ?? ''))}
+          </Text>
         )}
 
         <View style={styles.optionsList}>
-          {question.options.map((option) => {
+          {question.options.map((option, index) => {
             const isSelected = question.type === 'single'
               ? getSingle(answers, question.id) === option
               : getMulti(answers, question.id).includes(option);
@@ -291,7 +294,7 @@ export default function BridalDNAScreen({ navigation }: Props) {
                 activeOpacity={0.7}
               >
                 <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
-                  {option}
+                  {optionLabel(question, index)}
                 </Text>
                 {isSelected && (
                   <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
@@ -312,7 +315,7 @@ export default function BridalDNAScreen({ navigation }: Props) {
               activeOpacity={0.7}
             >
               <Ionicons name="arrow-back" size={18} color={colors.textMuted} />
-              <Text style={styles.backButtonText}>Back</Text>
+              <Text style={styles.backButtonText}>{t('bridal_dna.back')}</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -335,7 +338,7 @@ export default function BridalDNAScreen({ navigation }: Props) {
             {saving ? (
               <ActivityIndicator size="small" color={colors.white} />
             ) : (
-              <Text style={styles.nextButtonText}>{isLast ? 'Submit' : 'Next'}</Text>
+              <Text style={styles.nextButtonText}>{isLast ? t('bridal_dna.submit') : t('bridal_dna.next')}</Text>
             )}
           </TouchableOpacity>
         </View>

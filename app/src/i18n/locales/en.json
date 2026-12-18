@@ -210,7 +210,89 @@
     "title": "Bridal DNA",
     "next": "Next",
     "done": "Done",
-    "question_of": "of"
+    "question_of": "of",
+    "select_up_to": "Select up to {n}",
+    "back": "Back",
+    "submit": "Submit",
+    "all_set": "You're all set!",
+    "results_soon": "Your Bridal DNA results are coming soon…",
+    "back_to_profile": "Back to Profile",
+    "save_failed": "Could not save. Please try again.",
+    "sign_in_again": "Could not save. Please sign in again.",
+    "questions": {
+      "energy_anchor": {
+        "label": "On your wedding day, you want to feel…",
+        "o0": "Ethereal & Dreamy",
+        "o1": "Bold & Powerful",
+        "o2": "Romantic & Tender",
+        "o3": "Playful & Whimsical",
+        "o4": "Timeless & Classic",
+        "o5": "Modern & Chic",
+        "o6": "Free & Natural"
+      },
+      "construction_priority": {
+        "label": "When it comes to fit, what's your non-negotiable?",
+        "o0": "A corset that sculpts my silhouette",
+        "o1": "Fabric that drapes and flows beautifully",
+        "o2": "Coverage that makes me feel comfortable",
+        "o3": "Structure that holds everything in place",
+        "o4": "Freedom of movement above all"
+      },
+      "budget_range": {
+        "label": "What's your dress budget?",
+        "o0": "Under 10 million VND",
+        "o1": "10–20 million VND",
+        "o2": "20–50 million VND",
+        "o3": "50–100 million VND",
+        "o4": "100 million VND+"
+      },
+      "silhouette": {
+        "label": "Which silhouettes call to you? (choose up to 2)",
+        "o0": "Ball Gown",
+        "o1": "A-Line",
+        "o2": "Mermaid / Trumpet",
+        "o3": "Sheath / Column",
+        "o4": "Tea-Length",
+        "o5": "Jumpsuit / Two-Piece",
+        "o6": "Mini"
+      },
+      "detail_draw": {
+        "label": "Which details draw your eye? (choose up to 3)",
+        "o0": "Lace & Embroidery",
+        "o1": "Beading & Crystals",
+        "o2": "Ruffles & Layers",
+        "o3": "Clean & Minimal",
+        "o4": "Dramatic Train",
+        "o5": "Open Back",
+        "o6": "Statement Sleeves"
+      },
+      "inspiration_source": {
+        "label": "Where does your style inspiration come from? (choose up to 2)",
+        "o0": "Film & TV",
+        "o1": "Bridal Magazines & Editorials",
+        "o2": "Social Media (Pinterest, Instagram)",
+        "o3": "Cultural Heritage",
+        "o4": "Nature & Seasons",
+        "o5": "Architecture & Art",
+        "o6": "A Person I Admire"
+      },
+      "non_negotiables": {
+        "label": "What are your dress non-negotiables? (choose up to 2)",
+        "o0": "Pockets",
+        "o1": "Detachable Skirt",
+        "o2": "Modest Coverage",
+        "o3": "Breathable Fabric (for hot weather)",
+        "o4": "Under 5kg Weight",
+        "o5": "Easy to Alter",
+        "o6": "Designer Label"
+      },
+      "soul_weight": {
+        "label": "How do you want your dress to feel on your body?",
+        "o0": "Light & Airy — I want to float",
+        "o1": "Balanced — present but not heavy",
+        "o2": "Substantial — I want to feel the weight of the moment"
+      }
+    }
   },
   "settings": {
     "title": "Settings",
