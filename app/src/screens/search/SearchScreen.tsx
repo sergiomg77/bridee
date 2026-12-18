@@ -66,7 +66,7 @@ export default function SearchScreen({ navigation }: Props) {
 
   function renderItem({ item }: { item: BoutiqueDress }) {
     const coverPath = item.dresses?.dress_photos?.find((p) => p.sort_order === 0)?.path ?? null;
-    const imageUri = coverPath ? getStorageUrl('dress-photos', coverPath) : null;
+    const imageUri = coverPath ? getStorageUrl('dress-photos', coverPath, 'card') : null;
 
     return (
       <TouchableOpacity

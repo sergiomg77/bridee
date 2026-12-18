@@ -70,7 +70,7 @@ export default function CompareScreen({ route, navigation }: Props) {
         <View style={styles.labelCell} />
         {loaded.map((dress) => {
           const coverPath = dress.dresses?.dress_photos?.find((p) => p.sort_order === 0)?.path ?? null;
-          const imgUri = coverPath ? getStorageUrl('dress-photos', coverPath) : null;
+          const imgUri = coverPath ? getStorageUrl('dress-photos', coverPath, 'card') : null;
           return (
             <View key={dress.id} style={[styles.headerCell, { width: colW }]}>
               {imgUri ? (

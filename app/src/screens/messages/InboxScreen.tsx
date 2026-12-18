@@ -75,7 +75,7 @@ export default function InboxScreen({ navigation }: Props) {
 
   function renderItem({ item }: { item: Conversation }) {
     const avatarUri = item.participant_avatar_path
-      ? getStorageUrl('boutique-logos', item.participant_avatar_path)
+      ? getStorageUrl('boutique-logos', item.participant_avatar_path, 'thumb')
       : null;
 
     const isUnread = item.unread_count > 0;

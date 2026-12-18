@@ -172,7 +172,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
                 style={styles.modalPage}
               >
                 <Image
-                  source={{ uri: getStorageUrl('dress-photos', photo.path) }}
+                  source={{ uri: getStorageUrl('dress-photos', photo.path, 'zoom') }}
                   style={styles.modalImage}
                   resizeMode="contain"
                 />
@@ -217,7 +217,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
                   style={styles.carouselPage}
                 >
                   <Image
-                    source={{ uri: getStorageUrl('dress-photos', photo.path) }}
+                    source={{ uri: getStorageUrl('dress-photos', photo.path, 'large') }}
                     style={styles.carouselImage}
                     resizeMode="cover"
                   />
@@ -421,7 +421,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
               <View style={styles.similarGrid}>
                 {similar.slice(0, 6).map((item) => {
                   const coverPath = item.dresses?.dress_photos?.find((p) => p.sort_order === 0)?.path ?? null;
-                  const imgUri = coverPath ? getStorageUrl('dress-photos', coverPath) : null;
+                  const imgUri = coverPath ? getStorageUrl('dress-photos', coverPath, 'card') : null;
                   return (
                     <TouchableOpacity
                       key={item.id}

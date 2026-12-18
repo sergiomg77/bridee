@@ -74,7 +74,7 @@ export default function SavedBoutiquesScreen({ navigation }: Props) {
 
   function renderCard({ item }: { item: SavedBoutique }) {
     const logoUri = item.boutiques.logo_path
-      ? getStorageUrl('boutique-logos', item.boutiques.logo_path)
+      ? getStorageUrl('boutique-logos', item.boutiques.logo_path, 'thumb')
       : null;
 
     return (

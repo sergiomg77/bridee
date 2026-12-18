@@ -22,7 +22,7 @@ export default function SavedDressCard({ dress, onPress, selected = false, selec
     photos?.find((p) => p.sort_order === 0)?.path ??
     photos?.[0]?.path ??
     null;
-  const imageUri = coverPath ? getStorageUrl('dress-photos', coverPath) : null;
+  const imageUri = coverPath ? getStorageUrl('dress-photos', coverPath, 'card') : null;
 
   return (
     <TouchableOpacity testID="saved-dress-card" style={[styles.card, selected && styles.cardSelected]} onPress={onPress} activeOpacity={0.85}>
