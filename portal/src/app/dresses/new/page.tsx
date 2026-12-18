@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase';
 import { createDress, createBoutiqueDress } from '@/services/dress';
 import PortalLayout from '@/components/PortalLayout';
 import logger from '@/lib/logger';
+import { resizeImageForUpload } from '@/lib/resizeImage';
 
 const SILHOUETTES = ['A-Line', 'Ball Gown', 'Mermaid', 'Trumpet', 'Sheath', 'Empire', 'Princess', 'Midi', 'Tea-length', 'Mini', 'Suit'];
 const NECKLINES = ['V-Neck', 'Sweetheart', 'Off-Shoulder', 'Strapless', 'Illusion', 'Halter', 'Scoop', 'Square', 'Bateau', 'Portrait'];
@@ -206,11 +207,12 @@ export default function NewDressPage() {
       let coverPhotoPath: string | undefined;
 
       if (photoFile) {
-        const path = `${boutiqueId}/${Date.now()}-${photoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const uploadFile = await resizeImageForUpload(photoFile);
+        const path = `${boutiqueId}/${Date.now()}-${uploadFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         console.log('NewDressPage: uploading photo', { path });
         const { error: uploadError } = await supabase.storage
           .from('dress-photos')
-          .upload(path, photoFile, { upsert: false });
+          .upload(path, uploadFile, { upsert: false });
 
         if (uploadError) {
           logger.error('NewDressPage: photo upload failed', uploadError);

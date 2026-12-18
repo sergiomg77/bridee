@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, ChangeEvent, FormEvent } from 'react';
 import { createClient } from '@/lib/supabase';
 import PortalLayout from '@/components/PortalLayout';
 import logger from '@/lib/logger';
+import { resizeImageForUpload } from '@/lib/resizeImage';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_BRIDEE_SUPABASE_URL!;
 
@@ -188,12 +189,13 @@ export default function ProfilePage() {
     setLogoError(null);
 
     try {
-      const ext = file.name.split('.').pop() ?? 'jpg';
+      const uploadFile = await resizeImageForUpload(file, { maxEdge: 512 });
+      const ext = uploadFile.name.split('.').pop() ?? 'jpg';
       const path = `${boutiqueId}/logo.${ext}`;
 
       const { error: uploadError } = await supabase.storage
         .from('boutique-logos')
-        .upload(path, file, { upsert: true });
+        .upload(path, uploadFile, { upsert: true });
 
       if (uploadError) {
         logger.error('ProfilePage: logo upload failed', uploadError);

@@ -31,6 +31,7 @@ import {
 } from '@/services/photoService';
 import PortalLayout from '@/components/PortalLayout';
 import logger from '@/lib/logger';
+import { resizeImageForUpload } from '@/lib/resizeImage';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_BRIDEE_SUPABASE_URL!;
 const MAX_PHOTOS = 10;
@@ -303,7 +304,7 @@ export default function PhotosPage() {
 
     try {
       for (let i = 0; i < toUpload.length; i++) {
-        const file = toUpload[i];
+        const file = await resizeImageForUpload(toUpload[i]);
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const path = `${boutiqueId}/${dressId}/${Date.now()}-${safeName}`;
 
