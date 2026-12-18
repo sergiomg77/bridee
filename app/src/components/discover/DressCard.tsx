@@ -100,7 +100,7 @@ export default function DressCard({ dress, onLike, onSkip, onPress }: DressCardP
   ).current;
 
   const coverPath = dress.dresses?.dress_photos?.find((p) => p.sort_order === 0)?.path ?? null;
-  const imageUri = coverPath ? getStorageUrl('dress-photos', coverPath) : null;
+  const imageUri = coverPath ? getStorageUrl('dress-photos', coverPath, 'large') : null;
   const priceDisplay = dress.price_sale !== null
     ? formatPrice(dress.price_sale, dress.price_currency)
     : null;

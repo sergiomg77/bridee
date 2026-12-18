@@ -71,7 +71,7 @@ export default function MarketplaceHomeScreen({ navigation }: Props) {
 
   function getCoverPhotoUrl(listing: VendorListing): string | null {
     const cover = listing.photos.find(p => p.sort_order === 0) ?? listing.photos[0];
-    return cover ? getStorageUrl('vendor-photos', cover.path) : null;
+    return cover ? getStorageUrl('vendor-photos', cover.path, 'card') : null;
   }
 
   function getDisplayPrice(listing: VendorListing): string {

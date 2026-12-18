@@ -76,7 +76,7 @@ export default function EditProfileScreen({ navigation }: Props) {
     setBudgetMax(data.budget_max != null ? String(data.budget_max) : '');
     setStylePrefs(data.style_preferences ?? []);
     if (data.avatar_path) {
-      setAvatarUri(getStorageUrl('avatars', data.avatar_path));
+      setAvatarUri(getStorageUrl('avatars', data.avatar_path, 'thumb'));
     }
     setLoading(false);
   }

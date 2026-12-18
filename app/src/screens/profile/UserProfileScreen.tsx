@@ -172,7 +172,7 @@ export default function UserProfileScreen({ navigation }: Props) {
   }
 
   const avatarUri =
-    profile?.avatar_path ? getStorageUrl('avatars', profile.avatar_path) : null;
+    profile?.avatar_path ? getStorageUrl('avatars', profile.avatar_path, 'thumb') : null;
 
   const currentLangLabel =
     selectedLang === 'vi' ? t('user_profile.language_vi') : t('user_profile.language_en');

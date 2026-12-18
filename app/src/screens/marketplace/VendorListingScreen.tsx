@@ -175,7 +175,7 @@ export default function VendorListingScreen({ route, navigation }: Props) {
   function renderPhoto({ item }: { item: VendorListingPhoto }) {
     return (
       <Image
-        source={{ uri: getStorageUrl('vendor-photos', item.path) }}
+        source={{ uri: getStorageUrl('vendor-photos', item.path, 'large') }}
         style={{ width: photoWidth, height: 280 }}
         resizeMode="cover"
       />

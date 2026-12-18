@@ -139,7 +139,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
       <View style={styles.dressGrid}>
         {collection.map((item) => {
           const coverPath = item.dresses?.dress_photos?.find((p) => p.sort_order === 0)?.path ?? null;
-          const imgUri = coverPath ? getStorageUrl('dress-photos', coverPath) : null;
+          const imgUri = coverPath ? getStorageUrl('dress-photos', coverPath, 'card') : null;
           return (
             <TouchableOpacity
               key={item.id}
@@ -331,8 +331,8 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
   }
 
   const coverPhoto = (boutique.cover_photos ?? []).sort((a, b) => a.sort_order - b.sort_order)[0];
-  const coverUri = coverPhoto ? getStorageUrl('dress-photos', coverPhoto.path) : null;
-  const logoUri = boutique.logo_path ? getStorageUrl('boutique-logos', boutique.logo_path) : null;
+  const coverUri = coverPhoto ? getStorageUrl('dress-photos', coverPhoto.path, 'large') : null;
+  const logoUri = boutique.logo_path ? getStorageUrl('boutique-logos', boutique.logo_path, 'thumb') : null;
 
   const tabs: { key: Tab; label: string }[] = [
     { key: 'collection', label: t('boutique.collection') },

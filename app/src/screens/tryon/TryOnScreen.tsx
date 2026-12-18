@@ -145,7 +145,7 @@ export default function TryOnScreen({ route, navigation }: Props) {
                 ]}
               >
                 <Image
-                  source={{ uri: getStorageUrl('dress-photos', photo.path) }}
+                  source={{ uri: getStorageUrl('dress-photos', photo.path, 'card') }}
                   style={styles.dressPhoto}
                   resizeMode="cover"
                 />
