@@ -27,10 +27,11 @@ import logger from '../../lib/logger';
 import type { UserProfile } from '../../types/profile';
 import type { ProfileStackParamList } from '../../types/navigation';
 import { colors, fonts, radii } from '../../theme';
+import { getAppVersionLabel } from '../../utils/appVersion';
 
 type Props = StackScreenProps<ProfileStackParamList, 'UserProfileScreen'>;
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = getAppVersionLabel();
 
 type QuickAction =
   | 'coming_soon'

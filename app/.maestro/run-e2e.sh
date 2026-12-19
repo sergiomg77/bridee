@@ -7,6 +7,10 @@ OUT="$2"
 mkdir -p "$OUT/screens" "$OUT/debug"
 # Turn off Android autofill: its "Save password?" sheet covers the app after sign-in
 adb shell settings put secure autofill_service null || true
+# Hide system ANR/crash dialogs: on slow CI emulators "Pixel Launcher isn't responding"
+# pops up over the app and hides the sign-in screen from Maestro
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 adb install -r "$APK"
 cd "$OUT/screens"
 maestro test \

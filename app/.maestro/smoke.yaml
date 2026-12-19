@@ -6,6 +6,14 @@ appId: app.bridee.android
 - launchApp:
     clearState: true
 
+# Dismiss a system "isn't responding" dialog (slow CI emulator) if one is showing
+- runFlow:
+    when:
+      visible:
+        text: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+
 # Sign in
 - extendedWaitUntil:
     visible:
