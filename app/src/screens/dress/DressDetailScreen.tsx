@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { getDressDetail, getSimilar } from '../../services/dress/dressService';
 import { getBoutique } from '../../services/boutique/boutiqueService';
@@ -52,6 +53,8 @@ export default function DressDetailScreen({ route, navigation }: Props) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [modalVisible, setModalVisible] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(true);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   const modalCarouselRef = useRef<ScrollView>(null);
 
@@ -131,18 +134,25 @@ export default function DressDetailScreen({ route, navigation }: Props) {
   const photos = [...(dress.dresses?.dress_photos ?? [])].sort((a, b) => a.sort_order - b.sort_order);
   const d = dress.dresses;
 
-  function renderInfoChip(label: string, value: string | null | undefined) {
-    if (!value) return null;
-    return (
-      <View key={label} style={styles.infoChip}>
-        <Text style={styles.infoChipLabel}>{label}</Text>
-        <Text style={styles.infoChipValue}>{value}</Text>
-      </View>
-    );
-  }
+  // Short facts shown as chips under the photo
+  const quickFacts = [d.silhouette, d.color_name, d.availability, d.condition].filter(
+    (v): v is string => typeof v === 'string' && v.length > 0,
+  );
+
+  // Everything else goes in the collapsible Details table
+  const detailRows = [
+    { label: t('dress_detail.designer'), value: d.designer },
+    { label: t('dress_detail.fabric'), value: d.fabric && d.fabric.length > 0 ? d.fabric.join(', ') : null },
+    { label: t('dress_detail.style_tags'), value: d.style_tags && d.style_tags.length > 0 ? d.style_tags.join(', ') : null },
+    {
+      label: t('dress_detail.additional_services'),
+      value: d.additional_services && d.additional_services.length > 0 ? d.additional_services.join(', ') : null,
+    },
+    { label: t('dress_detail.sku'), value: dress.sku },
+  ].filter((row): row is { label: string; value: string } => typeof row.value === 'string' && row.value.length > 0);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       {/* Full-screen photo modal */}
       <Modal
         visible={modalVisible}
@@ -194,8 +204,8 @@ export default function DressDetailScreen({ route, navigation }: Props) {
         </View>
       </Modal>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Photo carousel */}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        {/* Photo carousel with name + price on top, so a screenshot carries the key facts */}
         <View style={styles.carouselContainer}>
           {photos.length > 0 ? (
             <ScrollView
@@ -228,39 +238,22 @@ export default function DressDetailScreen({ route, navigation }: Props) {
             <View style={styles.imagePlaceholder} />
           )}
 
-          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} activeOpacity={0.8}>
-            <Ionicons name="chevron-back" size={24} color={colors.text} />
-          </TouchableOpacity>
-
-          {photos.length > 1 && (
-            <View style={styles.dotsContainer}>
-              {photos.map((_, i) => (
-                <View key={i} style={[styles.dot, i === activeIndex ? styles.dotActive : styles.dotInactive]} />
-              ))}
+          <LinearGradient
+            colors={['transparent', 'rgba(58,46,43,0.65)']}
+            style={styles.photoOverlay}
+            pointerEvents="none"
+          >
+            <View style={styles.titleRow}>
+              <Text style={styles.title} numberOfLines={2}>{d.title}</Text>
+              {dress.deal_active && dress.deal_percent !== null && (
+                <View style={styles.dealBadge}>
+                  <Text style={styles.dealText}>-{dress.deal_percent}%</Text>
+                </View>
+              )}
             </View>
-          )}
-        </View>
-
-        {/* Detail content */}
-        <View style={styles.details}>
-
-          {/* Title + deal badge */}
-          <View style={styles.titleRow}>
-            <Text style={styles.title}>{d.title}</Text>
-            {dress.deal_active && dress.deal_percent !== null && (
-              <View style={styles.dealBadge}>
-                <Text style={styles.dealText}>-{dress.deal_percent}%</Text>
-              </View>
-            )}
-          </View>
-
-          {/* Boutique + city */}
-          <Text style={styles.boutiqueLine}>
-            {dress.boutiques?.name ?? ''}{dress.boutiques?.city ? ` · ${dress.boutiques.city}` : ''}
-          </Text>
-
-          {/* Price section */}
-          <View style={styles.priceSection}>
+            <Text style={styles.boutiqueLine} numberOfLines={1}>
+              {dress.boutiques?.name ?? ''}{dress.boutiques?.city ? ` · ${dress.boutiques.city}` : ''}
+            </Text>
             {dress.price_sale !== null && (
               <View style={styles.priceRow}>
                 <Text style={styles.salePrice}>{formatPrice(dress.price_sale, dress.price_currency)}</Text>
@@ -284,49 +277,51 @@ export default function DressDetailScreen({ route, navigation }: Props) {
                 {t('common.from')} {formatPrice(dress.price_range_min, dress.price_currency)} – {formatPrice(dress.price_range_max, dress.price_currency)}
               </Text>
             )}
+          </LinearGradient>
+
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} activeOpacity={0.8}>
+            <Ionicons name="chevron-back" size={22} color={colors.text} />
+          </TouchableOpacity>
+
+          {/* Share icons float on the photo edge */}
+          <View style={styles.shareColumn}>
+            <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
+              <Ionicons name="share-social-outline" size={17} color={colors.text} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
+              <Ionicons name="logo-tiktok" size={16} color={colors.text} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
+              <Ionicons name="logo-instagram" size={16} color={colors.text} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
+              <Ionicons name="logo-facebook" size={16} color={colors.text} />
+            </TouchableOpacity>
           </View>
 
-          {/* CTA buttons — kept right under the price so Try On is visible without scrolling */}
-          <View style={styles.ctaRow}>
-            <TouchableOpacity testID="dress-tryon-button" style={styles.ctaSecondary} onPress={handleTryOn} activeOpacity={0.85}>
-              <Ionicons name="sparkles-outline" size={18} color={colors.accent} />
-              <Text style={styles.ctaSecondaryText}>{t('dress_detail.virtual_try_on')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.ctaPrimary}
-              onPress={() => navigation.navigate('BoutiqueProfileScreen', { boutiqueId: dress.boutique_id })}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.ctaPrimaryText}>{t('dress_detail.see_boutique')}</Text>
-            </TouchableOpacity>
-          </View>
+          {photos.length > 1 && (
+            <View style={styles.dotsContainer}>
+              {photos.map((_, i) => (
+                <View key={i} style={[styles.dot, i === activeIndex ? styles.dotActive : styles.dotInactive]} />
+              ))}
+            </View>
+          )}
+        </View>
 
-          {/* Everything below is secondary detail */}
+        {/* Detail content */}
+        <View style={styles.details}>
           {d.subtitle ? <Text style={styles.subtitle}>{d.subtitle}</Text> : null}
 
-          {/* Info chips: SKU, availability, condition */}
-          <View style={styles.infoChips}>
-            {renderInfoChip(t('dress_detail.sku'), dress.sku)}
-            {renderInfoChip(t('dress_detail.availability'), d.availability)}
-            {renderInfoChip(t('dress_detail.condition'), d.condition)}
-            {renderInfoChip(t('dress_detail.silhouette'), d.silhouette)}
-            {renderInfoChip(t('dress_detail.designer'), d.designer)}
-          </View>
-
-          {/* Color */}
-          {(d.color_name || d.color_code) ? (
-            <View style={styles.section}>
-              <Text style={styles.label}>{t('dress_detail.colour')}</Text>
-              <View style={styles.colorRow}>
-                {d.color_code ? (
-                  <View style={[styles.colorSwatch, { backgroundColor: d.color_code }]} />
-                ) : null}
-                {d.color_name ? <Text style={styles.colorName}>{d.color_name}</Text> : null}
-              </View>
+          {quickFacts.length > 0 && (
+            <View style={styles.chipRow}>
+              {quickFacts.map((fact) => (
+                <View key={fact} style={styles.tagChip}>
+                  <Text style={styles.chipText}>{fact}</Text>
+                </View>
+              ))}
             </View>
-          ) : null}
+          )}
 
-          {/* Sizes */}
           {dress.available_sizes && dress.available_sizes.length > 0 && (
             <View style={styles.section}>
               <Text style={styles.label}>{t('dress_detail.sizes')}</Text>
@@ -340,74 +335,45 @@ export default function DressDetailScreen({ route, navigation }: Props) {
             </View>
           )}
 
-          {/* Style tags */}
-          {d.style_tags && d.style_tags.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.label}>{t('dress_detail.style_tags')}</Text>
-              <View style={styles.chipRow}>
-                {d.style_tags.map((tag) => (
-                  <View key={tag} style={styles.tagChip}>
-                    <Text style={styles.chipText}>{tag}</Text>
-                  </View>
-                ))}
-              </View>
+          {/* Details (collapsible) */}
+          {detailRows.length > 0 && (
+            <View style={styles.accordion}>
+              <TouchableOpacity style={styles.accordionHeader} onPress={() => setDetailsOpen((v) => !v)} activeOpacity={0.7}>
+                <Text style={styles.accordionTitle}>{t('dress_detail.details')}</Text>
+                <Ionicons name={detailsOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text} />
+              </TouchableOpacity>
+              {detailsOpen && (
+                <View style={styles.detailTable}>
+                  {detailRows.map((row) => (
+                    <View key={row.label} style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>{row.label}</Text>
+                      <Text style={styles.detailValue}>{row.value}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
             </View>
           )}
 
-          {/* Fabric */}
-          {d.fabric && d.fabric.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.label}>{t('dress_detail.fabric')}</Text>
-              <Text style={styles.bodyText}>{d.fabric.join(', ')}</Text>
-            </View>
-          )}
-
-          {/* Long description */}
+          {/* About this dress (collapsible) */}
           {d.long_description ? (
-            <View style={styles.section}>
-              <Text style={styles.label}>{t('dress_detail.about')}</Text>
-              <Text style={styles.description}>{d.long_description}</Text>
+            <View style={styles.accordion}>
+              <TouchableOpacity style={styles.accordionHeader} onPress={() => setAboutOpen((v) => !v)} activeOpacity={0.7}>
+                <Text style={styles.accordionTitle}>{t('dress_detail.about')}</Text>
+                <Ionicons name={aboutOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text} />
+              </TouchableOpacity>
+              {aboutOpen && <Text style={styles.description}>{d.long_description}</Text>}
             </View>
           ) : null}
 
-          {/* Additional services */}
-          {d.additional_services && d.additional_services.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.label}>{t('dress_detail.additional_services')}</Text>
-              <View style={styles.chipRow}>
-                {d.additional_services.map((svc) => (
-                  <View key={svc} style={styles.tagChip}>
-                    <Text style={styles.chipText}>{svc}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* Social share row */}
-          <View style={styles.shareRow}>
-            <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
-              <Ionicons name="logo-tiktok" size={22} color={colors.text} />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
-              <Ionicons name="logo-instagram" size={22} color={colors.text} />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
-              <Ionicons name="share-social-outline" size={22} color={colors.text} />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
-              <Ionicons name="logo-facebook" size={22} color={colors.text} />
-            </TouchableOpacity>
-          </View>
-
           {/* Better Together — boutique services */}
           {boutique && (boutique.services ?? []).length > 0 && (
-            <View style={styles.section}>
+            <View style={styles.sectionSpaced}>
               <Text style={styles.label}>{t('dress_detail.better_together')}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.serviceList}>
                 {(boutique.services ?? []).map((svc) => (
                   <View key={svc.id} style={styles.serviceCard}>
-                    <Ionicons name="checkmark-circle-outline" size={18} color={colors.accent} />
+                    <Ionicons name="checkmark-circle-outline" size={16} color={colors.accent} />
                     <Text style={styles.serviceText}>{svc.name}</Text>
                   </View>
                 ))}
@@ -417,7 +383,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
 
           {/* Similar Styles */}
           {similar.length > 0 && (
-            <View style={styles.section}>
+            <View style={styles.sectionSpaced}>
               <Text style={styles.label}>{t('dress_detail.similar_styles')}</Text>
               <View style={styles.similarGrid}>
                 {similar.slice(0, 6).map((item) => {
@@ -448,9 +414,23 @@ export default function DressDetailScreen({ route, navigation }: Props) {
               </View>
             </View>
           )}
-
         </View>
       </ScrollView>
+
+      {/* Pinned actions: always visible above the tab bar */}
+      <View style={styles.ctaBar}>
+        <TouchableOpacity testID="dress-tryon-button" style={styles.ctaSecondary} onPress={handleTryOn} activeOpacity={0.85}>
+          <Ionicons name="sparkles-outline" size={16} color={colors.accentPressed} />
+          <Text style={styles.ctaSecondaryText}>{t('dress_detail.virtual_try_on')}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.ctaPrimary}
+          onPress={() => navigation.navigate('BoutiqueProfileScreen', { boutiqueId: dress.boutique_id })}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.ctaPrimaryText}>{t('dress_detail.see_boutique')}</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
@@ -472,6 +452,7 @@ const styles = StyleSheet.create({
   backRow: {
     padding: 16,
   },
+  scrollContent: { paddingBottom: 16 },
 
   // Carousel
   carouselContainer: {
@@ -496,12 +477,22 @@ const styles = StyleSheet.create({
     height: CAROUSEL_HEIGHT,
     backgroundColor: colors.surfaceMuted,
   },
+  photoOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingTop: 64,
+    paddingHorizontal: 20,
+    paddingBottom: 16,
+    paddingRight: 64,
+  },
   backButton: {
     position: 'absolute',
-    top: 16,
+    top: 12,
     left: 16,
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     borderRadius: radii.pill,
     backgroundColor: 'rgba(255,255,255,0.9)',
     alignItems: 'center',
@@ -512,20 +503,32 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
   },
+  shareColumn: {
+    position: 'absolute',
+    top: 12,
+    right: 14,
+    gap: 8,
+  },
+  shareIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(255,255,255,0.88)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   dotsContainer: {
     position: 'absolute',
-    bottom: 14,
-    left: 0,
-    right: 0,
+    bottom: 20,
+    right: 20,
     flexDirection: 'row',
-    justifyContent: 'center',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
   },
   dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   dotActive: { backgroundColor: colors.accent },
   dotInactive: { backgroundColor: 'rgba(255,255,255,0.6)' },
@@ -547,175 +550,147 @@ const styles = StyleSheet.create({
     padding: 16,
   },
 
-  // Detail
-  details: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 },
+  // Name + price on the photo
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    marginBottom: 4,
+    alignItems: 'center',
+    gap: 8,
   },
   title: {
-    flex: 1,
+    flexShrink: 1,
     fontSize: 20,
     fontFamily: fonts.serif700,
-    color: colors.text,
+    color: colors.white,
   },
   dealBadge: {
     backgroundColor: colors.accent,
     borderRadius: radii.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    marginTop: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
   },
   dealText: {
     color: colors.white,
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: fonts.sans700,
   },
   boutiqueLine: {
     fontFamily: fonts.sans400,
-    fontSize: 14,
-    color: colors.textMuted,
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.9)',
+    marginTop: 1,
     marginBottom: 4,
   },
-  subtitle: {
-    fontFamily: fonts.sans400,
-    fontSize: 14,
-    color: colors.textMuted,
-    marginBottom: 12,
-  },
-
-  // Prices
-  priceSection: { marginTop: 6, marginBottom: 12 },
   priceRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 6,
+    gap: 7,
+    marginTop: 3,
   },
   salePrice: {
-    fontSize: 20,
+    fontSize: 17,
     fontFamily: fonts.serif700,
-    color: colors.accent,
+    color: colors.white,
   },
   rentalPrice: {
-    fontSize: 16,
+    fontSize: 14,
     fontFamily: fonts.sans600,
-    color: colors.success,
+    color: colors.white,
   },
   strikePrice: {
     fontFamily: fonts.sans400,
-    fontSize: 15,
-    color: colors.textFaint,
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.7)',
     textDecorationLine: 'line-through',
   },
   priceTag: {
     fontFamily: fonts.sans400,
-    fontSize: 12,
-    color: colors.textMuted,
+    fontSize: 10,
+    color: colors.white,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderColor: 'rgba(255,255,255,0.6)',
     borderRadius: radii.pill,
     paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingVertical: 1,
   },
   priceRange: {
     fontFamily: fonts.sans400,
-    fontSize: 14,
-    color: colors.textMuted,
-    marginBottom: 4,
-  },
-
-  // Info chips
-  infoChips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 20,
-  },
-  infoChip: {
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: radii.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  infoChipLabel: {
-    fontSize: 10,
-    color: colors.textMuted,
-    fontFamily: fonts.sans600,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  infoChipValue: {
-    fontSize: 13,
-    color: colors.text,
-    fontFamily: fonts.sans500,
-    marginTop: 2,
-  },
-
-  // Sections
-  section: { marginBottom: 20 },
-  label: {
     fontSize: 12,
-    fontFamily: fonts.sans600,
+    color: 'rgba(255,255,255,0.85)',
+    marginTop: 3,
+  },
+
+  // Detail
+  details: { paddingHorizontal: 20, paddingTop: 14 },
+  subtitle: {
+    fontFamily: fonts.sans400,
+    fontSize: 13,
+    lineHeight: 19,
     color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
     marginBottom: 10,
   },
-  colorRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  colorSwatch: {
-    width: 22,
-    height: 22,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
+  section: { marginTop: 14 },
+  sectionSpaced: { marginTop: 20 },
+  label: {
+    fontSize: 10,
+    fontFamily: fonts.sans600,
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    marginBottom: 6,
   },
-  colorName: { fontFamily: fonts.sans400, fontSize: 14, color: colors.text },
-
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radii.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     backgroundColor: colors.surface,
   },
   tagChip: {
     backgroundColor: colors.surfaceMuted,
     borderRadius: radii.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-  chipText: { fontSize: 13, color: colors.text, fontFamily: fonts.sans500 },
+  chipText: { fontSize: 12, color: colors.text, fontFamily: fonts.sans500 },
 
-  bodyText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted },
-  description: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, lineHeight: 21 },
-
-  // Share row
-  shareRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 24,
-    paddingVertical: 16,
+  // Collapsible sections
+  accordion: {
+    marginTop: 14,
     borderTopWidth: 1,
-    borderBottomWidth: 1,
     borderColor: colors.border,
-    marginBottom: 16,
   },
-  shareIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surfaceMuted,
+  accordionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: 12,
   },
+  accordionTitle: { fontSize: 13, fontFamily: fonts.sans600, color: colors.text },
+  detailTable: { paddingBottom: 4 },
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 16,
+    paddingVertical: 6,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+  detailLabel: { fontFamily: fonts.sans400, fontSize: 12, color: colors.textMuted },
+  detailValue: { flexShrink: 1, textAlign: 'right', fontFamily: fonts.sans500, fontSize: 12, color: colors.text },
+  description: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted, lineHeight: 19, paddingBottom: 8 },
 
-  // CTA buttons
-  ctaRow: { flexDirection: 'row', gap: 12, marginBottom: 20 },
+  // Pinned CTA bar
+  ctaBar: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    backgroundColor: colors.canvas,
+    borderTopWidth: 1,
+    borderColor: colors.border,
+  },
   ctaSecondary: {
     flex: 1,
     flexDirection: 'row',
@@ -725,38 +700,33 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.accent,
     borderRadius: radii.pill,
-    paddingVertical: 12,
+    paddingVertical: 11,
   },
-  ctaSecondaryText: { fontSize: 14, fontFamily: fonts.sans600, color: colors.accent },
+  ctaSecondaryText: { fontSize: 13, fontFamily: fonts.sans600, color: colors.accentPressed },
   ctaPrimary: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.accent,
     borderRadius: radii.pill,
-    paddingVertical: 12,
+    paddingVertical: 11,
   },
-  ctaPrimaryText: { fontSize: 14, fontFamily: fonts.sans700, color: colors.white },
+  ctaPrimaryText: { fontSize: 13, fontFamily: fonts.sans700, color: colors.white },
 
   // Better Together
-  serviceList: { paddingBottom: 4, gap: 10 },
+  serviceList: { paddingBottom: 4, gap: 8 },
   serviceCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
     backgroundColor: colors.surface,
     borderRadius: radii.card,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderWidth: 1,
     borderColor: colors.border,
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
   },
-  serviceText: { fontSize: 13, color: colors.text, fontFamily: fonts.sans500 },
+  serviceText: { fontSize: 12, color: colors.text, fontFamily: fonts.sans500 },
 
   // Similar Styles
   similarGrid: {
@@ -785,9 +755,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
   },
   similarInfo: { padding: 10 },
-  similarTitle: { fontSize: 13, fontFamily: fonts.sans600, color: colors.text, marginBottom: 2 },
+  similarTitle: { fontSize: 12, fontFamily: fonts.sans600, color: colors.text, marginBottom: 2 },
   similarBoutique: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textMuted, marginBottom: 3 },
-  similarPrice: { fontSize: 13, fontFamily: fonts.sans700, color: colors.accent },
+  similarPrice: { fontSize: 12, fontFamily: fonts.sans700, color: colors.accentPressed },
 
   errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center' },
 });
