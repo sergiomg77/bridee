@@ -259,8 +259,6 @@ export default function DressDetailScreen({ route, navigation }: Props) {
             {dress.boutiques?.name ?? ''}{dress.boutiques?.city ? ` · ${dress.boutiques.city}` : ''}
           </Text>
 
-          {d.subtitle ? <Text style={styles.subtitle}>{d.subtitle}</Text> : null}
-
           {/* Price section */}
           <View style={styles.priceSection}>
             {dress.price_sale !== null && (
@@ -287,6 +285,24 @@ export default function DressDetailScreen({ route, navigation }: Props) {
               </Text>
             )}
           </View>
+
+          {/* CTA buttons — kept right under the price so Try On is visible without scrolling */}
+          <View style={styles.ctaRow}>
+            <TouchableOpacity testID="dress-tryon-button" style={styles.ctaSecondary} onPress={handleTryOn} activeOpacity={0.85}>
+              <Ionicons name="sparkles-outline" size={18} color={colors.accent} />
+              <Text style={styles.ctaSecondaryText}>{t('dress_detail.virtual_try_on')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.ctaPrimary}
+              onPress={() => navigation.navigate('BoutiqueProfileScreen', { boutiqueId: dress.boutique_id })}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.ctaPrimaryText}>{t('dress_detail.see_boutique')}</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Everything below is secondary detail */}
+          {d.subtitle ? <Text style={styles.subtitle}>{d.subtitle}</Text> : null}
 
           {/* Info chips: SKU, availability, condition */}
           <View style={styles.infoChips}>
@@ -381,21 +397,6 @@ export default function DressDetailScreen({ route, navigation }: Props) {
             </TouchableOpacity>
             <TouchableOpacity style={styles.shareIcon} onPress={handleShare} activeOpacity={0.7}>
               <Ionicons name="logo-facebook" size={22} color={colors.text} />
-            </TouchableOpacity>
-          </View>
-
-          {/* CTA buttons */}
-          <View style={styles.ctaRow}>
-            <TouchableOpacity testID="dress-tryon-button" style={styles.ctaSecondary} onPress={handleTryOn} activeOpacity={0.85}>
-              <Ionicons name="sparkles-outline" size={18} color={colors.accent} />
-              <Text style={styles.ctaSecondaryText}>{t('dress_detail.virtual_try_on')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.ctaPrimary}
-              onPress={() => navigation.navigate('BoutiqueProfileScreen', { boutiqueId: dress.boutique_id })}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.ctaPrimaryText}>{t('dress_detail.see_boutique')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -547,7 +548,7 @@ const styles = StyleSheet.create({
   },
 
   // Detail
-  details: { padding: 20 },
+  details: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -556,7 +557,7 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
-    fontSize: 26,
+    fontSize: 20,
     fontFamily: fonts.serif700,
     color: colors.text,
   },
@@ -580,13 +581,13 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: fonts.sans400,
-    fontSize: 16,
+    fontSize: 14,
     color: colors.textMuted,
     marginBottom: 12,
   },
 
   // Prices
-  priceSection: { marginBottom: 20 },
+  priceSection: { marginTop: 6, marginBottom: 12 },
   priceRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -594,12 +595,12 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   salePrice: {
-    fontSize: 22,
+    fontSize: 20,
     fontFamily: fonts.serif700,
     color: colors.accent,
   },
   rentalPrice: {
-    fontSize: 18,
+    fontSize: 16,
     fontFamily: fonts.sans600,
     color: colors.success,
   },
@@ -621,7 +622,7 @@ const styles = StyleSheet.create({
   },
   priceRange: {
     fontFamily: fonts.sans400,
-    fontSize: 16,
+    fontSize: 14,
     color: colors.textMuted,
     marginBottom: 4,
   },
@@ -671,7 +672,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  colorName: { fontFamily: fonts.sans400, fontSize: 15, color: colors.text },
+  colorName: { fontFamily: fonts.sans400, fontSize: 14, color: colors.text },
 
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
@@ -688,10 +689,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  chipText: { fontSize: 14, color: colors.text, fontFamily: fonts.sans500 },
+  chipText: { fontSize: 13, color: colors.text, fontFamily: fonts.sans500 },
 
-  bodyText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted },
-  description: { fontFamily: fonts.sans400, fontSize: 15, color: colors.textMuted, lineHeight: 24 },
+  bodyText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted },
+  description: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, lineHeight: 21 },
 
   // Share row
   shareRow: {
@@ -714,7 +715,7 @@ const styles = StyleSheet.create({
   },
 
   // CTA buttons
-  ctaRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
+  ctaRow: { flexDirection: 'row', gap: 12, marginBottom: 20 },
   ctaSecondary: {
     flex: 1,
     flexDirection: 'row',
@@ -724,7 +725,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.accent,
     borderRadius: radii.pill,
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
   ctaSecondaryText: { fontSize: 14, fontFamily: fonts.sans600, color: colors.accent },
   ctaPrimary: {
@@ -733,7 +734,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.accent,
     borderRadius: radii.pill,
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
   ctaPrimaryText: { fontSize: 14, fontFamily: fonts.sans700, color: colors.white },
 
