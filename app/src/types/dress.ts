@@ -96,6 +96,14 @@ export interface BoutiqueDress {
 }
 
 // Saved-dresses API response — swipe record joined with boutique_dresses
+// GET /api/dresses/nearby — dresses filtered by the boutique's city, plus every city that has dresses
+export type NearbyCity = { city: string; count: number };
+
+export type NearbyResult = {
+  cities: NearbyCity[];
+  dresses: BoutiqueDress[];
+};
+
 export interface SavedDressBoutiqueDress {
   id: string;
   sku: string | null;

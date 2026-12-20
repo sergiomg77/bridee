@@ -22,6 +22,7 @@ import logger from './src/lib/logger';
 import { initI18n } from './src/i18n';
 import { AuthStack, AppStack } from './src/navigation/AppNavigator';
 import { navigationRef } from './src/navigation/navigationRef';
+import { linking } from './src/navigation/linking';
 import { colors } from './src/theme';
 
 const navigationTheme: Theme = {
@@ -88,7 +89,7 @@ export default function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <NavigationContainer ref={navigationRef} theme={navigationTheme}>
+        <NavigationContainer ref={navigationRef} theme={navigationTheme} linking={linking}>
           {session ? <AppStack /> : <AuthStack />}
         </NavigationContainer>
       </SafeAreaProvider>

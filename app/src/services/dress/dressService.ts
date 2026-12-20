@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
-import { BoutiqueDressRow, DressWithBoutique, DressWithBoutiqueDetails, Dress, DressPhoto, BoutiqueDress } from '../../types/dress';
+import { BoutiqueDressRow, DressWithBoutique, DressWithBoutiqueDetails, Dress, DressPhoto, BoutiqueDress, NearbyResult } from '../../types/dress';
 import { apiFetch } from '../api';
 import { API } from '../../constants/api';
 
@@ -204,14 +204,35 @@ export async function skipDress(userId: string, dressId: string): Promise<{ data
 
 // ── v3 API functions ──────────────────────────────────────────────────────────
 
+export type FeedFilters = {
+  style_tags?: string;
+  // Start over once every dress has been swiped: includes swiped dresses, paged with offset
+  replay?: boolean;
+  offset?: number;
+};
+
 export async function getFeed(
-  filters?: object
+  filters?: FeedFilters
 ): Promise<{ data: BoutiqueDress[] | null; error: string | null }> {
-  const qs = filters ? `?${new URLSearchParams(filters as Record<string, string>).toString()}` : '';
-  const url = API.dresses.feed() + qs;
-  console.log('[getFeed] calling:', url);
+  const params = new URLSearchParams();
+  if (filters?.style_tags) params.set('style_tags', filters.style_tags);
+  if (filters?.replay) {
+    params.set('replay', '1');
+    params.set('offset', String(filters.offset ?? 0));
+  }
+  const qs = params.toString();
+  const url = API.dresses.feed() + (qs ? `?${qs}` : '');
   const result = await apiFetch<BoutiqueDress[]>(url, { method: 'GET' });
-  console.log('[getFeed] result — isArray:', Array.isArray(result.data), '| count:', Array.isArray(result.data) ? result.data.length : 'n/a', '| error:', result.error);
+  if (result.error) logger.error('getFeed failed', { url, error: result.error });
+  return result;
+}
+
+export async function getNearby(
+  city: string | null
+): Promise<{ data: NearbyResult | null; error: string | null }> {
+  const url = API.dresses.nearby() + (city ? `?${new URLSearchParams({ city }).toString()}` : '');
+  const result = await apiFetch<NearbyResult>(url, { method: 'GET' });
+  if (result.error) logger.error('getNearby failed', { url, error: result.error });
   return result;
 }
 

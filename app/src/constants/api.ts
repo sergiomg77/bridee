@@ -1,4 +1,7 @@
 const BASE = process.env.EXPO_PUBLIC_BRIDEE_API_URL ?? '';
+// Public links people open in a browser (shared boutique pages). Defaults to the production API,
+// which serves /b/<slug>, so a link shared from a dev build still works for the person receiving it.
+const SHARE_BASE = process.env.EXPO_PUBLIC_BRIDEE_SHARE_URL ?? 'https://api.bridee.app';
 
 export const API = {
   users: {
@@ -19,6 +22,7 @@ export const API = {
   dresses: {
     feed: () => `${BASE}/api/dresses/feed`,
     explore: () => `${BASE}/api/dresses/explore`,
+    nearby: () => `${BASE}/api/dresses/nearby`,
     detail: (id: string) => `${BASE}/api/dresses/${id}`,
     similar: (id: string) => `${BASE}/api/dresses/similar/${id}`,
     search: () => `${BASE}/api/dresses/search`,
@@ -53,6 +57,9 @@ export const API = {
     dresses: () => `${BASE}/api/dresses/search`,
     keywords: () => `${BASE}/api/search/keywords`,
     boutiques: () => `${BASE}/api/boutiques/search`,
+  },
+  share: {
+    boutique: (slugOrId: string) => `${SHARE_BASE}/b/${encodeURIComponent(slugOrId)}`,
   },
   admin: {},
 } as const;

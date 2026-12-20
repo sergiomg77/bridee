@@ -4,6 +4,7 @@ import { logger } from '../lib/logger';
 import { auth } from '../middleware/auth';
 import { requireRole } from '../middleware/requireRole';
 import { buildLikeProfile, rankCandidates, DnaAnswers, RankableCandidate, RankableDress } from '../services/dnaRanking';
+import { countCities, sameCity } from '../services/cityMatch';
 
 const router = Router();
 
@@ -38,6 +39,22 @@ const BOUTIQUE_DRESS_FEED_SELECT = `
     dress_photos(id, path, sort_order, is_tryon_eligible)
   ),
   boutiques(id, name, city)
+` as const;
+
+// Near Me needs the boutique's address and status
+const BOUTIQUE_DRESS_NEARBY_SELECT = `
+  id, sku,
+  price_sale, price_original, price_rental, price_currency, price_visible,
+  deal_price, deal_percent, deal_active,
+  available_sizes, created_at,
+  dress_id,
+  boutique_id,
+  dresses(
+    id, title, subtitle, silhouette, color_name, color_code, style_tags, event_types,
+    is_deleted,
+    dress_photos(id, path, sort_order, is_tryon_eligible)
+  ),
+  boutiques(id, name, city, address, status)
 ` as const;
 
 // How many unswiped candidates the feed ranks before returning the top page
@@ -84,10 +101,19 @@ function countById(rows: Array<{ boutique_dress_id: unknown }>): Map<string, num
 // ── Discovery routes (specific paths before /:boutiqueDressId) ──
 
 // GET /api/dresses/feed
-// Returns boutique_dresses not yet swiped by this user, with optional style_tag filter
+// Returns boutique_dresses not yet swiped by this user, with optional style_tag filter.
+// replay=1 starts the feed over once everything is swiped: swiped dresses are included again,
+// still ranked, and paged with offset so the bride can keep going.
 router.get('/feed', auth, async (req, res) => {
-  const { style_tags, limit } = req.query as { style_tags?: string; limit?: string };
-  const pageLimit = Math.min(parseInt(limit ?? '20', 10), 50);
+  const { style_tags, limit, replay, offset } = req.query as {
+    style_tags?: string;
+    limit?: string;
+    replay?: string;
+    offset?: string;
+  };
+  const pageLimit = Math.min(parseInt(limit ?? '20', 10) || 20, 50);
+  const isReplay = replay === '1' || replay === 'true';
+  const pageOffset = isReplay ? Math.max(parseInt(offset ?? '0', 10) || 0, 0) : 0;
 
   // Step 1: this user's swipes, Bridal DNA answers and liked dress attributes
   const userId = req.user!.id;
@@ -142,7 +168,7 @@ router.get('/feed', auth, async (req, res) => {
     .order('created_at', { ascending: false })
     .limit(FEED_CANDIDATE_POOL);
 
-  if (excludeIds.length > 0) {
+  if (!isReplay && excludeIds.length > 0) {
     query = query.filter('id', 'not.in', `(${excludeIds.join(',')})`);
   }
   if (dressIdFilter) {
@@ -162,12 +188,50 @@ router.get('/feed', auth, async (req, res) => {
     .filter((bd) => bd.dresses && !bd.dresses.is_deleted);
 
   // Step 4: Rank by Bridal DNA + liked-dress attributes, return the top page
-  const feed = rankCandidates(candidates, dna, buildLikeProfile(likedDresses)).slice(0, pageLimit);
+  const feed = rankCandidates(candidates, dna, buildLikeProfile(likedDresses)).slice(pageOffset, pageOffset + pageLimit);
 
   logger.info(
-    `GET /dresses/feed user=${userId} swiped=${excludeIds.length} candidates=${candidates.length} dna=${dna ? 'yes' : 'no'} likes=${likedDresses.length} returning=${feed.length}`
+    `GET /dresses/feed user=${userId} replay=${isReplay ? `yes offset=${pageOffset}` : 'no'} swiped=${excludeIds.length} candidates=${candidates.length} dna=${dna ? 'yes' : 'no'} likes=${likedDresses.length} returning=${feed.length}`
   );
   res.json({ data: feed, error: null });
+});
+
+// GET /api/dresses/nearby?city=Hanoi
+// Dresses whose boutique is in the given city (matched on the boutique's address city, accent/spelling
+// insensitive), plus every city that has dresses so the app can offer them as choices.
+// Swiped dresses are included: this is browsing, not the swipe feed.
+const NEARBY_POOL = 500;
+
+type NearbyRow = {
+  id: string;
+  dresses: { is_deleted?: boolean } | null;
+  boutiques: { id: string; name: string; city: string | null; address: string | null; status?: string | null } | null;
+};
+
+router.get('/nearby', auth, async (req, res) => {
+  const { city } = req.query as { city?: string };
+
+  const { data, error } = await supabase
+    .from('boutique_dresses')
+    .select(BOUTIQUE_DRESS_NEARBY_SELECT)
+    .eq('is_active', true)
+    .order('created_at', { ascending: false })
+    .limit(NEARBY_POOL);
+
+  if (error) {
+    logger.error('GET /dresses/nearby failed', error);
+    res.status(500).json({ data: null, error: error.message });
+    return;
+  }
+
+  const rows = ((data ?? []) as unknown as NearbyRow[]).filter(
+    (bd) => bd.dresses && !bd.dresses.is_deleted && bd.boutiques && (bd.boutiques.status ?? 'active') === 'active'
+  );
+  const cities = countCities(rows.map((bd) => bd.boutiques?.city));
+  const dresses = city ? rows.filter((bd) => sameCity(bd.boutiques?.city, city)) : rows;
+
+  logger.info(`GET /dresses/nearby city=${city ?? '(all)'} pool=${rows.length} returning=${dresses.length}`);
+  res.json({ data: { cities, dresses }, error: null });
 });
 
 // GET /api/dresses/explore
