@@ -27,7 +27,9 @@
     "empty_title": "Không còn váy nào",
     "empty_subtitle": "Quay lại sau để xem váy mới",
     "like": "THÍCH",
-    "skip": "BỎ QUA"
+    "skip": "BỎ QUA",
+    "replay_banner": "Bạn đã xem hết váy. Cùng xem lại nhé.",
+    "empty_subtitle_filtered": "Chưa có váy theo phong cách này"
   },
   "explore": {
     "title": "Khám phá",
@@ -36,7 +38,11 @@
     "new_arrivals": "Hàng mới về",
     "hot_deals": "Ưu đãi hot",
     "near_me": "Gần tôi",
-    "see_all": "Xem tất cả"
+    "see_all": "Xem tất cả",
+    "all_cities": "Tất cả thành phố",
+    "near_me_empty": "Chưa có boutique ở {{city}}. Hãy chọn thành phố khác ở trên.",
+    "near_me_no_dresses": "Chưa có váy từ boutique.",
+    "near_me_hint": "Váy từ các boutique ở {{city}}"
   },
   "saved": {
     "title": "Váy đã lưu",
@@ -316,7 +322,9 @@
     "no_reviews": "Chưa có đánh giá",
     "no_dresses": "Chưa có váy",
     "no_hours": "Chưa có giờ mở cửa",
-    "closed": "Đóng cửa"
+    "closed": "Đóng cửa",
+    "share": "Chia sẻ",
+    "share_message": "Xem {{name}} trên Bridee và thử váy cưới online: {{url}}"
   },
   "appointment": {
     "title": "Đặt lịch hẹn",

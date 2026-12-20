@@ -15,14 +15,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackScreenProps } from '@react-navigation/stack';
 
 import ScreenHeader from '../../components/shared/ScreenHeader';
-import { getExplore } from '../../services/dress/dressService';
-import { getFeed } from '../../services/dress/dressService';
+import { getExplore, getNearby } from '../../services/dress/dressService';
 import { getProfile } from '../../services/profile/profileService';
 import { t } from '../../i18n';
 import { formatPrice } from '../../utils/currency';
 import { getStorageUrl } from '../../utils/image';
 import { navigationRef } from '../../navigation/navigationRef';
-import type { BoutiqueDress } from '../../types/dress';
+import type { BoutiqueDress, NearbyCity } from '../../types/dress';
+import { sameCity } from '../../utils/city';
+import logger from '../../lib/logger';
 import { ExploreStackParamList } from '../../types/navigation';
 import { colors, fonts, radii, shadows } from '../../theme';
 
@@ -44,7 +45,11 @@ const CARD_HEIGHT = CARD_WIDTH * 1.35;
 export default function ExploreScreen({ navigation }: Props) {
   const [exploreData, setExploreData] = useState<ExploreData | null>(null);
   const [cityDresses, setCityDresses] = useState<BoutiqueDress[]>([]);
-  const [userCity, setUserCity] = useState<string | null>(null);
+  const [nearbyCities, setNearbyCities] = useState<NearbyCity[]>([]);
+  // Near Me filters by the boutique's address city. Starts at the bride's profile city; null = all cities.
+  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [nearbyLoading, setNearbyLoading] = useState(false);
+  const [nearbyError, setNearbyError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -75,23 +80,108 @@ export default function ExploreScreen({ navigation }: Props) {
     }
 
     if (profileResult.data?.city) {
-      setUserCity(profileResult.data.city);
+      setSelectedCity(profileResult.data.city);
     }
 
     setLoading(false);
   }
 
   const loadCityDresses = useCallback(async () => {
-    if (!userCity) return;
-    const { data } = await getFeed({ city: userCity });
-    setCityDresses(data ?? []);
-  }, [userCity]);
+    setNearbyLoading(true);
+    setNearbyError(null);
+    const { data, error } = await getNearby(selectedCity);
+    if (error || !data) {
+      logger.error('ExploreScreen: getNearby failed', { error });
+      setNearbyError(error ?? t('common.error'));
+    } else {
+      setNearbyCities(data.cities);
+      setCityDresses(data.dresses);
+    }
+    setNearbyLoading(false);
+  }, [selectedCity]);
 
   useEffect(() => {
-    if (activeTab === 'city' && userCity) {
+    if (activeTab === 'city') {
       loadCityDresses();
     }
-  }, [activeTab, userCity, loadCityDresses]);
+  }, [activeTab, loadCityDresses]);
+
+  // One horizontal row per boutique, in the order the API returned them
+  function groupByBoutique(items: BoutiqueDress[]): { name: string; items: BoutiqueDress[] }[] {
+    const groups = new Map<string, { name: string; items: BoutiqueDress[] }>();
+    for (const item of items) {
+      const key = item.boutiques?.id ?? item.boutique_id;
+      const group = groups.get(key);
+      if (group) group.items.push(item);
+      else groups.set(key, { name: item.boutiques?.name ?? '', items: [item] });
+    }
+    return Array.from(groups.values());
+  }
+
+  function renderNearMe() {
+    const cityChips: (string | null)[] = [null, ...nearbyCities.map((c) => c.city)];
+    const selectedListed = selectedCity === null || nearbyCities.some((c) => sameCity(c.city, selectedCity));
+    if (selectedCity && !selectedListed) cityChips.splice(1, 0, selectedCity);
+
+    return (
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.cityChips}
+        >
+          {cityChips.map((city) => {
+            const active = city === null ? selectedCity === null : sameCity(city, selectedCity);
+            return (
+              <TouchableOpacity
+                key={city ?? '__all__'}
+                testID={`near-me-city-${city ?? 'all'}`}
+                style={[styles.cityChip, active && styles.cityChipActive]}
+                onPress={() => setSelectedCity(city)}
+                activeOpacity={0.75}
+              >
+                <Text style={[styles.cityChipLabel, active && styles.cityChipLabelActive]}>
+                  {city ?? t('explore.all_cities')}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {nearbyLoading ? (
+          <View style={styles.centered}>
+            <ActivityIndicator size="large" color={colors.accent} />
+          </View>
+        ) : nearbyError ? (
+          <View style={styles.centered}>
+            <Text style={styles.errorText}>{nearbyError}</Text>
+            <TouchableOpacity style={styles.retryButton} onPress={loadCityDresses}>
+              <Text style={styles.retryText}>{t('common.try_again')}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : cityDresses.length === 0 ? (
+          <View style={styles.centered}>
+            <Text style={styles.emptyText}>
+              {selectedCity
+                ? t('explore.near_me_empty').replace('{{city}}', selectedCity)
+                : t('explore.near_me_no_dresses')}
+            </Text>
+          </View>
+        ) : (
+          <>
+            {selectedCity ? (
+              <Text style={styles.nearMeHint}>
+                {t('explore.near_me_hint').replace('{{city}}', selectedCity)}
+              </Text>
+            ) : null}
+            {groupByBoutique(cityDresses).map((group) => (
+              <React.Fragment key={group.items[0].id}>{renderSection(group.name, group.items)}</React.Fragment>
+            ))}
+          </>
+        )}
+      </ScrollView>
+    );
+  }
 
   function handleTabPress(tab: FilterTab) {
     if (tab === 'marketplace') {
@@ -181,7 +271,7 @@ export default function ExploreScreen({ navigation }: Props) {
 
   const tabs: { key: FilterTab; label: string }[] = [
     { key: 'all', label: 'Explore' },
-    { key: 'city', label: userCity ?? 'Near Me' },
+    { key: 'city', label: t('explore.near_me') },
     { key: 'marketplace', label: 'Marketplace' },
     { key: 'live', label: 'LIVE' },
   ];
@@ -223,14 +313,7 @@ export default function ExploreScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
       ) : activeTab === 'city' ? (
-        <ScrollView showsVerticalScrollIndicator={false}>
-          {renderSection(userCity ?? 'Near Me', cityDresses)}
-          {cityDresses.length === 0 && (
-            <View style={styles.centered}>
-              <Text style={styles.emptyText}>No dresses found for your city.</Text>
-            </View>
-          )}
-        </ScrollView>
+        renderNearMe()
       ) : (
         <ScrollView showsVerticalScrollIndicator={false}>
           {exploreData && (
@@ -323,6 +406,41 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 24,
+  },
+  cityChips: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 6,
+    gap: 8,
+  },
+  cityChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  cityChipActive: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accent,
+  },
+  cityChipLabel: {
+    fontFamily: fonts.sans500,
+    fontSize: 13,
+    color: colors.textMuted,
+  },
+  cityChipLabelActive: {
+    color: colors.white,
+    fontFamily: fonts.sans600,
+  },
+  nearMeHint: {
+    fontFamily: fonts.sans400,
+    fontSize: 13,
+    color: colors.textMuted,
+    paddingHorizontal: 16,
+    paddingTop: 6,
+    paddingBottom: 10,
   },
   sectionHeader: {
     flexDirection: 'row',

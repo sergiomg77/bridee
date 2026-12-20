@@ -17,6 +17,7 @@ import searchRouter from './routes/search';
 import adminRouter from './routes/admin';
 import tryonLabRouter from './routes/tryonLab';
 import healthRouter from './routes/health';
+import shareRouter from './routes/share';
 import { auth } from './middleware/auth';
 
 // Bridge credentials path for Google SDK
@@ -37,6 +38,8 @@ app.use('/api/admin/tryon-lab', auth, express.json({ limit: '25mb' }), tryonLabR
 app.use(express.json({ limit: '10mb' })); // 10 MB to accommodate base64 reference photo uploads
 
 app.use('/health', healthRouter);
+// Public boutique page for shared links (no sign-in)
+app.use('/b', shareRouter);
 
 // Group 2
 app.use('/api/users', usersRouter);

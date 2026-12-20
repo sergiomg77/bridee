@@ -64,7 +64,7 @@ export type MarketplaceStackParamList = {
 
 export type AppTabParamList = {
   Home: undefined;
-  Explore: undefined;
+  Explore: NavigatorScreenParams<ExploreStackParamList> | undefined;
   Saved: undefined;
   Marketplace: undefined;
   Community: undefined;
@@ -94,7 +94,7 @@ export type ProfileStackParamList = {
 
 export type RootStackParamList = {
   Onboarding: undefined;
-  MainTabs: undefined;
+  MainTabs: NavigatorScreenParams<AppTabParamList> | undefined;
   ProfileStack: NavigatorScreenParams<ProfileStackParamList> | undefined;
   SearchStack: undefined;
   MessagesStack: NavigatorScreenParams<MessagesStackParamList> | undefined;

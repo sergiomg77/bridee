@@ -27,7 +27,9 @@
     "empty_title": "No more dresses",
     "empty_subtitle": "Check back soon for new arrivals",
     "like": "LIKE",
-    "skip": "SKIP"
+    "skip": "SKIP",
+    "replay_banner": "You've seen every dress. Here they are again.",
+    "empty_subtitle_filtered": "No dresses with this style yet"
   },
   "explore": {
     "title": "Explore",
@@ -36,7 +38,11 @@
     "new_arrivals": "New Arrivals",
     "hot_deals": "Hot Deals",
     "near_me": "Near Me",
-    "see_all": "See all"
+    "see_all": "See all",
+    "all_cities": "All cities",
+    "near_me_empty": "No boutiques in {{city}} yet. Pick another city above.",
+    "near_me_no_dresses": "No boutique dresses yet.",
+    "near_me_hint": "Dresses from boutiques in {{city}}"
   },
   "saved": {
     "title": "Saved Dresses",
@@ -316,7 +322,9 @@
     "no_reviews": "No reviews yet",
     "no_dresses": "No dresses available",
     "no_hours": "Hours not listed",
-    "closed": "Closed"
+    "closed": "Closed",
+    "share": "Share",
+    "share_message": "See {{name}} on Bridee and try our wedding dresses on virtually: {{url}}"
   },
   "appointment": {
     "title": "Book Appointment",

@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Dimensions,
+  Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +18,7 @@ import { startConversation } from '../../services/conversation/conversationServi
 import { getStorageUrl } from '../../utils/image';
 import { formatPrice } from '../../utils/currency';
 import { navigationRef } from '../../navigation/navigationRef';
+import { API } from '../../constants/api';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { Boutique, BoutiqueReview } from '../../types/boutique';
@@ -96,6 +98,21 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
         screen: 'ConversationScreen',
         params: { conversationId: data.id, participantName: data.participant_name },
       });
+    }
+  }
+
+  // Boutiques send this link to customers on other platforms (e.g. Instagram DMs).
+  // It opens a public web page for the boutique that leads to the app.
+  async function handleShare() {
+    if (!boutique) return;
+    const url = API.share.boutique(boutique.slug || boutique.id);
+    try {
+      await Share.share({
+        // Link inside the message only: passing url too makes iOS share it twice
+        message: t('boutique.share_message').replace('{{name}}', boutique.name).replace('{{url}}', url),
+      });
+    } catch (err) {
+      logger.error('BoutiqueProfileScreen: share failed', { error: err });
     }
   }
 
@@ -382,6 +399,15 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
               ) : null}
             </View>
             <TouchableOpacity
+              testID="boutique-share"
+              accessibilityLabel={t('boutique.share')}
+              style={[styles.saveButton, styles.shareButton]}
+              onPress={handleShare}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="share-outline" size={20} color={colors.accent} />
+            </TouchableOpacity>
+            <TouchableOpacity
               style={[styles.saveButton, isSaved && styles.saveButtonActive]}
               onPress={handleSaveToggle}
               disabled={savingState}
@@ -505,6 +531,7 @@ const styles = StyleSheet.create({
   boutiqueName: { fontSize: 17, fontFamily: fonts.sans700, color: colors.text },
   boutiqueCity: { fontFamily: fonts.sans400, fontSize: 13, color: colors.textMuted, marginTop: 1 },
   specialtyTags: { fontSize: 11, color: colors.accent, marginTop: 3, fontFamily: fonts.sans500 },
+  shareButton: { marginRight: 8 },
   saveButton: {
     width: 40,
     height: 40,

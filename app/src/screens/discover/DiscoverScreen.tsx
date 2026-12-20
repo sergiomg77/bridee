@@ -23,32 +23,93 @@ import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<DiscoverStackParamList, 'DiscoverScreen'>;
 
+const PAGE_SIZE = 20;
+
+type FeedPage = { dresses: BoutiqueDress[]; replay: boolean; replayOffset: number };
+
 export default function DiscoverScreen({ navigation }: Props) {
   const [dresses, setDresses] = useState<BoutiqueDress[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  // Replay: the bride has swiped every dress, so the feed starts over instead of going blank
+  const [replay, setReplay] = useState(false);
+  const [replayOffset, setReplayOffset] = useState(0);
 
   useEffect(() => {
     loadFeed(activeTag);
   }, [activeTag]);
 
+  // Next page of the feed. Unswiped dresses first; once there are none, start over with
+  // every dress (replay), and loop back to the start when the replay reaches the end.
+  async function fetchNextPage(
+    tag: string | null,
+    inReplay: boolean,
+    offset: number
+  ): Promise<{ page: FeedPage | null; error: string | null }> {
+    const style_tags = tag ?? undefined;
+
+    if (!inReplay) {
+      const { data, error } = await getFeed({ style_tags });
+      if (error) return { page: null, error };
+      if (data && data.length > 0) return { page: { dresses: data, replay: false, replayOffset: 0 }, error: null };
+      offset = 0;
+    }
+
+    const { data, error } = await getFeed({ style_tags, replay: true, offset });
+    if (error) return { page: null, error };
+    if (data && data.length > 0) return { page: { dresses: data, replay: true, replayOffset: offset }, error: null };
+    if (offset === 0) return { page: { dresses: [], replay: inReplay, replayOffset: 0 }, error: null };
+
+    // Reached the end of the replay: loop back to the first dress
+    const first = await getFeed({ style_tags, replay: true, offset: 0 });
+    if (first.error) return { page: null, error: first.error };
+    return { page: { dresses: first.data ?? [], replay: true, replayOffset: 0 }, error: null };
+  }
+
+  function applyPage(page: FeedPage) {
+    setDresses(page.dresses);
+    setReplay(page.replay);
+    setReplayOffset(page.replayOffset);
+    setCurrentIndex(0);
+    setErrorMessage(null);
+  }
+
   async function loadFeed(tag: string | null) {
     setLoading(true);
     setCurrentIndex(0);
-    const filters = tag ? { style_tag: tag } : undefined;
-    const { data, error } = await getFeed(filters);
-    console.log('[DiscoverScreen] getFeed response — data:', JSON.stringify(data)?.substring(0, 500), '| error:', error);
-    if (error) {
-      setErrorMessage(error);
+    const { page, error } = await fetchNextPage(tag, false, 0);
+    if (error || !page) {
+      setErrorMessage(error ?? t('common.error'));
     } else {
-      const dressesToSet = data ?? [];
-      console.log('[DiscoverScreen] setting dresses state — count:', dressesToSet.length, '| isArray:', Array.isArray(dressesToSet));
-      setDresses(dressesToSet);
-      setErrorMessage(null);
+      logger.info('DiscoverScreen: feed loaded', { count: page.dresses.length, replay: page.replay });
+      applyPage(page);
     }
     setLoading(false);
+  }
+
+  // Called when the bride has swiped the last card of the current page
+  async function loadMore() {
+    setLoading(true);
+    const nextOffset = replay ? replayOffset + Math.max(dresses.length, PAGE_SIZE) : 0;
+    const { page, error } = await fetchNextPage(activeTag, replay, nextOffset);
+    if (error || !page) {
+      setErrorMessage(error ?? t('common.error'));
+    } else {
+      logger.info('DiscoverScreen: next page loaded', { count: page.dresses.length, replay: page.replay, offset: page.replayOffset });
+      applyPage(page);
+    }
+    setLoading(false);
+  }
+
+  function advance() {
+    const next = currentIndex + 1;
+    if (next >= dresses.length) {
+      loadMore();
+      return;
+    }
+    setCurrentIndex(next);
   }
 
   async function handleLike() {
@@ -56,15 +117,18 @@ export default function DiscoverScreen({ navigation }: Props) {
     if (!dress) return;
     const { error } = await recordSwipe(dress.id, 'like');
     if (error) logger.error('DiscoverScreen: like failed', { error });
-    setCurrentIndex((prev) => prev + 1);
+    advance();
   }
 
   async function handleSkip() {
     const dress = dresses[currentIndex];
     if (!dress) return;
-    const { error } = await recordSwipe(dress.id, 'skip');
-    if (error) logger.error('DiscoverScreen: skip failed', { error });
-    setCurrentIndex((prev) => prev + 1);
+    // In replay a skip is not saved: it would overwrite an earlier like and drop the dress from Saved
+    if (!replay) {
+      const { error } = await recordSwipe(dress.id, 'skip');
+      if (error) logger.error('DiscoverScreen: skip failed', { error });
+    }
+    advance();
   }
 
   function handleCardPress() {
@@ -113,6 +177,11 @@ export default function DiscoverScreen({ navigation }: Props) {
         </View>
       ) : currentDress ? (
         <View style={styles.cardContainer}>
+          {replay ? (
+            <View testID="discover-replay-banner" style={styles.replayBanner}>
+              <Text style={styles.replayText}>{t('discover.replay_banner')}</Text>
+            </View>
+          ) : null}
           <DressCard
             key={currentDress.id}
             dress={currentDress}
@@ -124,7 +193,9 @@ export default function DiscoverScreen({ navigation }: Props) {
       ) : (
         <View testID="discover-empty" style={styles.centered}>
           <Text style={styles.emptyTitle}>{t('discover.empty_title')}</Text>
-          <Text style={styles.emptySubtitle}>{t('discover.empty_subtitle')}</Text>
+          <Text style={styles.emptySubtitle}>
+            {activeTag ? t('discover.empty_subtitle_filtered') : t('discover.empty_subtitle')}
+          </Text>
         </View>
       )}
     </SafeAreaView>
@@ -172,6 +243,21 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  replayBanner: {
+    alignSelf: 'stretch',
+    marginHorizontal: 16,
+    marginBottom: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceMuted,
+  },
+  replayText: {
+    fontFamily: fonts.sans500,
+    fontSize: 13,
+    color: colors.textMuted,
+    textAlign: 'center',
   },
   centered: {
     flex: 1,
