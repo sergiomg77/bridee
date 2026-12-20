@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import type { SavedDressRecord } from '../../types/dress';
@@ -11,12 +11,12 @@ interface SavedDressCardProps {
   onPress: () => void;
   selected?: boolean;
   selectMode?: boolean;
+  // Card width from the grid (SavedScreen works out the columns)
+  width: number;
 }
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_WIDTH = (SCREEN_WIDTH - 48) / 2;
-
-export default function SavedDressCard({ dress, onPress, selected = false, selectMode = false }: SavedDressCardProps) {
+export default function SavedDressCard({ dress, onPress, selected = false, selectMode = false, width }: SavedDressCardProps) {
+  const imageSize = { width: '100%' as const, height: width * 1.3 };
   const photos = dress.boutique_dresses?.dresses?.dress_photos;
   const coverPath =
     photos?.find((p) => p.sort_order === 0)?.path ??
@@ -25,11 +25,11 @@ export default function SavedDressCard({ dress, onPress, selected = false, selec
   const imageUri = coverPath ? getStorageUrl('dress-photos', coverPath, 'card') : null;
 
   return (
-    <TouchableOpacity testID="saved-dress-card" style={[styles.card, selected && styles.cardSelected]} onPress={onPress} activeOpacity={0.85}>
+    <TouchableOpacity testID="saved-dress-card" style={[styles.card, { width }, selected && styles.cardSelected]} onPress={onPress} activeOpacity={0.85}>
       {imageUri ? (
-        <Image source={{ uri: imageUri }} style={styles.image} resizeMode="cover" />
+        <Image source={{ uri: imageUri }} style={[styles.image, imageSize]} resizeMode="cover" />
       ) : (
-        <View style={styles.imagePlaceholder} />
+        <View style={[styles.imagePlaceholder, imageSize]} />
       )}
 
       {selectMode && (
@@ -50,7 +50,6 @@ export default function SavedDressCard({ dress, onPress, selected = false, selec
 
 const styles = StyleSheet.create({
   card: {
-    width: CARD_WIDTH,
     backgroundColor: colors.surface,
     borderRadius: radii.card,
     overflow: 'hidden',
@@ -67,11 +66,9 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    height: CARD_WIDTH * 1.3,
   },
   imagePlaceholder: {
     width: '100%',
-    height: CARD_WIDTH * 1.3,
     backgroundColor: colors.surfaceMuted,
   },
   checkCircle: {

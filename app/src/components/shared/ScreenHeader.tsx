@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { navigationRef } from '../../navigation/navigationRef';
-import { colors, fonts, radii } from '../../theme';
+import { colors, fonts, radii, useResponsive } from '../../theme';
 
 type Props = {
   title: string;
@@ -22,6 +22,10 @@ export default function ScreenHeader({
   showMessages = true,
   showSearch = false,
 }: Props) {
+  // On wide web screens the side navigation holds Search, Messages and Profile
+  const { isTablet } = useResponsive();
+  const showShortcuts = !isTablet;
+
   function handleUserPress() {
     if (onUserPress) {
       onUserPress();
@@ -51,19 +55,21 @@ export default function ScreenHeader({
             <Ionicons name="options-outline" size={20} color={colors.text} />
           </TouchableOpacity>
         )}
-        {showSearch && (
+        {showShortcuts && showSearch && (
           <TouchableOpacity style={styles.iconButton} onPress={handleSearchPress} activeOpacity={0.7}>
             <Ionicons name="search-outline" size={20} color={colors.text} />
           </TouchableOpacity>
         )}
-        {showMessages && (
+        {showShortcuts && showMessages && (
           <TouchableOpacity style={styles.iconButton} onPress={handleMessagesPress} activeOpacity={0.7}>
             <Ionicons name="chatbubble-outline" size={20} color={colors.text} />
           </TouchableOpacity>
         )}
-        <TouchableOpacity style={styles.iconButton} onPress={handleUserPress} activeOpacity={0.7}>
-          <Ionicons name="person-circle-outline" size={22} color={colors.text} />
-        </TouchableOpacity>
+        {showShortcuts && (
+          <TouchableOpacity style={styles.iconButton} onPress={handleUserPress} activeOpacity={0.7}>
+            <Ionicons name="person-circle-outline" size={22} color={colors.text} />
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );

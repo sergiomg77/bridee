@@ -9,7 +9,6 @@ import {
   ActivityIndicator,
   StyleSheet,
   Alert,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackScreenProps } from '@react-navigation/stack';
@@ -25,7 +24,7 @@ import type { BoutiqueDress, NearbyCity } from '../../types/dress';
 import { sameCity } from '../../utils/city';
 import logger from '../../lib/logger';
 import { ExploreStackParamList } from '../../types/navigation';
-import { colors, fonts, radii, shadows } from '../../theme';
+import { colors, fonts, radii, shadows, useResponsive } from '../../theme';
 
 type Props = StackScreenProps<ExploreStackParamList, 'ExploreScreen'>;
 
@@ -38,7 +37,6 @@ type ExploreData = {
 
 type FilterTab = 'all' | 'city' | 'marketplace' | 'live';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CARD_WIDTH = 160;
 const CARD_HEIGHT = CARD_WIDTH * 1.35;
 
@@ -53,6 +51,7 @@ export default function ExploreScreen({ navigation }: Props) {
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { isTablet, wideMaxWidth } = useResponsive();
 
   useEffect(() => {
     loadData();
@@ -277,7 +276,7 @@ export default function ExploreScreen({ navigation }: Props) {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, isTablet && { maxWidth: wideMaxWidth }]}>
       <ScreenHeader title={t('explore.title')} showSearch />
 
       {/* Filter tabs */}

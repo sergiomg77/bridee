@@ -8,7 +8,6 @@ import {
   ActivityIndicator,
   StyleSheet,
   Alert,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackScreenProps } from '@react-navigation/stack';
@@ -22,16 +21,18 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { TryOnJob } from '../../types/tryon';
 import type { SavedStackParamList } from '../../types/navigation';
-import { colors, fonts, radii } from '../../theme';
+import { colors, fonts, radii, useResponsive, gridLayout } from '../../theme';
 
 type Props = StackScreenProps<SavedStackParamList, 'TryOnCollectionScreen'>;
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_SIZE = (Math.min(SCREEN_WIDTH, 430) - 48) / 2;
 
 type JobWithUrl = TryOnJob & { resultUrl?: string };
 
 export default function TryOnCollectionScreen({ navigation }: Props) {
+  const { isTablet, wideMaxWidth } = useResponsive();
+  // Two columns on phones; more on wide web screens
+  const grid = gridLayout(wideMaxWidth, { minCard: 190, maxColumns: isTablet ? 6 : 2 });
+  const imageSize = { width: grid.cardWidth, height: grid.cardWidth * 1.3 };
   const [jobs, setJobs] = useState<JobWithUrl[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -118,15 +119,15 @@ export default function TryOnCollectionScreen({ navigation }: Props) {
   function renderItem({ item }: { item: JobWithUrl }) {
     return (
       <TouchableOpacity
-        style={styles.card}
+        style={[styles.card, { width: grid.cardWidth }]}
         onPress={() => handleJobPress(item)}
         activeOpacity={0.85}
         onLongPress={() => handleDelete(item)}
       >
         {item.resultUrl ? (
-          <Image source={{ uri: item.resultUrl }} style={styles.cardImage} resizeMode="cover" />
+          <Image source={{ uri: item.resultUrl }} style={imageSize} resizeMode="cover" />
         ) : (
-          <View style={styles.cardPlaceholder}>
+          <View style={[styles.cardPlaceholder, imageSize]}>
             {item.status === 'pending' || item.status === 'processing' ? (
               <ActivityIndicator color={colors.accent} />
             ) : (
@@ -147,7 +148,7 @@ export default function TryOnCollectionScreen({ navigation }: Props) {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, isTablet && { maxWidth: wideMaxWidth }]}>
       <ScreenHeader title={t('tryon.collection_title')} />
 
       {loading ? (
@@ -170,8 +171,9 @@ export default function TryOnCollectionScreen({ navigation }: Props) {
       ) : (
         <FlatList
           data={jobs}
+          key={`grid-${grid.columns}`}
           keyExtractor={(item) => item.id}
-          numColumns={2}
+          numColumns={grid.columns}
           contentContainerStyle={styles.grid}
           columnWrapperStyle={styles.row}
           renderItem={renderItem}
@@ -214,10 +216,9 @@ const styles = StyleSheet.create({
   emptySubtitle: { fontFamily: fonts.sans400, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
 
   grid: { padding: 16 },
-  row: { justifyContent: 'space-between', marginBottom: 16 },
+  row: { gap: 16, marginBottom: 16 },
 
   card: {
-    width: CARD_SIZE,
     backgroundColor: colors.surface,
     borderRadius: radii.card,
     overflow: 'hidden',
@@ -227,10 +228,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 3,
   },
-  cardImage: { width: CARD_SIZE, height: CARD_SIZE * 1.3 },
   cardPlaceholder: {
-    width: CARD_SIZE,
-    height: CARD_SIZE * 1.3,
     backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',

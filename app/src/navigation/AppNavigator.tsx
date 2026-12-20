@@ -56,7 +56,8 @@ import type {
   ProfileStackParamList,
   RootStackParamList,
 } from '../types/navigation';
-import { colors, fonts, radii, shadows } from '../theme';
+import { colors, fonts, radii, shadows, useResponsive } from '../theme';
+import WebSidebar from '../components/shared/WebSidebar';
 
 const AuthNav = createStackNavigator<AuthStackParamList>();
 const DiscoverNav = createStackNavigator<DiscoverStackParamList>();
@@ -179,6 +180,14 @@ function ProfileStack() {
 
 type TabIconName = React.ComponentProps<typeof Ionicons>['name'];
 
+const TAB_LABELS: Record<keyof AppTabParamList, string> = {
+  Home: 'Discover',
+  Explore: 'Explore',
+  Saved: 'Saved',
+  Marketplace: 'Marketplace',
+  Community: 'Community',
+};
+
 const TAB_ICONS: Record<keyof AppTabParamList, { active: TabIconName; inactive: TabIconName }> = {
   Home: { active: 'home', inactive: 'home-outline' },
   Explore: { active: 'compass', inactive: 'compass-outline' },
@@ -189,10 +198,14 @@ const TAB_ICONS: Record<keyof AppTabParamList, { active: TabIconName; inactive: 
 
 function MainTabs() {
   const insets = useSafeAreaInsets();
+  // Web at tablet width and up: side navigation instead of the floating bottom bar
+  const { isTablet } = useResponsive();
 
   return (
     <Tab.Navigator
+      tabBar={isTablet ? (props) => <WebSidebar {...props} icons={TAB_ICONS} labels={TAB_LABELS} /> : undefined}
       screenOptions={({ route }) => ({
+        tabBarPosition: isTablet ? 'left' : 'bottom',
         headerShown: false,
         tabBarButtonTestID: `tab-${route.name}`,
         tabBarActiveTintColor: colors.accent,
@@ -225,7 +238,7 @@ function MainTabs() {
         },
       })}
     >
-      <Tab.Screen name="Home" component={DiscoverStack} options={{ tabBarLabel: 'Discover' }} />
+      <Tab.Screen name="Home" component={DiscoverStack} options={{ tabBarLabel: TAB_LABELS.Home }} />
       <Tab.Screen name="Explore" component={ExploreStack} />
       <Tab.Screen
         name="Saved"

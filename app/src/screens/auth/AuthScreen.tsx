@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -132,7 +132,7 @@ export default function AuthScreen() {
         {showConfirmation ? (
           <EmailConfirmationView onBackToSignIn={handleBackToSignIn} />
         ) : (
-          <>
+          <WebFormColumn>
             <AuthToggleTabs mode={mode} onModeChange={handleModeChange} />
 
             {errorMessage ? (
@@ -157,7 +157,7 @@ export default function AuthScreen() {
               onApplePress={handleApplePress}
               showApple={appleAvailable}
             />
-          </>
+          </WebFormColumn>
         )}
       </ScrollView>
 
@@ -169,9 +169,20 @@ export default function AuthScreen() {
   );
 }
 
+// Web: one column of full-width fields, capped so it reads well on a desktop screen.
+// Native keeps the original layout (no wrapper).
+function WebFormColumn({ children }: { children: React.ReactNode }) {
+  if (Platform.OS !== 'web') return <>{children}</>;
+  return <View style={styles.webFormColumn}>{children}</View>;
+}
+
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
+  },
+  webFormColumn: {
+    width: '100%',
+    maxWidth: 400,
   },
   container: {
     flexGrow: 1,

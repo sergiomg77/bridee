@@ -6,8 +6,8 @@ import {
   TouchableOpacity,
   Animated,
   PanResponder,
-  Dimensions,
   StyleSheet,
+  useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -22,14 +22,15 @@ interface DressCardProps {
   onLike: () => void;
   onSkip: () => void;
   onPress: () => void;
+  // Card size, from DiscoverScreen (fits the space left on wide web screens)
+  width: number;
+  height: number;
 }
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_WIDTH = SCREEN_WIDTH - 32;
-const CARD_HEIGHT = CARD_WIDTH * 1.4;
 const SWIPE_THRESHOLD = 120;
 
-export default function DressCard({ dress, onLike, onSkip, onPress }: DressCardProps) {
+export default function DressCard({ dress, onLike, onSkip, onPress, width, height }: DressCardProps) {
+  const { width: SCREEN_WIDTH } = useWindowDimensions();
   const translateX = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(0)).current;
 
@@ -108,7 +109,7 @@ export default function DressCard({ dress, onLike, onSkip, onPress }: DressCardP
   return (
     <Animated.View
       testID="dress-card"
-      style={[styles.card, { transform: [{ translateX }, { translateY }, { rotate }] }]}
+      style={[styles.card, { width, height, transform: [{ translateX }, { translateY }, { rotate }] }]}
       {...panResponder.panHandlers}
     >
       <Animated.View style={[styles.swipeLabel, styles.swipeLabelLike, { opacity: likeOpacity }]}>
@@ -151,8 +152,6 @@ export default function DressCard({ dress, onLike, onSkip, onPress }: DressCardP
 
 const styles = StyleSheet.create({
   card: {
-    width: CARD_WIDTH,
-    height: CARD_HEIGHT,
     borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: colors.surfaceMuted,

@@ -384,7 +384,8 @@
     "language_select": "Select Language",
     "language_vi": "Vietnamese",
     "language_en": "English",
-    "logging_out": "Logging out..."
+    "logging_out": "Logging out...",
+    "bridal_dna_quiz": "Bridal DNA Quiz"
   },
   "edit_profile": {
     "title": "Edit Profile",
@@ -469,5 +470,10 @@
     "coming_soon": "Coming Soon",
     "select": "Select",
     "compare": "Compare"
+  },
+  "web": {
+    "search": "Search",
+    "messages": "Messages",
+    "profile": "Profile"
   }
 }

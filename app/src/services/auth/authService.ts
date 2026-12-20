@@ -77,6 +77,20 @@ export async function signInWithGoogle(): Promise<AuthResult> {
   try {
     logger.info('signInWithGoogle called');
 
+    // Web: plain redirect to Google and back to this site. The Supabase client reads the
+    // session from the URL when the page loads again (detectSessionInUrl on web).
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      });
+      if (error) {
+        logger.error('signInWithGoogle (web): OAuth redirect failed', error);
+        return { data: null, error };
+      }
+      return { data: null, error: null };
+    }
+
     const redirectUrl = AuthSession.makeRedirectUri({
       scheme: 'bridee',
       path: 'auth/callback',

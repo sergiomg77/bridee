@@ -63,10 +63,10 @@ export type MarketplaceStackParamList = {
 };
 
 export type AppTabParamList = {
-  Home: undefined;
+  Home: NavigatorScreenParams<DiscoverStackParamList> | undefined;
   Explore: NavigatorScreenParams<ExploreStackParamList> | undefined;
-  Saved: undefined;
-  Marketplace: undefined;
+  Saved: NavigatorScreenParams<SavedStackParamList> | undefined;
+  Marketplace: NavigatorScreenParams<MarketplaceStackParamList> | undefined;
   Community: undefined;
 };
 
@@ -96,6 +96,6 @@ export type RootStackParamList = {
   Onboarding: undefined;
   MainTabs: NavigatorScreenParams<AppTabParamList> | undefined;
   ProfileStack: NavigatorScreenParams<ProfileStackParamList> | undefined;
-  SearchStack: undefined;
+  SearchStack: NavigatorScreenParams<SearchStackParamList> | undefined;
   MessagesStack: NavigatorScreenParams<MessagesStackParamList> | undefined;
 };

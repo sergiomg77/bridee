@@ -384,7 +384,8 @@
     "language_select": "Chọn ngôn ngữ",
     "language_vi": "Tiếng Việt",
     "language_en": "Tiếng Anh",
-    "logging_out": "Đang đăng xuất..."
+    "logging_out": "Đang đăng xuất...",
+    "bridal_dna_quiz": "Trắc nghiệm Bridal DNA"
   },
   "edit_profile": {
     "title": "Chỉnh sửa hồ sơ",
@@ -469,5 +470,10 @@
     "coming_soon": "Sắp ra mắt",
     "select": "Chọn",
     "compare": "So sánh"
+  },
+  "web": {
+    "search": "Tìm kiếm",
+    "messages": "Tin nhắn",
+    "profile": "Hồ sơ"
   }
 }

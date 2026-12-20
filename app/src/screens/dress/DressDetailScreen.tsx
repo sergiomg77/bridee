@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Modal,
   Share,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RouteProp } from '@react-navigation/native';
@@ -25,7 +24,7 @@ import logger from '../../lib/logger';
 import type { BoutiqueDress } from '../../types/dress';
 import type { Boutique } from '../../types/boutique';
 import type { DiscoverStackParamList } from '../../types/navigation';
-import { colors, fonts, radii } from '../../theme';
+import { colors, fonts, radii, useResponsive, gridLayout, PHONE_MAX_WIDTH } from '../../theme';
 
 // Minimal navigation interface — compatible with DiscoverStack, ExploreStack, SavedStack
 type Props = {
@@ -38,10 +37,9 @@ type Props = {
   route: RouteProp<DiscoverStackParamList, 'DressDetailScreen'>;
 };
 
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
-const CAROUSEL_W = Math.min(SCREEN_W, 430);
-const CAROUSEL_HEIGHT = CAROUSEL_W * (4 / 3);
-const SIMILAR_CARD_W = (SCREEN_W - 48) / 2;
+// Widest the photo gets on web (desktop: left column; tablet: centred above the details)
+const WEB_CAROUSEL_MAX_W = 560;
+const DETAILS_PADDING = 20;
 
 export default function DressDetailScreen({ route, navigation }: Props) {
   const { boutiqueDressId } = route.params;
@@ -57,6 +55,32 @@ export default function DressDetailScreen({ route, navigation }: Props) {
   const [aboutOpen, setAboutOpen] = useState(false);
 
   const modalCarouselRef = useRef<ScrollView>(null);
+
+  const { width: SCREEN_W, height: SCREEN_H, isTablet, isDesktop, wideMaxWidth } = useResponsive();
+  // Desktop web: photo on the left, details on the right
+  const twoColumn = isDesktop;
+  const containerW = isTablet ? wideMaxWidth : Math.min(SCREEN_W, PHONE_MAX_WIDTH);
+  // Web: also keep the whole photo on screen (3:4), leaving room for the action bar
+  const CAROUSEL_W = isTablet
+    ? Math.floor(
+        Math.min(
+          WEB_CAROUSEL_MAX_W,
+          twoColumn ? containerW * 0.5 : containerW,
+          Math.max((SCREEN_H - 120) * (3 / 4), 280),
+        ),
+      )
+    : containerW;
+  const CAROUSEL_HEIGHT = CAROUSEL_W * (4 / 3);
+  const carouselSize = { width: CAROUSEL_W, height: CAROUSEL_HEIGHT };
+  const detailsW = twoColumn ? containerW - CAROUSEL_W - 16 : isTablet ? Math.min(containerW, 760) : containerW;
+  const similarGrid = gridLayout(detailsW, {
+    minCard: 150,
+    maxColumns: isTablet ? 4 : 2,
+    gap: 12,
+    padding: DETAILS_PADDING,
+  });
+  const modalPageSize = { width: SCREEN_W, height: SCREEN_H };
+  const containerStyle = [styles.container, isTablet && { maxWidth: wideMaxWidth }];
 
   useEffect(() => {
     async function load() {
@@ -103,7 +127,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={containerStyle}>
         <View style={styles.backRow}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
             <Ionicons name="chevron-back" size={28} color={colors.text} />
@@ -118,7 +142,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
 
   if (errorMessage || !dress) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={containerStyle}>
         <View style={styles.backRow}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7}>
             <Ionicons name="chevron-back" size={28} color={colors.text} />
@@ -152,7 +176,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
   ].filter((row): row is { label: string; value: string } => typeof row.value === 'string' && row.value.length > 0);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={containerStyle} edges={['top', 'left', 'right']}>
       {/* Full-screen photo modal */}
       <Modal
         visible={modalVisible}
@@ -179,11 +203,11 @@ export default function DressDetailScreen({ route, navigation }: Props) {
                 key={photo.id}
                 activeOpacity={1}
                 onPress={() => setModalVisible(false)}
-                style={styles.modalPage}
+                style={[styles.modalPage, modalPageSize]}
               >
                 <Image
                   source={{ uri: getStorageUrl('dress-photos', photo.path, 'zoom') }}
-                  style={styles.modalImage}
+                  style={modalPageSize}
                   resizeMode="contain"
                 />
               </TouchableOpacity>
@@ -205,8 +229,9 @@ export default function DressDetailScreen({ route, navigation }: Props) {
       </Modal>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <View style={twoColumn ? styles.twoColumn : undefined}>
         {/* Photo carousel with name + price on top, so a screenshot carries the key facts */}
-        <View style={styles.carouselContainer}>
+        <View style={[styles.carouselContainer, carouselSize, isTablet && styles.carouselWeb, twoColumn && styles.carouselLeft]}>
           {photos.length > 0 ? (
             <ScrollView
               horizontal
@@ -217,25 +242,25 @@ export default function DressDetailScreen({ route, navigation }: Props) {
                 const idx = Math.round(e.nativeEvent.contentOffset.x / CAROUSEL_W);
                 setActiveIndex(idx);
               }}
-              style={styles.carousel}
+              style={carouselSize}
             >
               {photos.map((photo) => (
                 <TouchableOpacity
                   key={photo.id}
                   activeOpacity={0.95}
                   onPress={() => setModalVisible(true)}
-                  style={styles.carouselPage}
+                  style={carouselSize}
                 >
                   <Image
                     source={{ uri: getStorageUrl('dress-photos', photo.path, 'large') }}
-                    style={styles.carouselImage}
+                    style={carouselSize}
                     resizeMode="cover"
                   />
                 </TouchableOpacity>
               ))}
             </ScrollView>
           ) : (
-            <View style={styles.imagePlaceholder} />
+            <View style={[styles.imagePlaceholder, carouselSize]} />
           )}
 
           <LinearGradient
@@ -309,7 +334,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
         </View>
 
         {/* Detail content */}
-        <View style={styles.details}>
+        <View style={[styles.details, isTablet && { width: detailsW, alignSelf: twoColumn ? 'flex-start' : 'center' }]}>
           {d.subtitle ? <Text style={styles.subtitle}>{d.subtitle}</Text> : null}
 
           {quickFacts.length > 0 && (
@@ -392,14 +417,14 @@ export default function DressDetailScreen({ route, navigation }: Props) {
                   return (
                     <TouchableOpacity
                       key={item.id}
-                      style={styles.similarCard}
+                      style={[styles.similarCard, { width: similarGrid.cardWidth }]}
                       onPress={() => navigation.navigate('DressDetailScreen', { boutiqueDressId: item.id })}
                       activeOpacity={0.85}
                     >
                       {imgUri ? (
-                        <Image source={{ uri: imgUri }} style={styles.similarImage} resizeMode="cover" />
+                        <Image source={{ uri: imgUri }} style={[styles.similarImage, { height: similarGrid.cardWidth * 1.3 }]} resizeMode="cover" />
                       ) : (
-                        <View style={styles.similarPlaceholder} />
+                        <View style={[styles.similarPlaceholder, { height: similarGrid.cardWidth * 1.3 }]} />
                       )}
                       <View style={styles.similarInfo}>
                         <Text style={styles.similarTitle} numberOfLines={1}>{item.dresses?.title}</Text>
@@ -414,6 +439,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
               </View>
             </View>
           )}
+        </View>
         </View>
       </ScrollView>
 
@@ -455,26 +481,25 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 16 },
 
   // Carousel
+  twoColumn: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingTop: 16,
+  },
   carouselContainer: {
     position: 'relative',
-    width: CAROUSEL_W,
-    height: CAROUSEL_HEIGHT,
   },
-  carousel: {
-    width: CAROUSEL_W,
-    height: CAROUSEL_HEIGHT,
+  // Web: rounded photo, centred when it is narrower than the page
+  carouselWeb: {
+    alignSelf: 'center',
+    borderRadius: radii.hero,
+    overflow: 'hidden',
   },
-  carouselPage: {
-    width: CAROUSEL_W,
-    height: CAROUSEL_HEIGHT,
-  },
-  carouselImage: {
-    width: CAROUSEL_W,
-    height: CAROUSEL_HEIGHT,
+  carouselLeft: {
+    alignSelf: 'flex-start',
+    marginLeft: 16,
   },
   imagePlaceholder: {
-    width: CAROUSEL_W,
-    height: CAROUSEL_HEIGHT,
     backgroundColor: colors.surfaceMuted,
   },
   photoOverlay: {
@@ -537,12 +562,9 @@ const styles = StyleSheet.create({
   modalContainer: { flex: 1, backgroundColor: colors.black },
   modalScroll: { flex: 1 },
   modalPage: {
-    width: SCREEN_W,
-    height: SCREEN_H,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  modalImage: { width: SCREEN_W, height: SCREEN_H },
   modalClose: {
     position: 'absolute',
     top: 0,
@@ -620,7 +642,7 @@ const styles = StyleSheet.create({
   },
 
   // Detail
-  details: { paddingHorizontal: 20, paddingTop: 14 },
+  details: { paddingHorizontal: DETAILS_PADDING, paddingTop: 14 },
   subtitle: {
     fontFamily: fonts.sans400,
     fontSize: 13,
@@ -735,7 +757,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   similarCard: {
-    width: SIMILAR_CARD_W,
     backgroundColor: colors.surface,
     borderRadius: radii.card,
     overflow: 'hidden',
@@ -747,11 +768,9 @@ const styles = StyleSheet.create({
   },
   similarImage: {
     width: '100%',
-    height: SIMILAR_CARD_W * 1.3,
   },
   similarPlaceholder: {
     width: '100%',
-    height: SIMILAR_CARD_W * 1.3,
     backgroundColor: colors.surfaceMuted,
   },
   similarInfo: { padding: 10 },

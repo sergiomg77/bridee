@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
-  Dimensions,
   Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,7 +22,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { Boutique, BoutiqueReview } from '../../types/boutique';
 import type { BoutiqueDress } from '../../types/dress';
-import { colors, fonts, radii } from '../../theme';
+import { colors, fonts, radii, useResponsive, gridLayout } from '../../theme';
 
 type Tab = 'collection' | 'about' | 'reviews';
 
@@ -37,10 +36,8 @@ type Props = {
   route: { params: { boutiqueId: string } };
 };
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const MAX_W = Math.min(SCREEN_WIDTH, 430);
-const COVER_H = MAX_W * 0.55;
-const DRESS_CARD_W = (MAX_W - 48) / 2;
+// Cover photo height cap on wide web screens
+const WEB_COVER_MAX_H = 360;
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -55,6 +52,12 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
   const [isSaved, setIsSaved] = useState(false);
   const [savingState, setSavingState] = useState(false);
   const [startingChat, setStartingChat] = useState(false);
+  const { isTablet, wideMaxWidth } = useResponsive();
+  const COVER_H = Math.min(wideMaxWidth * 0.55, isTablet ? WEB_COVER_MAX_H : Infinity);
+  // Two columns on phones; more on wide web screens
+  const dressGrid = gridLayout(wideMaxWidth, { minCard: 170, maxColumns: isTablet ? 5 : 2, gap: 12 });
+  const dressImageSize = { width: dressGrid.cardWidth, height: dressGrid.cardWidth * 1.3 };
+  const containerStyle = [styles.container, isTablet && { maxWidth: wideMaxWidth }];
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -160,14 +163,14 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
           return (
             <TouchableOpacity
               key={item.id}
-              style={styles.dressCard}
+              style={[styles.dressCard, { width: dressGrid.cardWidth }]}
               onPress={() => navigation.navigate('DressDetailScreen', { boutiqueDressId: item.id })}
               activeOpacity={0.85}
             >
               {imgUri ? (
-                <Image source={{ uri: imgUri }} style={styles.dressImage} resizeMode="cover" />
+                <Image source={{ uri: imgUri }} style={dressImageSize} resizeMode="cover" />
               ) : (
-                <View style={styles.dressImagePlaceholder} />
+                <View style={[styles.dressImagePlaceholder, dressImageSize]} />
               )}
               <View style={styles.dressInfo}>
                 <Text style={styles.dressTitle} numberOfLines={1}>{item.dresses?.title}</Text>
@@ -315,7 +318,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={containerStyle}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
             <Ionicons name="chevron-back" size={28} color={colors.text} />
@@ -332,7 +335,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
 
   if (errorMessage || !boutique) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={containerStyle}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
             <Ionicons name="chevron-back" size={28} color={colors.text} />
@@ -358,7 +361,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={containerStyle}>
       {navigation.canGoBack() && (
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
@@ -373,9 +376,9 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
         <View>
           {/* Cover photo — omitted when boutique has no cover photos */}
           {coverUri ? (
-            <Image source={{ uri: coverUri }} style={styles.coverImage} resizeMode="cover" />
+            <Image source={{ uri: coverUri }} style={[styles.coverImage, { height: COVER_H }]} resizeMode="cover" />
           ) : (boutique.cover_photos ?? []).length === 0 ? null : (
-            <View style={styles.coverPlaceholder} />
+            <View style={[styles.coverPlaceholder, { height: COVER_H }]} />
           )}
 
           {/* Identity row */}
@@ -505,8 +508,8 @@ const styles = StyleSheet.create({
   errorText: { fontFamily: fonts.sans400, fontSize: 15, color: colors.error, textAlign: 'center' },
 
   // Cover
-  coverImage: { width: '100%', height: COVER_H },
-  coverPlaceholder: { width: '100%', height: COVER_H, backgroundColor: colors.surfaceMuted },
+  coverImage: { width: '100%' },
+  coverPlaceholder: { width: '100%', backgroundColor: colors.surfaceMuted },
   coverHeaderBar: { width: '100%', height: 56, backgroundColor: colors.canvas },
 
   // Identity row
@@ -573,7 +576,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   dressCard: {
-    width: DRESS_CARD_W,
     backgroundColor: colors.surface,
     borderRadius: radii.card,
     overflow: 'hidden',
@@ -583,8 +585,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 2,
   },
-  dressImage: { width: DRESS_CARD_W, height: DRESS_CARD_W * 1.3 },
-  dressImagePlaceholder: { width: DRESS_CARD_W, height: DRESS_CARD_W * 1.3, backgroundColor: colors.surfaceMuted },
+  dressImagePlaceholder: { backgroundColor: colors.surfaceMuted },
   dressInfo: { padding: 10 },
   dressTitle: { fontSize: 13, fontFamily: fonts.sans600, color: colors.text },
   dressPrice: { fontSize: 12, fontFamily: fonts.sans700, color: colors.accent, marginTop: 3 },
