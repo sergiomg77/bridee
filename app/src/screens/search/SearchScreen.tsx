@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackScreenProps } from '@react-navigation/stack';
@@ -25,8 +24,6 @@ import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<SearchStackParamList, 'SearchScreen'>;
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_W = Math.min(SCREEN_WIDTH, 430) - 32;
 
 export default function SearchScreen({ navigation }: Props) {
   const [query, setQuery] = useState('');

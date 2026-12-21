@@ -19,7 +19,7 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { SavedDressRecord } from '../../types/dress';
 import type { SavedStackParamList } from '../../types/navigation';
-import { colors, fonts, radii } from '../../theme';
+import { colors, fonts, radii, useResponsive, gridLayout } from '../../theme';
 
 type Props = StackScreenProps<SavedStackParamList, 'SavedScreen'>;
 
@@ -28,6 +28,9 @@ export default function SavedScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [selectMode, setSelectMode] = useState(false);
+  const { isTablet, wideMaxWidth } = useResponsive();
+  // Two columns on phones; more on wide web screens
+  const grid = gridLayout(wideMaxWidth, { minCard: 190, maxColumns: isTablet ? 6 : 2 });
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   useFocusEffect(
@@ -81,7 +84,7 @@ export default function SavedScreen({ navigation }: Props) {
   const selectedCount = selectedIds.size;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, isTablet && { maxWidth: wideMaxWidth }]}>
       <ScreenHeader
         title={t('saved.title')}
         showFilter={!selectMode}
@@ -128,8 +131,9 @@ export default function SavedScreen({ navigation }: Props) {
         <>
           <FlatList
             data={dresses}
+            key={`grid-${grid.columns}`}
             keyExtractor={(item) => item.id}
-            numColumns={2}
+            numColumns={grid.columns}
             contentContainerStyle={styles.grid}
             columnWrapperStyle={styles.row}
             renderItem={({ item }) => (
@@ -138,6 +142,7 @@ export default function SavedScreen({ navigation }: Props) {
                 onPress={() => handleCardPress(item)}
                 selected={selectedIds.has(item.boutique_dress_id)}
                 selectMode={selectMode}
+                width={grid.cardWidth}
               />
             )}
           />
@@ -189,7 +194,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   row: {
-    justifyContent: 'space-between',
+    gap: 16,
   },
   centered: {
     flex: 1,

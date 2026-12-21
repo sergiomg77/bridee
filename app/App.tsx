@@ -89,7 +89,13 @@ export default function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <NavigationContainer ref={navigationRef} theme={navigationTheme} linking={linking}>
+        <NavigationContainer
+          ref={navigationRef}
+          theme={navigationTheme}
+          linking={linking}
+          // Web: browser tab title (React Navigation would show the screen's code name)
+          documentTitle={{ formatter: () => 'Bridee' }}
+        >
           {session ? <AppStack /> : <AuthStack />}
         </NavigationContainer>
       </SafeAreaProvider>

@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
+  type LayoutChangeEvent,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackScreenProps } from '@react-navigation/stack';
@@ -19,11 +20,15 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { BoutiqueDress } from '../../types/dress';
 import type { DiscoverStackParamList } from '../../types/navigation';
-import { colors, fonts, radii } from '../../theme';
+import { colors, fonts, radii, useResponsive } from '../../theme';
 
 type Props = StackScreenProps<DiscoverStackParamList, 'DiscoverScreen'>;
 
 const PAGE_SIZE = 20;
+
+// Largest card on wide web screens; the card keeps its 1:1.4 shape
+const WEB_CARD_MAX_WIDTH = 520;
+const CARD_RATIO = 1.4;
 
 type FeedPage = { dresses: BoutiqueDress[]; replay: boolean; replayOffset: number };
 
@@ -36,6 +41,26 @@ export default function DiscoverScreen({ navigation }: Props) {
   // Replay: the bride has swiped every dress, so the feed starts over instead of going blank
   const [replay, setReplay] = useState(false);
   const [replayOffset, setReplayOffset] = useState(0);
+  const { width: windowWidth, isWeb, isTablet, wideMaxWidth } = useResponsive();
+  const [cardArea, setCardArea] = useState<{ width: number; height: number } | null>(null);
+
+  // Phones: full width minus margins, as before. Web: also fit the card in the space under the
+  // header so the like and skip buttons stay on screen.
+  const cardSize = (() => {
+    const areaWidth = cardArea?.width ?? Math.min(windowWidth, wideMaxWidth);
+    let width = areaWidth - 32;
+    if (isWeb) {
+      width = Math.min(width, WEB_CARD_MAX_WIDTH);
+      if (cardArea) width = Math.min(width, (cardArea.height - 56) / CARD_RATIO);
+    }
+    width = Math.max(width, 200);
+    return { width, height: width * CARD_RATIO };
+  })();
+
+  function handleCardAreaLayout(e: LayoutChangeEvent) {
+    const { width, height } = e.nativeEvent.layout;
+    setCardArea((prev) => (prev && prev.width === width && prev.height === height ? prev : { width, height }));
+  }
 
   useEffect(() => {
     loadFeed(activeTag);
@@ -141,7 +166,7 @@ export default function DiscoverScreen({ navigation }: Props) {
   const tags: (string | null)[] = [null, ...STYLE_TAGS];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, isTablet && { maxWidth: wideMaxWidth }]}>
       <ScreenHeader title={t('discover.title')} showSearch />
 
       <ScrollView
@@ -176,7 +201,7 @@ export default function DiscoverScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
       ) : currentDress ? (
-        <View style={styles.cardContainer}>
+        <View style={styles.cardContainer} onLayout={handleCardAreaLayout}>
           {replay ? (
             <View testID="discover-replay-banner" style={styles.replayBanner}>
               <Text style={styles.replayText}>{t('discover.replay_banner')}</Text>
@@ -188,6 +213,8 @@ export default function DiscoverScreen({ navigation }: Props) {
             onLike={handleLike}
             onSkip={handleSkip}
             onPress={handleCardPress}
+            width={cardSize.width}
+            height={cardSize.height}
           />
         </View>
       ) : (

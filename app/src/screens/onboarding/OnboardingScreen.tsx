@@ -5,7 +5,6 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -13,13 +12,12 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
-import { colors, fonts, radii } from '../../theme';
+import { colors, fonts, radii, useResponsive } from '../../theme';
 
 type Props = {
   navigation: { replace(screen: 'MainTabs'): void };
 };
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const SLIDES = [
   {
@@ -48,6 +46,8 @@ const SLIDES = [
 export default function OnboardingScreen({ navigation }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollRef = useRef<ScrollView>(null);
+  // Each slide fills the phone column (the screen keeps a 430pt max width on web)
+  const { phoneMaxWidth: SCREEN_WIDTH } = useResponsive();
 
   async function finish() {
     try {
@@ -91,7 +91,7 @@ export default function OnboardingScreen({ navigation }: Props) {
         contentContainerStyle={styles.scrollContent}
       >
         {SLIDES.map((s, i) => (
-          <View key={i} style={styles.slide}>
+          <View key={i} style={[styles.slide, { width: SCREEN_WIDTH }]}>
             <View style={[styles.iconCircle, { backgroundColor: s.color }]}>
               <Ionicons name={s.icon} size={72} color={s.iconColor} />
             </View>
@@ -148,7 +148,6 @@ const styles = StyleSheet.create({
   scrollView: { flex: 1 },
   scrollContent: { flexGrow: 1 },
   slide: {
-    width: SCREEN_WIDTH,
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',

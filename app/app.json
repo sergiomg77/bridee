@@ -29,7 +29,13 @@
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "Bridee",
+      "shortName": "Bridee",
+      "themeColor": "#FAF8F5",
+      "backgroundColor": "#FAF8F5"
     },
     "scheme": "bridee",
     "plugins": [

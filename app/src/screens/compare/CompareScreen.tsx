@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackScreenProps } from '@react-navigation/stack';
@@ -20,12 +19,12 @@ import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { BoutiqueDress } from '../../types/dress';
 import type { SavedStackParamList } from '../../types/navigation';
-import { colors, fonts, radii } from '../../theme';
+import { colors, fonts, radii, useResponsive } from '../../theme';
 
 type Props = StackScreenProps<SavedStackParamList, 'CompareScreen'>;
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const MAX_W = Math.min(SCREEN_WIDTH, 430);
+// Widest the comparison table gets on web
+const WEB_MAX_W = 900;
 
 export default function CompareScreen({ route, navigation }: Props) {
   const { boutiqueDressIds } = route.params;
@@ -33,6 +32,8 @@ export default function CompareScreen({ route, navigation }: Props) {
   const [dresses, setDresses] = useState<(BoutiqueDress | null)[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { isTablet, wideMaxWidth, phoneMaxWidth } = useResponsive();
+  const MAX_W = isTablet ? Math.min(wideMaxWidth, WEB_MAX_W) : phoneMaxWidth;
 
   useEffect(() => {
     load();
@@ -105,7 +106,7 @@ export default function CompareScreen({ route, navigation }: Props) {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, isTablet && { maxWidth: MAX_W }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
           <Ionicons name="chevron-back" size={28} color={colors.text} />
