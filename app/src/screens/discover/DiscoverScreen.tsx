@@ -209,7 +209,8 @@ export default function DiscoverScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
       ) : currentDress ? (
-        <View style={styles.cardContainer} onLayout={handleCardAreaLayout}>
+        // The key stops React reusing the loading view, which react-native-web would never measure
+        <View key="card-area" style={styles.cardContainer} onLayout={handleCardAreaLayout}>
           {replay && !isGuest ? (
             <View testID="discover-replay-banner" style={styles.replayBanner}>
               <Text style={styles.replayText}>{t('discover.replay_banner')}</Text>
