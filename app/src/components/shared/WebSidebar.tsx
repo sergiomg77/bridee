@@ -5,6 +5,7 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 
 import { navigationRef } from '../../navigation/navigationRef';
 import { colors, fonts, radii, useResponsive } from '../../theme';
+import { useGuest } from '../../guest/GuestContext';
 import { t } from '../../i18n';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -24,6 +25,7 @@ function isHovered(state: PressableStateCallbackType): boolean {
 // phone layout keeps in ScreenHeader.
 export default function WebSidebar({ state, navigation, icons, labels }: Props) {
   const { isDesktop, sidebarWidth } = useResponsive();
+  const { isGuest } = useGuest();
 
   function openModal(name: 'SearchStack' | 'MessagesStack' | 'ProfileStack') {
     if (navigationRef.isReady()) {
@@ -31,15 +33,31 @@ export default function WebSidebar({ state, navigation, icons, labels }: Props) 
     }
   }
 
+  function openSignIn() {
+    if (navigationRef.isReady()) navigationRef.navigate('SignIn');
+  }
+
+  // Guests get back to the landing page from the logo
+  function handleBrandPress() {
+    if (isGuest && navigationRef.isReady()) navigationRef.navigate('Landing');
+  }
+
   const shortcuts: { key: string; label: string; icon: IconName; onPress: () => void }[] = [
     { key: 'search', label: t('web.search'), icon: 'search-outline', onPress: () => openModal('SearchStack') },
     { key: 'messages', label: t('web.messages'), icon: 'chatbubble-outline', onPress: () => openModal('MessagesStack') },
-    { key: 'profile', label: t('web.profile'), icon: 'person-circle-outline', onPress: () => openModal('ProfileStack') },
+    isGuest
+      ? { key: 'signin', label: t('guest.sign_in_or_up'), icon: 'person-circle-outline', onPress: openSignIn }
+      : { key: 'profile', label: t('web.profile'), icon: 'person-circle-outline', onPress: () => openModal('ProfileStack') },
   ];
 
   return (
     <View style={[styles.sidebar, { width: sidebarWidth }]}>
-      <Text style={[styles.brand, !isDesktop && styles.brandCompact]}>{isDesktop ? 'Bridee' : 'B'}</Text>
+      <Text
+        style={[styles.brand, !isDesktop && styles.brandCompact]}
+        onPress={isGuest ? handleBrandPress : undefined}
+      >
+        {isDesktop ? 'Bridee' : 'B'}
+      </Text>
 
       <View style={styles.group}>
         {state.routes.map((route, index) => {

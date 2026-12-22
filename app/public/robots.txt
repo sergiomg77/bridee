@@ -1,0 +1,24 @@
+# Search engines and AI assistants may read all public pages.
+# Bots with their own section ignore the general one, so the private pages are repeated in each.
+
+User-agent: *
+Disallow: /profile
+Disallow: /messages
+Disallow: /saved
+Disallow: /api/
+
+# ChatGPT search
+User-agent: OAI-SearchBot
+Disallow: /profile
+Disallow: /messages
+Disallow: /saved
+Disallow: /api/
+
+# OpenAI training
+User-agent: GPTBot
+Disallow: /profile
+Disallow: /messages
+Disallow: /saved
+Disallow: /api/
+
+Sitemap: https://bridee.app/sitemap.xml

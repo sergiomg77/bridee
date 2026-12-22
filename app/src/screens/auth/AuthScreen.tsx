@@ -14,13 +14,25 @@ import {
   signInWithApple,
   isAppleSignInAvailable,
 } from '../../services/auth/authService';
-import { getLocale, setLanguage } from '../../i18n';
+import { getLocale, setLanguage, t } from '../../i18n';
 import logger from '../../lib/logger';
 import { AuthMode } from '../../types/auth';
 import { colors, fonts, radii } from '../../theme';
 
-export default function AuthScreen() {
-  const [mode, setMode] = useState<AuthMode>('signin');
+// All optional: the native sign-in screen uses none of them. The web version passes them when it
+// asks a guest to sign up.
+type Props = {
+  initialMode?: AuthMode;
+  // Why an account is needed, shown in place of the tagline
+  message?: string;
+  // Runs before each sign-in or sign-up attempt
+  onAttempt?: () => Promise<void>;
+  // Shows a "Keep browsing" link
+  onDismiss?: () => void;
+};
+
+export default function AuthScreen({ initialMode = 'signin', message, onAttempt, onDismiss }: Props) {
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -65,6 +77,7 @@ export default function AuthScreen() {
   async function handleSubmit() {
     clearError();
     setLoading(true);
+    await onAttempt?.();
 
     if (mode === 'signin') {
       const { data: session, error } = await signIn({ email, password });
@@ -101,6 +114,7 @@ export default function AuthScreen() {
   async function handleGooglePress() {
     clearError();
     setLoading(true);
+    await onAttempt?.();
     const { error } = await signInWithGoogle();
     setLoading(false);
     if (error) {
@@ -111,6 +125,7 @@ export default function AuthScreen() {
   async function handleApplePress() {
     clearError();
     setLoading(true);
+    await onAttempt?.();
     const { error } = await signInWithApple();
     setLoading(false);
     if (error) {
@@ -127,7 +142,9 @@ export default function AuthScreen() {
         <StatusBar style="dark" />
 
         <Text style={styles.logo}>Bridee</Text>
-        <Text style={styles.tagline}>Find your perfect dress</Text>
+        <Text style={[styles.tagline, message ? styles.message : null]}>
+          {message ?? 'Find your perfect dress'}
+        </Text>
 
         {showConfirmation ? (
           <EmailConfirmationView onBackToSignIn={handleBackToSignIn} />
@@ -159,6 +176,12 @@ export default function AuthScreen() {
             />
           </WebFormColumn>
         )}
+
+        {onDismiss ? (
+          <TouchableOpacity testID="auth-keep-browsing" style={styles.dismiss} onPress={onDismiss} activeOpacity={0.7}>
+            <Text style={styles.dismissText}>{t('guest.keep_browsing')}</Text>
+          </TouchableOpacity>
+        ) : null}
       </ScrollView>
 
       <TouchableOpacity style={styles.langToggle} onPress={handleToggleLanguage} activeOpacity={0.7}>
@@ -203,6 +226,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.textMuted,
     marginBottom: 40,
+  },
+  message: {
+    maxWidth: 340,
+    lineHeight: 23,
+    textAlign: 'center',
+    color: colors.text,
+    marginBottom: 24,
+  },
+  dismiss: {
+    marginTop: 20,
+    padding: 8,
+  },
+  dismissText: {
+    fontFamily: fonts.sans600,
+    fontSize: 14,
+    color: colors.textMuted,
   },
   errorBox: {
     width: '100%',

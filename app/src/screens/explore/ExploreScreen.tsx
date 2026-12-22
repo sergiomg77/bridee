@@ -23,6 +23,7 @@ import { navigationRef } from '../../navigation/navigationRef';
 import type { BoutiqueDress, NearbyCity } from '../../types/dress';
 import { sameCity } from '../../utils/city';
 import logger from '../../lib/logger';
+import { useGuest } from '../../guest/GuestContext';
 import { ExploreStackParamList } from '../../types/navigation';
 import { colors, fonts, radii, shadows, useResponsive } from '../../theme';
 
@@ -52,10 +53,11 @@ export default function ExploreScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { isTablet, wideMaxWidth } = useResponsive();
+  const { isGuest } = useGuest();
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [isGuest]);
 
   async function loadData() {
     setLoading(true);
@@ -63,7 +65,7 @@ export default function ExploreScreen({ navigation }: Props) {
 
     const [exploreResult, profileResult] = await Promise.all([
       getExplore(),
-      getProfile(),
+      isGuest ? { data: null, error: null } : getProfile(),
     ]);
 
     if (exploreResult.error) {

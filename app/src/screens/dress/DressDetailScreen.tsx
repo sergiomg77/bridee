@@ -21,6 +21,7 @@ import { getStorageUrl } from '../../utils/image';
 import { formatPrice } from '../../utils/currency';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
+import { usePageTitle } from '../../guest/usePageTitle';
 import type { BoutiqueDress } from '../../types/dress';
 import type { Boutique } from '../../types/boutique';
 import type { DiscoverStackParamList } from '../../types/navigation';
@@ -53,6 +54,8 @@ export default function DressDetailScreen({ route, navigation }: Props) {
   const [modalVisible, setModalVisible] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(true);
   const [aboutOpen, setAboutOpen] = useState(false);
+
+  usePageTitle(dress ? [dress.dresses?.title, dress.boutiques?.name, 'Bridee'].filter(Boolean).join(' | ') : null);
 
   const modalCarouselRef = useRef<ScrollView>(null);
 

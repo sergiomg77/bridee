@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View, Text, StyleSheet } from 'react-native';
+import { ActivityIndicator, Platform, View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -57,6 +57,10 @@ import type {
   RootStackParamList,
 } from '../types/navigation';
 import { colors, fonts, radii, shadows, useResponsive } from '../theme';
+import { useGuest } from '../guest/GuestContext';
+import { membersOnly } from '../guest/membersOnly';
+import LandingScreen from '../screens/landing/LandingScreen';
+import WebSignInScreen from '../screens/auth/WebSignInScreen';
 import WebSidebar from '../components/shared/WebSidebar';
 
 const AuthNav = createStackNavigator<AuthStackParamList>();
@@ -69,6 +73,30 @@ const MarketplaceNav = createStackNavigator<MarketplaceStackParamList>();
 const ProfileNav = createStackNavigator<ProfileStackParamList>();
 const Tab = createBottomTabNavigator<AppTabParamList>();
 const RootNav = createStackNavigator<RootStackParamList>();
+
+// Screens that need an account. On native, membersOnly returns the screen unchanged.
+const TryOnMembersScreen = membersOnly(TryOnScreen, 'tryon');
+const ReferencePhotoMembersScreen = membersOnly(ReferencePhotoScreen, 'tryon');
+const TryOnResultMembersScreen = membersOnly(TryOnResultScreen, 'tryon');
+const TryOnCollectionMembersScreen = membersOnly(TryOnCollectionScreen, 'tryon');
+const BookAppointmentMembersScreen = membersOnly(BookAppointmentScreen, 'book');
+const SavedMembersScreen = membersOnly(SavedScreen, 'save');
+const CompareMembersScreen = membersOnly(CompareScreen, 'save');
+const SavedBoutiquesMembersScreen = membersOnly(SavedBoutiquesScreen, 'save');
+const InboxMembersScreen = membersOnly(InboxScreen, 'messages');
+const ConversationMembersScreen = membersOnly(ConversationScreen, 'messages');
+const BridalDNAMembersScreen = membersOnly(BridalDNAScreen, 'dna');
+const UserProfileMembersScreen = membersOnly(UserProfileScreen, 'profile');
+const ProfileMembersScreen = membersOnly(ProfileScreen, 'profile');
+const EditProfileMembersScreen = membersOnly(EditProfileScreen, 'profile');
+const PromoCodeMembersScreen = membersOnly(PromoCodeScreen, 'profile');
+const AppointmentsMembersScreen = membersOnly(AppointmentsScreen, 'profile');
+const GeneralInformationMembersScreen = membersOnly(GeneralInformationScreen, 'profile');
+const ShareYourStoryMembersScreen = membersOnly(ShareYourStoryScreen, 'profile');
+const ShoppingPreferencesMembersScreen = membersOnly(ShoppingPreferencesScreen, 'profile');
+const BuildYourMoodboardMembersScreen = membersOnly(BuildYourMoodboardScreen, 'profile');
+const SettingsMembersScreen = membersOnly(SettingsScreen, 'profile');
+const LoginSecurityMembersScreen = membersOnly(LoginSecurityScreen, 'profile');
 
 export function AuthStack() {
   return (
@@ -84,10 +112,10 @@ function DiscoverStack() {
       <DiscoverNav.Screen name="DiscoverScreen" component={DiscoverScreen} />
       <DiscoverNav.Screen name="DressDetailScreen" component={DressDetailScreen as React.ComponentType} />
       <DiscoverNav.Screen name="BoutiqueProfileScreen" component={BoutiqueProfileScreen as React.ComponentType} />
-      <DiscoverNav.Screen name="TryOnScreen" component={TryOnScreen as React.ComponentType} />
-      <DiscoverNav.Screen name="ReferencePhotoScreen" component={ReferencePhotoScreen as React.ComponentType} />
-      <DiscoverNav.Screen name="TryOnResultScreen" component={TryOnResultScreen as React.ComponentType} />
-      <DiscoverNav.Screen name="BookAppointmentScreen" component={BookAppointmentScreen as React.ComponentType} />
+      <DiscoverNav.Screen name="TryOnScreen" component={TryOnMembersScreen as React.ComponentType} />
+      <DiscoverNav.Screen name="ReferencePhotoScreen" component={ReferencePhotoMembersScreen as React.ComponentType} />
+      <DiscoverNav.Screen name="TryOnResultScreen" component={TryOnResultMembersScreen as React.ComponentType} />
+      <DiscoverNav.Screen name="BookAppointmentScreen" component={BookAppointmentMembersScreen as React.ComponentType} />
     </DiscoverNav.Navigator>
   );
 }
@@ -98,10 +126,10 @@ function ExploreStack() {
       <ExploreNav.Screen name="ExploreScreen" component={ExploreScreen} />
       <ExploreNav.Screen name="DressDetailScreen" component={DressDetailScreen as React.ComponentType} />
       <ExploreNav.Screen name="BoutiqueProfileScreen" component={BoutiqueProfileScreen as React.ComponentType} />
-      <ExploreNav.Screen name="TryOnScreen" component={TryOnScreen as React.ComponentType} />
-      <ExploreNav.Screen name="ReferencePhotoScreen" component={ReferencePhotoScreen as React.ComponentType} />
-      <ExploreNav.Screen name="TryOnResultScreen" component={TryOnResultScreen as React.ComponentType} />
-      <ExploreNav.Screen name="BookAppointmentScreen" component={BookAppointmentScreen as React.ComponentType} />
+      <ExploreNav.Screen name="TryOnScreen" component={TryOnMembersScreen as React.ComponentType} />
+      <ExploreNav.Screen name="ReferencePhotoScreen" component={ReferencePhotoMembersScreen as React.ComponentType} />
+      <ExploreNav.Screen name="TryOnResultScreen" component={TryOnResultMembersScreen as React.ComponentType} />
+      <ExploreNav.Screen name="BookAppointmentScreen" component={BookAppointmentMembersScreen as React.ComponentType} />
     </ExploreNav.Navigator>
   );
 }
@@ -109,15 +137,15 @@ function ExploreStack() {
 function SavedStack() {
   return (
     <SavedNav.Navigator screenOptions={{ headerShown: false }}>
-      <SavedNav.Screen name="SavedScreen" component={SavedScreen} />
+      <SavedNav.Screen name="SavedScreen" component={SavedMembersScreen} />
       <SavedNav.Screen name="DressDetailScreen" component={DressDetailScreen as React.ComponentType} />
       <SavedNav.Screen name="BoutiqueProfileScreen" component={BoutiqueProfileScreen as React.ComponentType} />
-      <SavedNav.Screen name="CompareScreen" component={CompareScreen} />
-      <SavedNav.Screen name="TryOnCollectionScreen" component={TryOnCollectionScreen} />
-      <SavedNav.Screen name="TryOnScreen" component={TryOnScreen as React.ComponentType} />
-      <SavedNav.Screen name="ReferencePhotoScreen" component={ReferencePhotoScreen as React.ComponentType} />
-      <SavedNav.Screen name="TryOnResultScreen" component={TryOnResultScreen as React.ComponentType} />
-      <SavedNav.Screen name="BookAppointmentScreen" component={BookAppointmentScreen as React.ComponentType} />
+      <SavedNav.Screen name="CompareScreen" component={CompareMembersScreen} />
+      <SavedNav.Screen name="TryOnCollectionScreen" component={TryOnCollectionMembersScreen} />
+      <SavedNav.Screen name="TryOnScreen" component={TryOnMembersScreen as React.ComponentType} />
+      <SavedNav.Screen name="ReferencePhotoScreen" component={ReferencePhotoMembersScreen as React.ComponentType} />
+      <SavedNav.Screen name="TryOnResultScreen" component={TryOnResultMembersScreen as React.ComponentType} />
+      <SavedNav.Screen name="BookAppointmentScreen" component={BookAppointmentMembersScreen as React.ComponentType} />
     </SavedNav.Navigator>
   );
 }
@@ -138,7 +166,7 @@ function SearchStack() {
       <SearchNav.Screen name="SearchScreen" component={SearchScreen} />
       <SearchNav.Screen name="DressDetailScreen" component={DressDetailScreen as React.ComponentType} />
       <SearchNav.Screen name="BoutiqueProfileScreen" component={BoutiqueProfileScreen as React.ComponentType} />
-      <SearchNav.Screen name="BookAppointmentScreen" component={BookAppointmentScreen as React.ComponentType} />
+      <SearchNav.Screen name="BookAppointmentScreen" component={BookAppointmentMembersScreen as React.ComponentType} />
     </SearchNav.Navigator>
   );
 }
@@ -146,8 +174,8 @@ function SearchStack() {
 function MessagesStack() {
   return (
     <MessagesNav.Navigator screenOptions={{ headerShown: false }}>
-      <MessagesNav.Screen name="InboxScreen" component={InboxScreen} />
-      <MessagesNav.Screen name="ConversationScreen" component={ConversationScreen} />
+      <MessagesNav.Screen name="InboxScreen" component={InboxMembersScreen} />
+      <MessagesNav.Screen name="ConversationScreen" component={ConversationMembersScreen} />
     </MessagesNav.Navigator>
   );
 }
@@ -155,22 +183,22 @@ function MessagesStack() {
 function ProfileStack() {
   return (
     <ProfileNav.Navigator screenOptions={{ headerShown: false }}>
-      <ProfileNav.Screen name="UserProfileScreen" component={UserProfileScreen as React.ComponentType} />
-      <ProfileNav.Screen name="ProfileScreen" component={ProfileScreen} />
-      <ProfileNav.Screen name="EditProfileScreen" component={EditProfileScreen as React.ComponentType} />
-      <ProfileNav.Screen name="PromoCodeScreen" component={PromoCodeScreen as React.ComponentType} />
-      <ProfileNav.Screen name="AppointmentsScreen" component={AppointmentsScreen as React.ComponentType} />
-      <ProfileNav.Screen name="SavedBoutiquesScreen" component={SavedBoutiquesScreen as React.ComponentType} />
+      <ProfileNav.Screen name="UserProfileScreen" component={UserProfileMembersScreen as React.ComponentType} />
+      <ProfileNav.Screen name="ProfileScreen" component={ProfileMembersScreen} />
+      <ProfileNav.Screen name="EditProfileScreen" component={EditProfileMembersScreen as React.ComponentType} />
+      <ProfileNav.Screen name="PromoCodeScreen" component={PromoCodeMembersScreen as React.ComponentType} />
+      <ProfileNav.Screen name="AppointmentsScreen" component={AppointmentsMembersScreen as React.ComponentType} />
+      <ProfileNav.Screen name="SavedBoutiquesScreen" component={SavedBoutiquesMembersScreen as React.ComponentType} />
       <ProfileNav.Screen name="BoutiqueProfileScreen" component={BoutiqueProfileScreen as React.ComponentType} />
-      <ProfileNav.Screen name="BookAppointmentScreen" component={BookAppointmentScreen as React.ComponentType} />
-      <ProfileNav.Screen name="GeneralInformationScreen" component={GeneralInformationScreen} />
-      <ProfileNav.Screen name="BridalDNAScreen" component={BridalDNAScreen} />
-      <ProfileNav.Screen name="ShareYourStoryScreen" component={ShareYourStoryScreen} />
-      <ProfileNav.Screen name="ShoppingPreferencesScreen" component={ShoppingPreferencesScreen} />
-      <ProfileNav.Screen name="BuildYourMoodboardScreen" component={BuildYourMoodboardScreen} />
-      <ProfileNav.Screen name="SettingsScreen" component={SettingsScreen} />
-      <ProfileNav.Screen name="ReferencePhotoScreen" component={ReferencePhotoScreen as React.ComponentType} />
-      <ProfileNav.Screen name="LoginSecurityScreen" component={LoginSecurityScreen} />
+      <ProfileNav.Screen name="BookAppointmentScreen" component={BookAppointmentMembersScreen as React.ComponentType} />
+      <ProfileNav.Screen name="GeneralInformationScreen" component={GeneralInformationMembersScreen} />
+      <ProfileNav.Screen name="BridalDNAScreen" component={BridalDNAMembersScreen} />
+      <ProfileNav.Screen name="ShareYourStoryScreen" component={ShareYourStoryMembersScreen} />
+      <ProfileNav.Screen name="ShoppingPreferencesScreen" component={ShoppingPreferencesMembersScreen} />
+      <ProfileNav.Screen name="BuildYourMoodboardScreen" component={BuildYourMoodboardMembersScreen} />
+      <ProfileNav.Screen name="SettingsScreen" component={SettingsMembersScreen} />
+      <ProfileNav.Screen name="ReferencePhotoScreen" component={ReferencePhotoMembersScreen as React.ComponentType} />
+      <ProfileNav.Screen name="LoginSecurityScreen" component={LoginSecurityMembersScreen} />
       <ProfileNav.Screen name="TermsScreen" component={TermsScreen} />
       <ProfileNav.Screen name="AboutScreen" component={AboutScreen} />
       <ProfileNav.Screen name="HelpCentreScreen" component={HelpCentreScreen} />
@@ -259,6 +287,7 @@ function MainTabs() {
 }
 
 export function AppStack() {
+  const { isGuest } = useGuest();
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -278,9 +307,16 @@ export function AppStack() {
   return (
     <RootNav.Navigator
       screenOptions={{ headerShown: false }}
-      initialRouteName={onboardingDone ? 'MainTabs' : 'Onboarding'}
+      initialRouteName={isGuest ? 'Landing' : onboardingDone || Platform.OS === 'web' ? 'MainTabs' : 'Onboarding'}
     >
-      <RootNav.Screen name="Onboarding" component={OnboardingScreen} />
+      {isGuest ? (
+        <>
+          <RootNav.Screen name="Landing" component={LandingScreen} />
+          <RootNav.Screen name="SignIn" component={WebSignInScreen} />
+        </>
+      ) : null}
+      {/* Web: a guest who signs in from the landing page has already seen what Bridee does */}
+      {Platform.OS !== 'web' ? <RootNav.Screen name="Onboarding" component={OnboardingScreen} /> : null}
       <RootNav.Screen name="MainTabs" component={MainTabs} />
       <RootNav.Screen
         name="ProfileStack"

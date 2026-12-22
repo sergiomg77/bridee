@@ -475,5 +475,38 @@
     "search": "Search",
     "messages": "Messages",
     "profile": "Profile"
+  },
+  "guest": {
+    "keep_browsing": "Keep browsing",
+    "sign_in_or_up": "Sign in / Sign up",
+    "see_contact": "Sign up to see contact details",
+    "reason_tryon": "Create a free account to try this dress on with AI.",
+    "reason_contact": "Create a free account to contact boutiques and vendors.",
+    "reason_book": "Create a free account to book an appointment.",
+    "reason_save": "Create a free account to save the dresses and boutiques you love.",
+    "reason_dna": "Create a free account to take the Bridal DNA quiz.",
+    "reason_messages": "Create a free account to message boutiques.",
+    "reason_profile": "Create a free account to set up your profile."
+  },
+  "landing": {
+    "title": "Bridee | Wedding dresses from real boutiques, with AI try-on",
+    "hero_title": "Find your wedding dress",
+    "hero_body": "Browse real dresses from real bridal boutiques, see how they look on you with AI, and book a visit.",
+    "browse": "Browse dresses",
+    "sign_up": "Create free account",
+    "sign_in": "Sign in",
+    "new_title": "New on Bridee",
+    "how_title": "How it works",
+    "step1_title": "Browse",
+    "step1_body": "Look through dresses from bridal boutiques, with prices, sizes and details. No account needed.",
+    "step2_title": "Try on with AI",
+    "step2_body": "Upload a photo of yourself and see the dress on you before you visit.",
+    "step3_title": "Meet the boutique",
+    "step3_body": "Message the boutique and book an appointment to try the dress in person.",
+    "who_title": "Who it's for",
+    "who_brides_title": "Brides",
+    "who_brides_body": "Shortlist dresses at home, compare them side by side, and visit only the boutiques you like.",
+    "who_boutiques_title": "Boutiques",
+    "who_boutiques_body": "Show your collection to brides who are looking, and share one link to your page."
   }
 }

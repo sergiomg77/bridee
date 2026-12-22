@@ -93,6 +93,9 @@ export type ProfileStackParamList = {
 };
 
 export type RootStackParamList = {
+  // Web guests only
+  Landing: undefined;
+  SignIn: { mode?: 'signin' | 'signup' } | undefined;
   Onboarding: undefined;
   MainTabs: NavigatorScreenParams<AppTabParamList> | undefined;
   ProfileStack: NavigatorScreenParams<ProfileStackParamList> | undefined;

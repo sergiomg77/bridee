@@ -1,12 +1,10 @@
 import { Platform } from 'react-native';
 import type { LinkingOptions } from '@react-navigation/native';
-import type { AuthStackParamList, RootStackParamList } from '../types/navigation';
-
-type LinkedParamList = RootStackParamList & AuthStackParamList;
+import type { RootStackParamList } from '../types/navigation';
 
 // Native deep links. The public boutique page (https://api.bridee.app/b/<slug>) has an
 // "Open in the Bridee app" button that opens bridee://boutique/<boutiqueId>.
-const nativeConfig: LinkingOptions<LinkedParamList>['config'] = {
+const nativeConfig: LinkingOptions<RootStackParamList>['config'] = {
   screens: {
     MainTabs: {
       screens: {
@@ -24,16 +22,17 @@ const nativeConfig: LinkingOptions<LinkedParamList>['config'] = {
 // Web: every screen gets a readable URL, so the browser's back button, refresh and shared
 // links work. Screens that exist in several tabs get a tab prefix, because two screens
 // can't share one URL pattern. /boutique/<id> matches the native deep link.
-const webConfig: LinkingOptions<LinkedParamList>['config'] = {
+// Guests get the public landing page at "/" and Discover at /discover. Members keep Discover at
+// "/", and /discover opens it too, so a link shared by a guest works for everyone.
+const webConfig = (isGuest: boolean): LinkingOptions<RootStackParamList>['config'] => ({
   screens: {
-    AuthScreen: 'sign-in',
-    Onboarding: 'welcome',
+    ...(isGuest ? { Landing: '', SignIn: 'sign-in' } : {}),
     MainTabs: {
       screens: {
         Home: {
           initialRouteName: 'DiscoverScreen',
           screens: {
-            DiscoverScreen: '',
+            DiscoverScreen: isGuest ? 'discover' : { path: '', alias: ['discover'] },
             DressDetailScreen: 'dress/:boutiqueDressId',
             BoutiqueProfileScreen: 'discover/boutique/:boutiqueId',
             TryOnScreen: 'try-on/:boutiqueDressId',
@@ -120,11 +119,13 @@ const webConfig: LinkingOptions<LinkedParamList>['config'] = {
       },
     },
   },
-};
+});
 
-// NavigationContainer is typed with the signed-in tree (RootStackParamList); the web config also
-// names the signed-out AuthScreen, which mounts in the same container, hence the cast.
-export const linking = {
-  prefixes: ['bridee://'],
-  config: Platform.OS === 'web' ? webConfig : nativeConfig,
-} as LinkingOptions<LinkedParamList> as unknown as LinkingOptions<RootStackParamList>;
+const nativeLinking: LinkingOptions<RootStackParamList> = { prefixes: ['bridee://'], config: nativeConfig };
+const guestLinking: LinkingOptions<RootStackParamList> = { prefixes: ['bridee://'], config: webConfig(true) };
+const memberLinking: LinkingOptions<RootStackParamList> = { prefixes: ['bridee://'], config: webConfig(false) };
+
+export function getLinking(isGuest: boolean): LinkingOptions<RootStackParamList> {
+  if (Platform.OS !== 'web') return nativeLinking;
+  return isGuest ? guestLinking : memberLinking;
+}

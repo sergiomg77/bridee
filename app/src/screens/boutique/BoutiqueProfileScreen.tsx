@@ -21,6 +21,8 @@ import { API } from '../../constants/api';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { Boutique, BoutiqueReview } from '../../types/boutique';
+import { useGuest } from '../../guest/GuestContext';
+import { usePageTitle } from '../../guest/usePageTitle';
 import type { BoutiqueDress } from '../../types/dress';
 import { colors, fonts, radii, useResponsive, gridLayout } from '../../theme';
 
@@ -60,9 +62,19 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
   const containerStyle = [styles.container, isTablet && { maxWidth: wideMaxWidth }];
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const { isGuest, promptSignUp, completedAction } = useGuest();
+
+  usePageTitle(boutique ? `${boutique.name} | Bridee` : null);
+
+  // Guests get the profile without contact details, so it loads again after sign-up
   useEffect(() => {
     load();
-  }, []);
+  }, [isGuest]);
+
+  // Saved on the guest's behalf right after she signed up
+  useEffect(() => {
+    if (completedAction?.type === 'save_boutique' && completedAction.id === boutiqueId) setIsSaved(true);
+  }, [completedAction, boutiqueId]);
 
   async function load() {
     setLoading(true);
@@ -89,6 +101,10 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
 
   async function handleChat() {
     if (startingChat) return;
+    if (isGuest) {
+      promptSignUp('contact');
+      return;
+    }
     setStartingChat(true);
     const { data, error } = await startConversation({ participant_type: 'boutique', participant_id: boutiqueId });
     setStartingChat(false);
@@ -121,6 +137,10 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
 
   async function handleSaveToggle() {
     if (!boutique || savingState) return;
+    if (isGuest) {
+      promptSignUp('save', { type: 'save_boutique', id: boutiqueId });
+      return;
+    }
     setSavingState(true);
     if (isSaved) {
       await unsaveBoutique(boutiqueId);
@@ -204,6 +224,18 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
               {[boutique.address, boutique.city, boutique.country].filter(Boolean).join(', ')}
             </Text>
           </View>
+        ) : null}
+
+        {isGuest ? (
+          <TouchableOpacity
+            testID="boutique-contact-gate"
+            style={styles.aboutRow}
+            onPress={() => promptSignUp('contact')}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="call-outline" size={16} color={colors.accent} />
+            <Text style={[styles.aboutText, styles.contactGate]}>{t('guest.see_contact')}</Text>
+          </TouchableOpacity>
         ) : null}
 
         {boutique.phone ? (
@@ -600,6 +632,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   aboutText: { flex: 1, fontFamily: fonts.sans400, fontSize: 14, color: colors.text, lineHeight: 22 },
+  contactGate: { fontFamily: fonts.sans600, color: colors.accentPressed },
   socialRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   socialChip: {
     flexDirection: 'row',
