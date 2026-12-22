@@ -6,7 +6,7 @@ import {
   getAllDresses,
   getBoutique,
   getBoutiqueDresses,
-  getBoutiques,
+  getCatalogue,
   getDress,
   type PublicBoutique,
   type PublicDress,
@@ -32,6 +32,7 @@ type HeadOptions = {
   path: string;
   image?: string | null;
   jsonLd?: object;
+  noindex?: boolean;
 };
 
 const HOME_TITLE = 'Bridee | Wedding dresses from real boutiques, with AI try-on';
@@ -69,7 +70,7 @@ function shorten(text: string, max = 160): string {
   return clean.length <= max ? clean : `${clean.slice(0, max - 1).trimEnd()}…`;
 }
 
-function renderHead({ title, description, path, image, jsonLd }: HeadOptions): string {
+function renderHead({ title, description, path, image, jsonLd, noindex }: HeadOptions): string {
   const url = `${SITE_URL}${path}`;
   const img = image ?? `${SITE_URL}/icon-512.png`;
   const tags = [
@@ -84,6 +85,7 @@ function renderHead({ title, description, path, image, jsonLd }: HeadOptions): s
     `<meta property="og:image" content="${escapeHtml(img)}" />`,
     `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
   ];
+  if (noindex) tags.push('<meta name="robots" content="noindex" />');
   if (jsonLd) {
     // "<" is escaped so text from the database can't close the script tag
     const json = JSON.stringify({ '@context': 'https://schema.org', ...jsonLd }).replace(/</g, '\\u003c');
@@ -121,7 +123,7 @@ function boutiqueList(boutiques: PublicBoutique[]): string {
 
 // Same message as LandingScreen, with links to every boutique
 async function renderHome(): Promise<PageContent> {
-  const [dresses, boutiques] = await Promise.all([getAllDresses(), getBoutiques()]);
+  const { dresses, boutiques } = await getCatalogue();
 
   const main = `
 <h1>Find your wedding dress</h1>
@@ -137,12 +139,12 @@ ${dresses?.length ? `<h2>New on Bridee</h2>${dressList(dresses.slice(0, HOME_DRE
 <h2>Who it's for</h2>
 <p><strong>Brides:</strong> shortlist dresses at home, compare them side by side, and visit only the boutiques you like.</p>
 <p><strong>Boutiques:</strong> show your collection to brides who are looking, and share one link to your page.</p>
-${boutiques.data?.length ? `<h2>Bridal boutiques on Bridee</h2>${boutiqueList(boutiques.data)}` : ''}
+${boutiques?.length ? `<h2>Bridal boutiques on Bridee</h2>${boutiqueList(boutiques)}` : ''}
 <section lang="vi"><h2>Tìm chiếc váy cưới của bạn</h2><p>Xem váy cưới thật từ các cửa hàng váy cưới, thử váy trên ảnh của bạn bằng AI và đặt lịch đến thử.</p></section>`;
 
   return {
     status: 200,
-    cacheable: dresses !== null && boutiques.data !== null,
+    cacheable: dresses !== null && boutiques !== null,
     head: renderHead({
       title: HOME_TITLE,
       description: HOME_DESCRIPTION,
@@ -268,6 +270,8 @@ ${list.length ? `<h2>Wedding dresses</h2>${dressList(list)}` : ''}`;
       description,
       path,
       image,
+      // No dresses yet: visitors can open the page, search engines skip it
+      noindex: dresses.data?.length === 0,
       jsonLd: {
         '@type': 'ClothingStore',
         name: boutique.name,

@@ -72,9 +72,17 @@ function getById<T>(prefix: string, id: string, suffix = ''): Promise<ApiResult<
 export const getDress = (id: string) => getById<PublicDress>('/api/dresses', id);
 export const getBoutique = (id: string) => getById<PublicBoutique>('/api/boutiques', id);
 export const getBoutiqueDresses = (id: string) => getById<PublicDress[]>('/api/boutiques', id, '/dresses');
-export const getBoutiques = () => get<PublicBoutique[]>('/api/boutiques');
 
 export async function getAllDresses(): Promise<PublicDress[] | null> {
   const { data } = await get<{ dresses: PublicDress[] }>('/api/dresses/nearby');
   return data?.dresses ?? null;
+}
+
+// Every dress, and the boutiques that have at least one. An empty boutique page (often a test
+// account) has nothing for a visitor, so it isn't listed. A list is null when its call failed.
+export async function getCatalogue(): Promise<{ dresses: PublicDress[] | null; boutiques: PublicBoutique[] | null }> {
+  const [dresses, boutiques] = await Promise.all([getAllDresses(), get<PublicBoutique[]>('/api/boutiques')]);
+  if (!dresses || !boutiques.data) return { dresses, boutiques: null };
+  const withDresses = new Set(dresses.map((d) => d.boutiques?.id));
+  return { dresses, boutiques: boutiques.data.filter((b) => withDresses.has(b.id)) };
 }
