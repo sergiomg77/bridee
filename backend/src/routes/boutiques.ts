@@ -2,7 +2,9 @@ import { Router } from 'express';
 import { supabase } from '../lib/supabase';
 import { logger } from '../lib/logger';
 import { auth } from '../middleware/auth';
+import { optionalAuth } from '../middleware/optionalAuth';
 import { requireRole } from '../middleware/requireRole';
+import { GUEST_BOUTIQUE_COLUMNS, GuestDressRow, toGuestDress } from '../services/guestView';
 
 const router = Router();
 
@@ -17,6 +19,18 @@ async function verifyOwnership(boutiqueId: string, userId: string): Promise<bool
   return data !== null;
 }
 
+// Guests only see active boutiques, also when they ask for a boutique's dresses or reviews directly
+async function isActiveBoutique(boutiqueId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('boutiques')
+    .select('id')
+    .eq('id', boutiqueId)
+    .eq('status', 'active')
+    .maybeSingle();
+  if (error) logger.error('isActiveBoutique query failed', error);
+  return data !== null;
+}
+
 function makeSlug(name: string, userId: string): string {
   const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const suffix = userId.replace(/-/g, '').slice(0, 6);
@@ -26,7 +40,7 @@ function makeSlug(name: string, userId: string): string {
 // ── Listing & discovery ──────────────────────────────────────
 
 // GET /api/boutiques
-router.get('/', auth, async (req, res) => {
+router.get('/', optionalAuth, async (req, res) => {
   const { city, specialty_tags } = req.query as { city?: string; specialty_tags?: string };
 
   let query = supabase
@@ -71,13 +85,16 @@ router.get('/saved', auth, async (req, res) => {
 });
 
 // GET /api/boutiques/:id — full profile
-router.get('/:id', auth, async (req, res) => {
+router.get('/:id', optionalAuth, async (req, res) => {
   const { id } = req.params as { id: string };
+
+  // Members get the full profile; guests get it without contact details (see guestView)
+  const columns = req.user ? '*' : GUEST_BOUTIQUE_COLUMNS;
 
   const { data, error } = await supabase
     .from('boutiques')
     .select(`
-      *,
+      ${columns},
       boutique_cover_photos(id, path, sort_order),
       boutique_opening_hours(id, day_of_week, open_time, close_time, is_closed),
       boutique_services(id, name, description, sort_order),
@@ -98,8 +115,13 @@ router.get('/:id', auth, async (req, res) => {
 });
 
 // GET /api/boutiques/:id/dresses
-router.get('/:id/dresses', auth, async (req, res) => {
+router.get('/:id/dresses', optionalAuth, async (req, res) => {
   const { id } = req.params as { id: string };
+
+  if (!req.user && !(await isActiveBoutique(id))) {
+    res.status(404).json({ data: null, error: 'Boutique not found' });
+    return;
+  }
 
   const { data, error } = await supabase
     .from('boutique_dresses')
@@ -113,6 +135,7 @@ router.get('/:id/dresses', auth, async (req, res) => {
         id, title, subtitle, silhouette, neckline, sleeve, back_style, length, train,
         color_name, color_code, fabric, details, style_tags, event_types,
         condition, availability, additional_services,
+        is_deleted,
         dress_photos(id, path, sort_order, is_tryon_eligible)
       )
     `)
@@ -126,14 +149,28 @@ router.get('/:id/dresses', auth, async (req, res) => {
     return;
   }
 
+  if (!req.user) {
+    const listed = (data ?? []).filter((row) => {
+      const dress = row.dresses as unknown as { is_deleted: boolean } | null;
+      return dress !== null && !dress.is_deleted;
+    });
+    res.json({ data: listed.map((row) => toGuestDress(row as unknown as GuestDressRow)), error: null });
+    return;
+  }
+
   res.json({ data, error: null });
 });
 
 // ── Reviews ──────────────────────────────────────────────────
 
 // GET /api/boutiques/:id/reviews
-router.get('/:id/reviews', auth, async (req, res) => {
+router.get('/:id/reviews', optionalAuth, async (req, res) => {
   const { id } = req.params as { id: string };
+
+  if (!req.user && !(await isActiveBoutique(id))) {
+    res.status(404).json({ data: null, error: 'Boutique not found' });
+    return;
+  }
 
   const { data, error } = await supabase
     .from('boutique_reviews')
@@ -144,6 +181,12 @@ router.get('/:id/reviews', auth, async (req, res) => {
   if (error) {
     logger.error('GET /boutiques/:id/reviews failed', error);
     res.status(500).json({ data: null, error: error.message });
+    return;
+  }
+
+  if (!req.user) {
+    // Reviewer ids are account ids, so they stay out of the public response
+    res.json({ data: (data ?? []).map(({ user_id: _userId, ...review }) => review), error: null });
     return;
   }
 

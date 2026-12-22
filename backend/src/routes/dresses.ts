@@ -2,9 +2,11 @@ import { Router } from 'express';
 import { supabase } from '../lib/supabase';
 import { logger } from '../lib/logger';
 import { auth } from '../middleware/auth';
+import { optionalAuth } from '../middleware/optionalAuth';
 import { requireRole } from '../middleware/requireRole';
 import { buildLikeProfile, rankCandidates, DnaAnswers, RankableCandidate, RankableDress } from '../services/dnaRanking';
 import { countCities, sameCity } from '../services/cityMatch';
+import { GuestDressRow, isListedForGuests, toGuestDress, toGuestDresses } from '../services/guestView';
 
 const router = Router();
 
@@ -21,7 +23,7 @@ const BOUTIQUE_DRESS_LIST_SELECT = `
     is_deleted,
     dress_photos(id, path, sort_order, is_tryon_eligible)
   ),
-  boutiques(id, name, city)
+  boutiques(id, name, city, status)
 ` as const;
 
 // Feed adds the attributes Bridal DNA ranking scores on
@@ -38,7 +40,7 @@ const BOUTIQUE_DRESS_FEED_SELECT = `
     is_deleted,
     dress_photos(id, path, sort_order, is_tryon_eligible)
   ),
-  boutiques(id, name, city)
+  boutiques(id, name, city, status)
 ` as const;
 
 // Near Me needs the boutique's address and status
@@ -98,13 +100,20 @@ function countById(rows: Array<{ boutique_dress_id: unknown }>): Map<string, num
   return counts;
 }
 
+// Read routes below use optionalAuth: visitors on the web version can browse without an account.
+// Guests get rows through toGuestDresses (no contact details, no hidden prices, active boutiques only).
+function forViewer(rows: unknown[] | null, isGuest: boolean): unknown[] {
+  return isGuest ? toGuestDresses((rows ?? []) as GuestDressRow[]) : (rows ?? []);
+}
+
 // ── Discovery routes (specific paths before /:boutiqueDressId) ──
 
 // GET /api/dresses/feed
 // Returns boutique_dresses not yet swiped by this user, with optional style_tag filter.
 // replay=1 starts the feed over once everything is swiped: swiped dresses are included again,
 // still ranked, and paged with offset so the bride can keep going.
-router.get('/feed', auth, async (req, res) => {
+// Guests have no swipes, so they always page through every dress with offset, newest first.
+router.get('/feed', optionalAuth, async (req, res) => {
   const { style_tags, limit, replay, offset } = req.query as {
     style_tags?: string;
     limit?: string;
@@ -112,17 +121,22 @@ router.get('/feed', auth, async (req, res) => {
     offset?: string;
   };
   const pageLimit = Math.min(parseInt(limit ?? '20', 10) || 20, 50);
-  const isReplay = replay === '1' || replay === 'true';
+  const userId = req.user?.id;
+  const isReplay = !userId || replay === '1' || replay === 'true';
   const pageOffset = isReplay ? Math.max(parseInt(offset ?? '0', 10) || 0, 0) : 0;
 
   // Step 1: this user's swipes, Bridal DNA answers and liked dress attributes
-  const userId = req.user!.id;
-
-  const [swipedRes, dnaRes, likedRes] = await Promise.all([
-    supabase.from('user_swipes').select('boutique_dress_id').eq('user_id', userId),
-    supabase.from('bridal_dna_responses').select(DNA_SELECT).eq('user_id', userId).maybeSingle(),
-    supabase.from('user_swipes').select(LIKED_DRESS_SELECT).eq('user_id', userId).eq('direction', 'like').limit(500),
-  ]);
+  const [swipedRes, dnaRes, likedRes] = userId
+    ? await Promise.all([
+        supabase.from('user_swipes').select('boutique_dress_id').eq('user_id', userId),
+        supabase.from('bridal_dna_responses').select(DNA_SELECT).eq('user_id', userId).maybeSingle(),
+        supabase.from('user_swipes').select(LIKED_DRESS_SELECT).eq('user_id', userId).eq('direction', 'like').limit(500),
+      ])
+    : [
+        { data: [], error: null },
+        { data: null, error: null },
+        { data: [], error: null },
+      ];
 
   if (swipedRes.error) {
     logger.error('GET /dresses/feed swipes query failed', swipedRes.error);
@@ -184,14 +198,14 @@ router.get('/feed', auth, async (req, res) => {
   }
 
   // Filter out soft-deleted dresses
-  const candidates = ((data ?? []) as unknown as Array<RankableCandidate & { dresses: { is_deleted?: boolean } | null }>)
+  const candidates = (forViewer(data, !userId) as Array<RankableCandidate & { dresses: { is_deleted?: boolean } | null }>)
     .filter((bd) => bd.dresses && !bd.dresses.is_deleted);
 
   // Step 4: Rank by Bridal DNA + liked-dress attributes, return the top page
   const feed = rankCandidates(candidates, dna, buildLikeProfile(likedDresses)).slice(pageOffset, pageOffset + pageLimit);
 
   logger.info(
-    `GET /dresses/feed user=${userId} replay=${isReplay ? `yes offset=${pageOffset}` : 'no'} swiped=${excludeIds.length} candidates=${candidates.length} dna=${dna ? 'yes' : 'no'} likes=${likedDresses.length} returning=${feed.length}`
+    `GET /dresses/feed user=${userId ?? 'guest'} replay=${isReplay ? `yes offset=${pageOffset}` : 'no'} swiped=${excludeIds.length} candidates=${candidates.length} dna=${dna ? 'yes' : 'no'} likes=${likedDresses.length} returning=${feed.length}`
   );
   res.json({ data: feed, error: null });
 });
@@ -208,7 +222,7 @@ type NearbyRow = {
   boutiques: { id: string; name: string; city: string | null; address: string | null; status?: string | null } | null;
 };
 
-router.get('/nearby', auth, async (req, res) => {
+router.get('/nearby', optionalAuth, async (req, res) => {
   const { city } = req.query as { city?: string };
 
   const { data, error } = await supabase
@@ -224,7 +238,7 @@ router.get('/nearby', auth, async (req, res) => {
     return;
   }
 
-  const rows = ((data ?? []) as unknown as NearbyRow[]).filter(
+  const rows = (forViewer(data, !req.user) as NearbyRow[]).filter(
     (bd) => bd.dresses && !bd.dresses.is_deleted && bd.boutiques && (bd.boutiques.status ?? 'active') === 'active'
   );
   const cities = countCities(rows.map((bd) => bd.boutiques?.city));
@@ -236,7 +250,7 @@ router.get('/nearby', auth, async (req, res) => {
 
 // GET /api/dresses/explore
 // Four curated sections: trending, top, new_arrivals, hot_deals
-router.get('/explore', auth, async (req, res) => {
+router.get('/explore', optionalAuth, async (req, res) => {
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
   // Run independent queries in parallel
@@ -313,12 +327,13 @@ router.get('/explore', auth, async (req, res) => {
       : Promise.resolve({ data: [] }),
   ]);
 
+  const isGuest = !req.user;
   res.json({
     data: {
-      trending: trendingDresses ?? [],
-      top: topDresses ?? [],
-      new_arrivals: newArrivals ?? [],
-      hot_deals: hotDeals ?? [],
+      trending: forViewer(trendingDresses, isGuest),
+      top: forViewer(topDresses, isGuest),
+      new_arrivals: forViewer(newArrivals, isGuest),
+      hot_deals: forViewer(hotDeals, isGuest),
     },
     error: null,
   });
@@ -326,7 +341,7 @@ router.get('/explore', auth, async (req, res) => {
 
 // GET /api/dresses/search
 // Full filter set across dress + boutique_dress attributes
-router.get('/search', auth, async (req, res) => {
+router.get('/search', optionalAuth, async (req, res) => {
   const {
     style_tags,
     silhouette,
@@ -407,11 +422,11 @@ router.get('/search', auth, async (req, res) => {
     return;
   }
 
-  res.json({ data, error: null });
+  res.json({ data: forViewer(data, !req.user), error: null });
 });
 
 // GET /api/dresses/similar/:boutiqueDressId — must be before /:boutiqueDressId
-router.get('/similar/:boutiqueDressId', auth, async (req, res) => {
+router.get('/similar/:boutiqueDressId', optionalAuth, async (req, res) => {
   const { boutiqueDressId } = req.params as { boutiqueDressId: string };
 
   // Get source dress attributes
@@ -479,13 +494,13 @@ router.get('/similar/:boutiqueDressId', auth, async (req, res) => {
     return;
   }
 
-  res.json({ data, error: null });
+  res.json({ data: forViewer(data, !req.user), error: null });
 });
 
 // ── Single dress detail ──────────────────────────────────────
 
 // GET /api/dresses/:boutiqueDressId — full detail
-router.get('/:boutiqueDressId', auth, async (req, res) => {
+router.get('/:boutiqueDressId', optionalAuth, async (req, res) => {
   const { boutiqueDressId } = req.params as { boutiqueDressId: string };
 
   const { data, error } = await supabase
@@ -497,7 +512,7 @@ router.get('/:boutiqueDressId', auth, async (req, res) => {
         dress_photos(id, path, sort_order, is_tryon_eligible)
       ),
       boutiques(
-        id, name, city, logo_path, phone, zalo, instagram, facebook,
+        id, name, city, status, logo_path, phone, zalo, instagram, facebook,
         boutique_packages(id, name, description, price, currency, includes)
       )
     `)
@@ -508,6 +523,16 @@ router.get('/:boutiqueDressId', auth, async (req, res) => {
   if (error) {
     const status = error.code === 'PGRST116' ? 404 : 500;
     res.status(status).json({ data: null, error: error.message });
+    return;
+  }
+
+  if (!req.user) {
+    const row = data as unknown as GuestDressRow;
+    if (!isListedForGuests(row)) {
+      res.status(404).json({ data: null, error: 'Dress not found' });
+      return;
+    }
+    res.json({ data: toGuestDress(row), error: null });
     return;
   }
 
