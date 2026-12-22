@@ -475,5 +475,38 @@
     "search": "Tìm kiếm",
     "messages": "Tin nhắn",
     "profile": "Hồ sơ"
+  },
+  "guest": {
+    "keep_browsing": "Tiếp tục xem",
+    "sign_in_or_up": "Đăng nhập / Đăng ký",
+    "see_contact": "Đăng ký để xem thông tin liên hệ",
+    "reason_tryon": "Tạo tài khoản miễn phí để thử váy này bằng AI.",
+    "reason_contact": "Tạo tài khoản miễn phí để liên hệ với cửa hàng và nhà cung cấp.",
+    "reason_book": "Tạo tài khoản miễn phí để đặt lịch hẹn.",
+    "reason_save": "Tạo tài khoản miễn phí để lưu váy và cửa hàng bạn thích.",
+    "reason_dna": "Tạo tài khoản miễn phí để làm bài trắc nghiệm Bridal DNA.",
+    "reason_messages": "Tạo tài khoản miễn phí để nhắn tin cho cửa hàng.",
+    "reason_profile": "Tạo tài khoản miễn phí để thiết lập hồ sơ của bạn."
+  },
+  "landing": {
+    "title": "Bridee | Váy cưới từ các cửa hàng thật, thử váy bằng AI",
+    "hero_title": "Tìm chiếc váy cưới của bạn",
+    "hero_body": "Xem váy cưới thật từ các cửa hàng váy cưới, thử váy trên ảnh của bạn bằng AI và đặt lịch đến thử.",
+    "browse": "Xem váy cưới",
+    "sign_up": "Tạo tài khoản miễn phí",
+    "sign_in": "Đăng nhập",
+    "new_title": "Váy mới trên Bridee",
+    "how_title": "Cách hoạt động",
+    "step1_title": "Khám phá",
+    "step1_body": "Xem váy từ các cửa hàng váy cưới, kèm giá, kích cỡ và chi tiết. Không cần tài khoản.",
+    "step2_title": "Thử váy bằng AI",
+    "step2_body": "Tải ảnh của bạn lên và xem chiếc váy trên người bạn trước khi đến cửa hàng.",
+    "step3_title": "Gặp cửa hàng",
+    "step3_body": "Nhắn tin cho cửa hàng và đặt lịch hẹn để thử váy trực tiếp.",
+    "who_title": "Bridee dành cho ai",
+    "who_brides_title": "Cô dâu",
+    "who_brides_body": "Chọn trước những chiếc váy yêu thích tại nhà, so sánh và chỉ đến những cửa hàng bạn thích.",
+    "who_boutiques_title": "Cửa hàng váy cưới",
+    "who_boutiques_body": "Giới thiệu bộ sưu tập đến các cô dâu đang tìm váy và chia sẻ một liên kết đến trang của bạn."
   }
 }

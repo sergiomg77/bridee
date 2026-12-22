@@ -4,13 +4,15 @@
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- page-head -->
     <title>Bridee</title>
     <meta name="description" content="Discover wedding dresses from real boutiques and try them on virtually." />
-    <meta name="theme-color" content="#FAF8F5" />
     <meta property="og:title" content="Bridee" />
     <meta property="og:description" content="Discover wedding dresses from real boutiques and try them on virtually." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/icon-512.png" />
+    <!-- /page-head -->
+    <meta name="theme-color" content="#FAF8F5" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Bridee" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -40,9 +42,47 @@
         flex: 1;
       }
     </style>
+    <!-- Readable copy of public pages, filled in by server/pages.ts and removed once the app has loaded -->
+    <style>
+      #prerender {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        overflow: auto;
+        padding: 0 20px 56px;
+        background: #FAF8F5;
+        color: #3A2E2B;
+        font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      #prerender > * { max-width: 1040px; margin: 0 auto; }
+      #prerender header { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
+      #prerender nav { display: flex; gap: 18px; font-size: 14px; }
+      #prerender a { color: #3A2E2B; }
+      #prerender .brand { color: #D8A7A7; font: 700 28px Georgia, serif; text-decoration: none; }
+      #prerender h1 { font: 600 40px/1.15 Georgia, serif; }
+      #prerender h2 { font: 600 26px Georgia, serif; margin-top: 40px; }
+      #prerender h3 { font-size: 14px; margin: 8px 0 0; }
+      #prerender .button { display: inline-block; padding: 12px 26px; border-radius: 99px; background: #D8A7A7; color: #fff; font-weight: 700; text-decoration: none; }
+      #prerender .hero { width: 100%; max-width: 480px; border-radius: 16px; }
+      #prerender .dresses { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 14px; padding: 0; list-style: none; }
+      #prerender .dresses img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; }
+      #prerender .dresses p { margin: 2px 0 0; font-size: 13px; color: #8C827F; }
+      #prerender dt { float: left; clear: left; width: 140px; color: #8C827F; }
+      #prerender dd { margin: 0 0 6px 140px; }
+      /* Signed-in brides go straight to the app */
+      .signed-in #prerender { display: none; }
+    </style>
+    <script>
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          if (/^sb-.*-auth-token$/.test(localStorage.key(i))) document.documentElement.classList.add('signed-in');
+        }
+      } catch (e) {}
+    </script>
   </head>
 
   <body>
+    <!-- page-body -->
     <noscript>
       You need to enable JavaScript to run Bridee.
     </noscript>

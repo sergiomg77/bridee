@@ -74,12 +74,14 @@ router.get('/:slugOrId', async (req, res) => {
     });
 
   const baseUrl = process.env.BRIDEE_PUBLIC_BASE_URL ?? 'https://api.bridee.app';
+  const webBaseUrl = process.env.BRIDEE_WEB_URL ?? 'https://bridee.app';
   const pageUrl = `${baseUrl}/b/${encodeURIComponent(slugOrId)}`;
   res.set('Cache-Control', 'public, max-age=300');
   res.send(
     renderBoutiqueLandingPage(boutique, dresses, {
       supabaseUrl: process.env.BRIDEE_SUPABASE_URL ?? '',
       pageUrl,
+      webUrl: `${webBaseUrl}/boutique/${encodeURIComponent(boutique.id)}`,
       iosAppUrl: process.env.BRIDEE_IOS_APP_URL,
       androidAppUrl: process.env.BRIDEE_ANDROID_APP_URL,
     })

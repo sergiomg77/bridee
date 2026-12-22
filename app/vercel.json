@@ -4,10 +4,18 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build:web",
   "outputDirectory": "dist",
+  "functions": {
+    "api/page.ts": { "includeFiles": "dist/app.html" }
+  },
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/", "destination": "/api/page?view=home" },
+    { "source": "/discover", "destination": "/api/page?view=discover" },
+    { "source": "/explore", "destination": "/api/page?view=explore" },
+    { "source": "/dress/:id", "destination": "/api/page?view=dress&id=:id" },
+    { "source": "/(explore|search|saved)/dress/:id", "destination": "/api/page?view=dress&id=:id" },
+    { "source": "/boutique/:id", "destination": "/api/page?view=boutique&id=:id" },
+    { "source": "/(discover|search|saved)/boutique/:id", "destination": "/api/page?view=boutique&id=:id" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/((?!api/).*)", "destination": "/app.html" }
   ]
 }

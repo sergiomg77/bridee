@@ -11,7 +11,7 @@ const boutique = {
   logo_path: 'b1/logo.jpg',
 };
 
-const opts = { supabaseUrl: 'https://x.supabase.co', pageUrl: 'https://api.bridee.app/b/ciel' };
+const opts = { supabaseUrl: 'https://x.supabase.co', pageUrl: 'https://api.bridee.app/b/ciel', webUrl: 'https://bridee.app/boutique/11111111-1111-1111-1111-111111111111' };
 
 test('escapeHtml escapes markup and quotes', () => {
   assert.equal(escapeHtml(`<a href="x">'&`), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;');
@@ -24,6 +24,7 @@ test('landing page escapes boutique text and links the app', () => {
   assert.ok(html.includes('12 &quot;Hang&quot; Street, Hanoi'));
   assert.ok(html.includes('bridee://boutique/11111111-1111-1111-1111-111111111111'));
   assert.ok(html.includes('coming soon to the App Store'));
+  assert.ok(html.includes('href="https://bridee.app/boutique/11111111-1111-1111-1111-111111111111"'));
 });
 
 test('landing page uses sized dress covers and hides hidden prices', () => {

@@ -58,6 +58,10 @@ export async function signUp(data: AuthFormData): Promise<AuthResult<Session>> {
     const { data: result, error } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
+      // Web: the confirmation link comes back to this site
+      ...(Platform.OS === 'web' && typeof window !== 'undefined'
+        ? { options: { emailRedirectTo: window.location.origin } }
+        : {}),
     });
 
     if (error) {

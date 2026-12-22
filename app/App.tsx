@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, ActivityIndicator, Platform, StyleSheet } from 'react-native';
 import { NavigationContainer, DefaultTheme, type Theme } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -22,7 +22,9 @@ import logger from './src/lib/logger';
 import { initI18n } from './src/i18n';
 import { AuthStack, AppStack } from './src/navigation/AppNavigator';
 import { navigationRef } from './src/navigation/navigationRef';
-import { linking } from './src/navigation/linking';
+import { getLinking } from './src/navigation/linking';
+import { GuestProvider } from './src/guest/GuestContext';
+import { takeIntent, type GuestAction } from './src/guest/pendingIntent';
 import { colors } from './src/theme';
 
 const navigationTheme: Theme = {
@@ -38,9 +40,13 @@ const navigationTheme: Theme = {
   },
 };
 
+// The web version can be browsed without an account; iOS and Android start at sign-in
+const GUESTS_ALLOWED = Platform.OS === 'web';
+
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [initialAction, setInitialAction] = useState<GuestAction | null>(null);
   const [fontsLoaded, fontError] = useFonts({
     PlayfairDisplay_500Medium,
     PlayfairDisplay_600SemiBold,
@@ -62,9 +68,18 @@ export default function App() {
     Promise.all([
       supabase.auth.getSession(),
       initI18n(),
-    ]).then(([{ data, error }]) => {
+    ]).then(async ([{ data, error }]) => {
       if (error) {
         logger.error('App: failed to get initial session', error);
+      }
+      // Web: back from Google or the confirmation email, which always return to "/".
+      // Reopen the page the guest was on before the navigator reads the URL.
+      if (GUESTS_ALLOWED && data.session) {
+        const intent = await takeIntent();
+        if (intent) {
+          if (window.location.pathname === '/') window.history.replaceState(null, '', intent.path);
+          setInitialAction(intent.action);
+        }
       }
       setSession(data.session);
       setLoading(false);
@@ -78,7 +93,24 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []);
 
-  if (loading || (!fontsLoaded && !fontError)) {
+  const isGuest = GUESTS_ALLOWED && !session;
+  const ready = !loading && (fontsLoaded || fontError !== null);
+
+  // Web: the server sends a readable copy of public pages (server/pages.ts); drop it once the app can draw
+  useEffect(() => {
+    if (Platform.OS === 'web' && ready) document.getElementById('prerender')?.remove();
+  }, [ready]);
+
+  // Web: signing out goes back to the landing page
+  const wasGuest = useRef(isGuest);
+  useEffect(() => {
+    if (ready && isGuest && !wasGuest.current && navigationRef.isReady()) {
+      navigationRef.reset({ index: 0, routes: [{ name: 'Landing' }] });
+    }
+    if (ready) wasGuest.current = isGuest;
+  }, [ready, isGuest]);
+
+  if (!ready) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator size="large" color={colors.accent} />
@@ -92,11 +124,13 @@ export default function App() {
         <NavigationContainer
           ref={navigationRef}
           theme={navigationTheme}
-          linking={linking}
-          // Web: browser tab title (React Navigation would show the screen's code name)
-          documentTitle={{ formatter: () => 'Bridee' }}
+          linking={getLinking(isGuest)}
+          // Web: browser tab title, set with usePageTitle (React Navigation would show the screen's code name)
+          documentTitle={{ formatter: (options) => (options?.title ? String(options.title) : 'Bridee') }}
         >
-          {session ? <AppStack /> : <AuthStack />}
+          <GuestProvider isGuest={isGuest} initialAction={initialAction}>
+            {session || isGuest ? <AppStack /> : <AuthStack />}
+          </GuestProvider>
         </NavigationContainer>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -22,6 +22,8 @@ export type LandingDress = {
 export type LandingOptions = {
   supabaseUrl: string;
   pageUrl: string;
+  // The boutique's page on the web version, which anyone can browse without signing in
+  webUrl: string;
   iosAppUrl?: string;
   androidAppUrl?: string;
 };
@@ -104,6 +106,7 @@ export function renderBoutiqueLandingPage(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${name} on Bridee</title>
 <meta name="description" content="${description}">
+<link rel="canonical" href="${escapeHtml(options.webUrl)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bridee">
 <meta property="og:title" content="${name} on Bridee">
@@ -136,10 +139,11 @@ ${logoUrl ? `<img class="logo" src="${escapeHtml(logoUrl)}" alt="">` : '<div cla
 </div>
 ${boutique.about ? `<p class="about">${escapeHtml(boutique.about)}</p>` : ''}
 <div class="cta">
-<a class="btn" href="${escapeHtml(deepLink)}">Open in the Bridee app</a>
+<a class="btn" href="${escapeHtml(options.webUrl)}">Browse the collection</a>
+<a class="btn ghost" href="${escapeHtml(deepLink)}">Open in the Bridee app</a>
 ${storeButtons}
 </div>
-<p class="note">Try these dresses on virtually with AI in the Bridee app.</p>
+<p class="note">Try these dresses on virtually with AI on Bridee.</p>
 <div class="grid">${dressCards}</div>
 </main>
 </body>

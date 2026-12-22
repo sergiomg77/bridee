@@ -27,6 +27,7 @@ import { formatPrice } from '../../utils/currency';
 import { navigationRef } from '../../navigation/navigationRef';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
+import { useGuest } from '../../guest/GuestContext';
 import type {
   FilterConfig,
   VendorListing,
@@ -43,6 +44,7 @@ export default function VendorListingScreen({ route, navigation }: Props) {
   const { width: windowWidth } = useWindowDimensions();
   const photoWidth = Math.min(windowWidth, 430);
 
+  const { isGuest, promptSignUp, completedAction } = useGuest();
   const [listing, setListing] = useState<VendorListing | null>(null);
   const [filterConfig, setFilterConfig] = useState<FilterConfig | null>(null);
   const [isSaved, setIsSaved] = useState(false);
@@ -53,7 +55,12 @@ export default function VendorListingScreen({ route, navigation }: Props) {
 
   useEffect(() => {
     load();
-  }, [listingId]);
+  }, [listingId, isGuest]);
+
+  // Saved on the guest's behalf right after she signed up
+  useEffect(() => {
+    if (completedAction?.type === 'save_listing' && completedAction.id === listingId) setIsSaved(true);
+  }, [completedAction, listingId]);
 
   async function load() {
     setLoading(true);
@@ -62,7 +69,7 @@ export default function VendorListingScreen({ route, navigation }: Props) {
     const [detailResult, catsResult, savedResult] = await Promise.all([
       getListingDetail(listingId),
       getCategories(),
-      getSavedListings(),
+      isGuest ? { data: null, error: null } : getSavedListings(),
     ]);
 
     if (detailResult.error || !detailResult.data) {
@@ -89,6 +96,10 @@ export default function VendorListingScreen({ route, navigation }: Props) {
 
   async function handleSave() {
     if (!listing) return;
+    if (isGuest) {
+      promptSignUp('save', { type: 'save_listing', id: listing.id });
+      return;
+    }
     const wasSaved = isSaved;
     setIsSaved(!wasSaved);
     const { error: err } = wasSaved
@@ -102,6 +113,10 @@ export default function VendorListingScreen({ route, navigation }: Props) {
 
   async function handleInquire() {
     if (!listing || startingChat) return;
+    if (isGuest) {
+      promptSignUp('contact');
+      return;
+    }
     setStartingChat(true);
     const { data, error: err } = await startConversation({
       participant_type: 'vendor',

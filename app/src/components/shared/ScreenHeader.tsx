@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { navigationRef } from '../../navigation/navigationRef';
+import { useGuest } from '../../guest/GuestContext';
 import { colors, fonts, radii, useResponsive } from '../../theme';
 
 type Props = {
@@ -24,13 +25,15 @@ export default function ScreenHeader({
 }: Props) {
   // On wide web screens the side navigation holds Search, Messages and Profile
   const { isTablet } = useResponsive();
+  const { isGuest } = useGuest();
   const showShortcuts = !isTablet;
 
   function handleUserPress() {
     if (onUserPress) {
       onUserPress();
     } else if (navigationRef.isReady()) {
-      navigationRef.navigate('ProfileStack');
+      if (isGuest) navigationRef.navigate('SignIn');
+      else navigationRef.navigate('ProfileStack');
     }
   }
 

@@ -25,6 +25,7 @@ import { getStorageUrl } from '../../utils/image';
 import { formatPrice } from '../../utils/currency';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
+import { useGuest } from '../../guest/GuestContext';
 import type { FilterConfig, VendorListing } from '../../types/marketplace';
 import type { MarketplaceStackParamList } from '../../types/navigation';
 import { colors, fonts, radii, shadows } from '../../theme';
@@ -66,6 +67,7 @@ function applySort(listings: VendorListing[], sort: SortKey): VendorListing[] {
 export default function CategoryListingScreen({ route, navigation }: Props) {
   const { categoryId, categoryName } = route.params;
 
+  const { isGuest, promptSignUp, completedAction } = useGuest();
   const [listings, setListings] = useState<VendorListing[]>([]);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [filterConfig, setFilterConfig] = useState<FilterConfig | null>(null);
@@ -78,7 +80,14 @@ export default function CategoryListingScreen({ route, navigation }: Props) {
 
   useEffect(() => {
     loadInitial();
-  }, [categoryId]);
+  }, [categoryId, isGuest]);
+
+  // Saved on the guest's behalf right after she signed up
+  useEffect(() => {
+    if (completedAction?.type === 'save_listing') {
+      setSavedIds((prev) => new Set(prev).add(completedAction.id));
+    }
+  }, [completedAction]);
 
   async function loadInitial() {
     setLoading(true);
@@ -88,7 +97,7 @@ export default function CategoryListingScreen({ route, navigation }: Props) {
     const [catsResult, listingsResult, savedResult] = await Promise.all([
       getCategories(),
       getListings(categoryId),
-      getSavedListings(),
+      isGuest ? { data: null, error: null } : getSavedListings(),
     ]);
 
     if (catsResult.data) {
@@ -138,6 +147,10 @@ export default function CategoryListingScreen({ route, navigation }: Props) {
   }
 
   async function handleSave(listing: VendorListing) {
+    if (isGuest) {
+      promptSignUp('save', { type: 'save_listing', id: listing.id });
+      return;
+    }
     const wasSaved = savedIds.has(listing.id);
     setSavedIds(prev => {
       const next = new Set(prev);

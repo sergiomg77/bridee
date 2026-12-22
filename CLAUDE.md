@@ -173,6 +173,12 @@ RootStack
         └── ProfileScreen → GeneralInformation / BridalDNA / Settings / placeholders
 ```
 
+**Web guests (bridee.app only):**
+- Visitors browse without an account; native still starts at sign-in. `useGuest()` in `app/src/guest/GuestContext.tsx` gives `isGuest` and `promptSignUp(reason, action?)`
+- New screen that needs an account: wrap it with `membersOnly(Screen, reason)` in `AppNavigator.tsx`
+- API read routes guests use have `optionalAuth` and return rows through `backend/src/services/guestView.ts` (no contact details or hidden prices)
+- `app/api/page.ts` + `app/server/pages.ts` fill public pages with plain HTML for search engines; a new public page needs a rewrite in `app/vercel.json`
+
 ### Portal (portal/)
 - Next.js with login, dashboard, boutique profile (edit info, logo upload)
 

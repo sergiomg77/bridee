@@ -18,6 +18,7 @@ import { recordSwipe } from '../../services/swipe/swipeService';
 import { STYLE_TAGS } from '../../constants/dress';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
+import { useGuest } from '../../guest/GuestContext';
 import type { BoutiqueDress } from '../../types/dress';
 import type { DiscoverStackParamList } from '../../types/navigation';
 import { colors, fonts, radii, useResponsive } from '../../theme';
@@ -33,6 +34,7 @@ const CARD_RATIO = 1.4;
 type FeedPage = { dresses: BoutiqueDress[]; replay: boolean; replayOffset: number };
 
 export default function DiscoverScreen({ navigation }: Props) {
+  const { isGuest, promptSignUp } = useGuest();
   const [dresses, setDresses] = useState<BoutiqueDress[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -64,7 +66,7 @@ export default function DiscoverScreen({ navigation }: Props) {
 
   useEffect(() => {
     loadFeed(activeTag);
-  }, [activeTag]);
+  }, [activeTag, isGuest]);
 
   // Next page of the feed. Unswiped dresses first; once there are none, start over with
   // every dress (replay), and loop back to the start when the replay reaches the end.
@@ -101,10 +103,11 @@ export default function DiscoverScreen({ navigation }: Props) {
     setErrorMessage(null);
   }
 
+  // Guests have no swipes to leave out, so they page through every dress from the start (replay)
   async function loadFeed(tag: string | null) {
     setLoading(true);
     setCurrentIndex(0);
-    const { page, error } = await fetchNextPage(tag, false, 0);
+    const { page, error } = await fetchNextPage(tag, isGuest, 0);
     if (error || !page) {
       setErrorMessage(error ?? t('common.error'));
     } else {
@@ -140,6 +143,11 @@ export default function DiscoverScreen({ navigation }: Props) {
   async function handleLike() {
     const dress = dresses[currentIndex];
     if (!dress) return;
+    if (isGuest) {
+      promptSignUp('save', { type: 'like_dress', id: dress.id });
+      advance();
+      return;
+    }
     const { error } = await recordSwipe(dress.id, 'like');
     if (error) logger.error('DiscoverScreen: like failed', { error });
     advance();
@@ -202,7 +210,7 @@ export default function DiscoverScreen({ navigation }: Props) {
         </View>
       ) : currentDress ? (
         <View style={styles.cardContainer} onLayout={handleCardAreaLayout}>
-          {replay ? (
+          {replay && !isGuest ? (
             <View testID="discover-replay-banner" style={styles.replayBanner}>
               <Text style={styles.replayText}>{t('discover.replay_banner')}</Text>
             </View>
