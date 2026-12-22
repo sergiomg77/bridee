@@ -11,7 +11,7 @@ const VIEWS: readonly PageView[] = ['home', 'discover', 'explore', 'dress', 'bou
 let template: Promise<string> | null = null;
 
 function loadTemplate(): Promise<string> {
-  template ??= readFile(path.join(process.cwd(), 'dist', 'app.html'), 'utf8');
+  template ??= readFile(path.join(__dirname, '..', 'dist', 'app.html'), 'utf8');
   return template;
 }
 
