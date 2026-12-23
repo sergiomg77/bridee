@@ -16,7 +16,7 @@ import DressCard from '../../components/discover/DressCard';
 import { getFeed } from '../../services/dress/dressService';
 import { recordSwipe } from '../../services/swipe/swipeService';
 import { STYLE_TAGS } from '../../constants/dress';
-import { t } from '../../i18n';
+import { t, tDress } from '../../i18n';
 import logger from '../../lib/logger';
 import { useGuest } from '../../guest/GuestContext';
 import type { BoutiqueDress } from '../../types/dress';
@@ -191,7 +191,7 @@ export default function DiscoverScreen({ navigation }: Props) {
             activeOpacity={0.75}
           >
             <Text style={[styles.tabLabel, activeTag === tag && styles.tabLabelActive]}>
-              {tag ?? t('discover.filter_all')}
+              {tag ? tDress(tag) : t('discover.filter_all')}
             </Text>
           </TouchableOpacity>
         ))}

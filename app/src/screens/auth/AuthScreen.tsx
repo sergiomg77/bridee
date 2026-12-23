@@ -143,7 +143,7 @@ export default function AuthScreen({ initialMode = 'signin', message, onAttempt,
 
         <Text style={styles.logo}>Bridee</Text>
         <Text style={[styles.tagline, message ? styles.message : null]}>
-          {message ?? 'Find your perfect dress'}
+          {message ?? t('auth.tagline')}
         </Text>
 
         {showConfirmation ? (

@@ -20,7 +20,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { getProfile, updateProfile } from '../../services/profile/profileService';
 import { uploadAvatar } from '../../services/storage/storageService';
 import { getStorageUrl } from '../../utils/image';
-import { t } from '../../i18n';
+import { t, tDress } from '../../i18n';
 import logger from '../../lib/logger';
 import type { UserProfile } from '../../types/profile';
 import type { ProfileStackParamList } from '../../types/navigation';
@@ -84,7 +84,7 @@ export default function EditProfileScreen({ navigation }: Props) {
   async function handlePickAvatar() {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please allow access to your photo library.');
+      Alert.alert(t('common.permission_needed'), t('common.photo_access'));
       return;
     }
 
@@ -263,7 +263,7 @@ export default function EditProfileScreen({ navigation }: Props) {
                     activeOpacity={0.75}
                   >
                     <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
-                      {tag}
+                      {tDress(tag)}
                     </Text>
                   </TouchableOpacity>
                 );

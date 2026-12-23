@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { t } from '../../i18n';
 import { colors, fonts, radii } from '../../theme';
 
 interface EmailConfirmationViewProps {
@@ -10,12 +11,12 @@ export default function EmailConfirmationView({ onBackToSignIn }: EmailConfirmat
   return (
     <View style={styles.container}>
       <Text style={styles.icon}>✉️</Text>
-      <Text style={styles.title}>Check your email</Text>
+      <Text style={styles.title}>{t('auth.email_sent')}</Text>
       <Text style={styles.message}>
-        We sent you a confirmation link to complete your sign up.
+        {t('auth.confirm_body')}
       </Text>
       <TouchableOpacity style={styles.button} onPress={onBackToSignIn} activeOpacity={0.85}>
-        <Text style={styles.buttonText}>Back to Sign In</Text>
+        <Text style={styles.buttonText}>{t('auth.back_to_sign_in')}</Text>
       </TouchableOpacity>
     </View>
   );

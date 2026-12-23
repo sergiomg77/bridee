@@ -77,7 +77,7 @@ export default function ReferencePhotoScreen({ route, navigation }: Props) {
   async function handleUpload(type: ReferencePhotoType) {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please allow access to your photo library.');
+      Alert.alert(t('common.permission_needed'), t('common.photo_access'));
       return;
     }
 
@@ -92,7 +92,7 @@ export default function ReferencePhotoScreen({ route, navigation }: Props) {
 
     const asset = result.assets[0];
     if (!asset?.base64) {
-      Alert.alert('Error', 'Failed to read image. Please try again.');
+      Alert.alert(t('common.error'), t('tryon.read_failed'));
       return;
     }
 
@@ -107,7 +107,7 @@ export default function ReferencePhotoScreen({ route, navigation }: Props) {
       setSlots((prev) =>
         prev.map((s) => (s.type === type ? { ...s, uploading: false } : s))
       );
-      Alert.alert('Upload failed', error ?? 'Please try again.');
+      Alert.alert(t('tryon.upload_failed'), error ?? t('common.please_try_again'));
       return;
     }
 
@@ -166,7 +166,7 @@ export default function ReferencePhotoScreen({ route, navigation }: Props) {
                   {slot.photo && !slot.uploading && (
                     <View style={styles.editOverlay}>
                       <Ionicons name="pencil" size={13} color={colors.white} />
-                      <Text style={styles.editOverlayText}>Change</Text>
+                      <Text style={styles.editOverlayText}>{t('tryon.change')}</Text>
                     </View>
                   )}
                 </TouchableOpacity>

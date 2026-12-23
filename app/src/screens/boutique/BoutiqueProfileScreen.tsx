@@ -18,7 +18,7 @@ import { getStorageUrl } from '../../utils/image';
 import { formatPrice } from '../../utils/currency';
 import { navigationRef } from '../../navigation/navigationRef';
 import { API } from '../../constants/api';
-import { t } from '../../i18n';
+import { getDateLocale, t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { Boutique, BoutiqueReview } from '../../types/boutique';
 import { useGuest } from '../../guest/GuestContext';
@@ -40,8 +40,6 @@ type Props = {
 
 // Cover photo height cap on wide web screens
 const WEB_COVER_MAX_H = 360;
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export default function BoutiqueProfileScreen({ route, navigation }: Props) {
   const { boutiqueId } = route.params;
@@ -289,7 +287,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
               .sort((a, b) => a.day_of_week - b.day_of_week)
               .map((h) => (
                 <View key={h.id} style={styles.hoursRow}>
-                  <Text style={styles.dayText}>{DAY_NAMES[h.day_of_week]}</Text>
+                  <Text style={styles.dayText}>{t(`days.d${h.day_of_week}`)}</Text>
                   <Text style={styles.timeText}>
                     {h.is_closed
                       ? t('boutique.closed')
@@ -333,7 +331,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
             <View style={styles.reviewHeader}>
               {renderStars(r.rating)}
               <Text style={styles.reviewDate}>
-                {new Date(r.created_at).toLocaleDateString()}
+                {new Date(r.created_at).toLocaleDateString(getDateLocale())}
               </Text>
             </View>
             {r.review_text ? (

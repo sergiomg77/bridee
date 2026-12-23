@@ -15,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { getDressDetail } from '../../services/dress/dressService';
 import { getStorageUrl } from '../../utils/image';
 import { formatPrice } from '../../utils/currency';
-import { t } from '../../i18n';
+import { t, tDress } from '../../i18n';
 import logger from '../../lib/logger';
 import type { BoutiqueDress } from '../../types/dress';
 import type { SavedStackParamList } from '../../types/navigation';
@@ -137,19 +137,19 @@ export default function CompareScreen({ route, navigation }: Props) {
             return null;
           })}
           {renderRow('compare.boutique', (d) => `${d.boutiques?.name ?? ''}${d.boutiques?.city ? ` · ${d.boutiques.city}` : ''}`)}
-          {renderRow('compare.color', (d) => d.dresses?.color_name ?? null)}
+          {renderRow('compare.color', (d) => d.dresses?.color_name ? tDress(d.dresses.color_name) : null)}
           {renderRow('compare.size', (d) =>
             d.available_sizes && d.available_sizes.length > 0 ? d.available_sizes.join(', ') : null
           )}
           {renderRow('compare.style', (d) =>
-            d.dresses?.style_tags && d.dresses.style_tags.length > 0 ? d.dresses.style_tags.join(', ') : null
+            d.dresses?.style_tags && d.dresses.style_tags.length > 0 ? d.dresses.style_tags.map(tDress).join(', ') : null
           )}
-          {renderRow('dress_detail.silhouette', (d) => d.dresses?.silhouette ?? null)}
-          {renderRow('dress_detail.neckline', (d) => d.dresses?.neckline ?? null)}
+          {renderRow('dress_detail.silhouette', (d) => d.dresses?.silhouette ? tDress(d.dresses.silhouette) : null)}
+          {renderRow('dress_detail.neckline', (d) => d.dresses?.neckline ? tDress(d.dresses.neckline) : null)}
           {renderRow('dress_detail.fabric', (d) =>
-            d.dresses?.fabric && d.dresses.fabric.length > 0 ? d.dresses.fabric.join(', ') : null
+            d.dresses?.fabric && d.dresses.fabric.length > 0 ? d.dresses.fabric.map(tDress).join(', ') : null
           )}
-          {renderRow('dress_detail.condition', (d) => d.dresses?.condition ?? null)}
+          {renderRow('dress_detail.condition', (d) => d.dresses?.condition ? tDress(d.dresses.condition) : null)}
 
           {/* View dress buttons */}
           <View style={[styles.row, styles.dataRow]}>

@@ -158,19 +158,19 @@ export default function UserProfileScreen({ navigation }: Props) {
 
   function handleRegisterBoutique() {
     Linking.openURL('https://portal.bridee.app/register').catch(() => {
-      Alert.alert(t('common.error'), 'Unable to open link.');
+      Alert.alert(t('common.error'), t('common.open_link_failed'));
     });
   }
 
   function handleBecomePartner() {
     Linking.openURL('https://marketplace.bridee.app/register').catch(() => {
-      Alert.alert(t('common.error'), 'Unable to open link.');
+      Alert.alert(t('common.error'), t('common.open_link_failed'));
     });
   }
 
   async function handleShareFeedback() {
     try {
-      await Share.share({ message: 'I love using Bridee to find my dream wedding dress! 💍' });
+      await Share.share({ message: t('user_profile.share_message') });
     } catch {
       // user cancelled
     }

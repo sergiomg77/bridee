@@ -192,7 +192,7 @@ export default function ExploreScreen({ navigation }: Props) {
       return;
     }
     if (tab === 'live') {
-      Alert.alert('LIVE', t('common.coming_soon') ?? 'Coming Soon');
+      Alert.alert(t('explore.live'), t('common.coming_soon'));
       return;
     }
     setActiveTab(tab);
@@ -255,7 +255,7 @@ export default function ExploreScreen({ navigation }: Props) {
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>{title}</Text>
           <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.seeAll}>See all</Text>
+            <Text style={styles.seeAll}>{t('explore.see_all')}</Text>
           </TouchableOpacity>
         </View>
         <FlatList
@@ -271,10 +271,10 @@ export default function ExploreScreen({ navigation }: Props) {
   }
 
   const tabs: { key: FilterTab; label: string }[] = [
-    { key: 'all', label: 'Explore' },
+    { key: 'all', label: t('explore.title') },
     { key: 'city', label: t('explore.near_me') },
-    { key: 'marketplace', label: 'Marketplace' },
-    { key: 'live', label: 'LIVE' },
+    { key: 'marketplace', label: t('marketplace.title') },
+    { key: 'live', label: t('explore.live') },
   ];
 
   return (
@@ -319,15 +319,15 @@ export default function ExploreScreen({ navigation }: Props) {
         <ScrollView showsVerticalScrollIndicator={false}>
           {exploreData && (
             <>
-              {renderSection('Trending', exploreData.trending)}
-              {renderSection('Top Dresses', exploreData.top)}
-              {renderSection('New Arrivals', exploreData.new_arrivals)}
-              {renderSection('Hot Deals', exploreData.hot_deals, true)}
+              {renderSection(t('explore.trending'), exploreData.trending)}
+              {renderSection(t('explore.top'), exploreData.top)}
+              {renderSection(t('explore.new_arrivals'), exploreData.new_arrivals)}
+              {renderSection(t('explore.hot_deals'), exploreData.hot_deals, true)}
             </>
           )}
           {!exploreData && (
             <View style={styles.centered}>
-              <Text style={styles.emptyText}>Nothing to explore yet.</Text>
+              <Text style={styles.emptyText}>{t('explore.empty')}</Text>
             </View>
           )}
         </ScrollView>

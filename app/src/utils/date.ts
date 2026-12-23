@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 export function formatDate(date: string, locale: string): string {
   try {
     return new Date(date).toLocaleDateString(locale, {
@@ -26,22 +28,22 @@ export function formatRelativeTime(date: string): string {
     const diffMs = Date.now() - new Date(date).getTime();
     const diffSeconds = Math.floor(diffMs / 1000);
 
-    if (diffSeconds < 60) return 'Just now';
+    if (diffSeconds < 60) return t('time_ago.now');
 
     const diffMinutes = Math.floor(diffSeconds / 60);
-    if (diffMinutes < 60) return `${diffMinutes}m ago`;
+    if (diffMinutes < 60) return t('time_ago.minutes').replace('{{n}}', String(diffMinutes));
 
     const diffHours = Math.floor(diffMinutes / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffHours < 24) return t('time_ago.hours').replace('{{n}}', String(diffHours));
 
     const diffDays = Math.floor(diffHours / 24);
-    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 7) return t('time_ago.days').replace('{{n}}', String(diffDays));
 
     const diffWeeks = Math.floor(diffDays / 7);
-    if (diffWeeks < 4) return `${diffWeeks}w ago`;
+    if (diffWeeks < 4) return t('time_ago.weeks').replace('{{n}}', String(diffWeeks));
 
     const diffMonths = Math.floor(diffDays / 30);
-    return `${diffMonths}mo ago`;
+    return t('time_ago.months').replace('{{n}}', String(diffMonths));
   } catch {
     return date;
   }

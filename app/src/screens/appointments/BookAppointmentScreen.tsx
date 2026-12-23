@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { getBoutiqueSlots } from '../../services/boutique/boutiqueService';
 import { bookAppointment } from '../../services/appointment/appointmentService';
-import { t } from '../../i18n';
+import { getDateLocale, t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { AppointmentSlot } from '../../types/appointment';
 import { colors, fonts, radii } from '../../theme';
@@ -91,7 +91,7 @@ export default function BookAppointmentScreen({ route, navigation }: Props) {
   const canSubmit = selectedSlotId !== null && fullName.trim() !== '' && phone.trim() !== '' && !submitting;
 
   function formatSlot(slot: AppointmentSlot): string {
-    const date = new Date(slot.slot_date).toLocaleDateString(undefined, {
+    const date = new Date(slot.slot_date).toLocaleDateString(getDateLocale(), {
       weekday: 'short', month: 'short', day: 'numeric',
     });
     const time = slot.slot_time.substring(0, 5);
