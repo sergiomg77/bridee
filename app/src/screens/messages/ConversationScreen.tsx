@@ -19,7 +19,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { getMessages, sendMessage, markRead } from '../../services/conversation/conversationService';
 import { supabase } from '../../lib/supabase';
-import { t } from '../../i18n';
+import { getDateLocale, t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { Message } from '../../types/message';
 import type { MessagesStackParamList } from '../../types/navigation';
@@ -140,7 +140,7 @@ export default function ConversationScreen({ route, navigation }: Props) {
   async function handleAttachPhoto() {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please allow access to your photo library.');
+      Alert.alert(t('common.permission_needed'), t('common.photo_access'));
       return;
     }
 
@@ -178,7 +178,7 @@ export default function ConversationScreen({ route, navigation }: Props) {
 
   function formatMessageTime(dateStr: string): string {
     try {
-      return new Date(dateStr).toLocaleTimeString(undefined, {
+      return new Date(dateStr).toLocaleTimeString(getDateLocale(), {
         hour: '2-digit',
         minute: '2-digit',
       });

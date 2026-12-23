@@ -16,7 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { getAppointments, cancelAppointment } from '../../services/appointment/appointmentService';
 import { formatRelativeTime } from '../../utils/date';
-import { t } from '../../i18n';
+import { getDateLocale, t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import type { ProfileStackParamList } from '../../types/navigation';
@@ -52,7 +52,7 @@ function getStatusColor(status: AppointmentStatus): string {
 
 function formatSlotDate(date: string): string {
   try {
-    return new Date(date).toLocaleDateString(undefined, {
+    return new Date(date).toLocaleDateString(getDateLocale(), {
       weekday: 'short',
       year: 'numeric',
       month: 'short',

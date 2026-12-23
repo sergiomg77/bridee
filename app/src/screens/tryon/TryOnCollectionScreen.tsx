@@ -17,7 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../../components/shared/ScreenHeader';
 import { getTryOnJobs, deleteTryOnJob } from '../../services/tryon/tryonService';
 import { getTryOnResultUrl } from '../../lib/supabase';
-import { t } from '../../i18n';
+import { getDateLocale, t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { TryOnJob } from '../../types/tryon';
 import type { SavedStackParamList } from '../../types/navigation';
@@ -140,7 +140,7 @@ export default function TryOnCollectionScreen({ navigation }: Props) {
             {statusLabel(item.status)}
           </Text>
           <Text style={styles.dateText}>
-            {new Date(item.created_at).toLocaleDateString()}
+            {new Date(item.created_at).toLocaleDateString(getDateLocale())}
           </Text>
         </View>
       </TouchableOpacity>

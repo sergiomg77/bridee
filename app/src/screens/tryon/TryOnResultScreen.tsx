@@ -16,7 +16,7 @@ import * as MediaLibrary from 'expo-media-library';
 
 import { getTryOnJob } from '../../services/tryon/tryonService';
 import { getTryOnResultUrl } from '../../lib/supabase';
-import { t } from '../../i18n';
+import { getDateLocale, t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { TryOnJob } from '../../types/tryon';
 import { colors, fonts, radii } from '../../theme';
@@ -128,7 +128,7 @@ export default function TryOnResultScreen({ route, navigation }: Props) {
         URL.revokeObjectURL(objectUrl);
       } catch (err) {
         logger.error('TryOnResultScreen: web download failed', { err });
-        Alert.alert('Download failed', 'Could not save the image.');
+        Alert.alert(t('tryon.download_failed'), t('tryon.download_failed_body'));
       }
       return;
     }
@@ -136,16 +136,16 @@ export default function TryOnResultScreen({ route, navigation }: Props) {
     try {
       const { status } = await MediaLibrary.requestPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert('Permission required', 'Allow photo library access to save the image.');
+        Alert.alert(t('common.permission_needed'), t('tryon.save_access'));
         return;
       }
       const dest = `${FileSystem.cacheDirectory ?? ''}tryon-result.jpg`;
       const { uri } = await FileSystem.downloadAsync(resultUrl, dest);
       await MediaLibrary.saveToLibraryAsync(uri);
-      Alert.alert('Saved', 'Image saved to your photo library.');
+      Alert.alert(t('tryon.download_done'), t('tryon.download_done_body'));
     } catch (err) {
       logger.error('TryOnResultScreen: native download failed', { err });
-      Alert.alert('Download failed', 'Could not save the image.');
+      Alert.alert(t('tryon.download_failed'), t('tryon.download_failed_body'));
     }
   }
 
@@ -185,7 +185,7 @@ export default function TryOnResultScreen({ route, navigation }: Props) {
                 <>
                   <ActivityIndicator color={colors.accent} size="large" />
                   <Text style={styles.processingText}>{statusLabel(job.status)}</Text>
-                  <Text style={styles.processingSubtext}>We'll refresh automatically</Text>
+                  <Text style={styles.processingSubtext}>{t('tryon.auto_refresh')}</Text>
                 </>
               ) : (
                 <>
@@ -204,7 +204,7 @@ export default function TryOnResultScreen({ route, navigation }: Props) {
               </Text>
             </View>
             <Text style={styles.dateText}>
-              {new Date(job.created_at).toLocaleDateString()}
+              {new Date(job.created_at).toLocaleDateString(getDateLocale())}
             </Text>
           </View>
 

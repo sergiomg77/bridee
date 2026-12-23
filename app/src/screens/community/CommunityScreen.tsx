@@ -3,14 +3,15 @@ import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ScreenHeader from '../../components/shared/ScreenHeader';
+import { t } from '../../i18n';
 import { colors, fonts } from '../../theme';
 
 export default function CommunityScreen() {
   return (
     <SafeAreaView style={styles.container}>
-      <ScreenHeader title="Community" />
+      <ScreenHeader title={t('community.title')} />
       <View style={styles.content}>
-        <Text style={styles.text}>Coming soon</Text>
+        <Text style={styles.text}>{t('community.coming_soon')}</Text>
       </View>
     </SafeAreaView>
   );

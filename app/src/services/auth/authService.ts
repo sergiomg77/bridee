@@ -7,16 +7,17 @@ import { Platform } from 'react-native';
 
 import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
+import { t } from '../../i18n';
 import { AuthFormData, AuthResult } from '../../types/auth';
 
 WebBrowser.maybeCompleteAuthSession();
 
 function validateAuthForm(data: AuthFormData): Error | null {
   if (!data.email || !data.email.includes('@')) {
-    return new Error('Please enter a valid email address.');
+    return new Error(t('auth.invalid_email'));
   }
   if (!data.password || data.password.length < 6) {
-    return new Error('Password must be at least 6 characters.');
+    return new Error(t('auth.short_password'));
   }
   return null;
 }

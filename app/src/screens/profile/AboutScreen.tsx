@@ -11,6 +11,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import type { ProfileStackParamList } from '../../types/navigation';
+import { t } from '../../i18n';
 import { colors, fonts } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'AboutScreen'>;
@@ -49,7 +50,7 @@ export default function AboutScreen({ navigation }: Props) {
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
           <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.topBarTitle}>About Bridee</Text>
+        <Text style={styles.topBarTitle}>{t('user_profile.about_bridee')}</Text>
         <View style={styles.topBarSpacer} />
       </View>
 

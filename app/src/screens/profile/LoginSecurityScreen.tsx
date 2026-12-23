@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { supabase } from '../../lib/supabase';
 import { deleteAccount } from '../../services/profile/profileService';
-import { t } from '../../i18n';
+import { getDateLocale, t } from '../../i18n';
 import logger from '../../lib/logger';
 import type { ProfileStackParamList } from '../../types/navigation';
 import { colors, fonts } from '../../theme';
@@ -43,9 +43,9 @@ export default function LoginSecurityScreen({ navigation }: Props) {
 
   function formatDate(iso: string): string {
     const d = new Date(iso);
-    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+    return d.toLocaleDateString(getDateLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
       + ', '
-      + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+      + d.toLocaleTimeString(getDateLocale(), { hour: '2-digit', minute: '2-digit' });
   }
 
   async function handleChangePassword() {

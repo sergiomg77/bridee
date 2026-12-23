@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
+import { t } from '../../i18n';
 import { colors, fonts, radii } from '../../theme';
 
 interface SocialLoginButtonsProps {
@@ -20,7 +21,7 @@ export default function SocialLoginButtons({
     <View>
       <View style={styles.divider}>
         <View style={styles.dividerLine} />
-        <Text style={styles.dividerText}>or</Text>
+        <Text style={styles.dividerText}>{t('auth.or')}</Text>
         <View style={styles.dividerLine} />
       </View>
 
@@ -30,7 +31,7 @@ export default function SocialLoginButtons({
         disabled={loading}
         activeOpacity={0.8}
       >
-        <Text style={styles.socialButtonText}>Continue with Google</Text>
+        <Text style={styles.socialButtonText}>{t('auth.continue_google')}</Text>
       </TouchableOpacity>
 
       {showApple ? (

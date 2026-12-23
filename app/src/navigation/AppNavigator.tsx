@@ -57,6 +57,7 @@ import type {
   RootStackParamList,
 } from '../types/navigation';
 import { colors, fonts, radii, shadows, useResponsive } from '../theme';
+import { t, useLocale } from '../i18n';
 import { useGuest } from '../guest/GuestContext';
 import { membersOnly } from '../guest/membersOnly';
 import LandingScreen from '../screens/landing/LandingScreen';
@@ -208,14 +209,6 @@ function ProfileStack() {
 
 type TabIconName = React.ComponentProps<typeof Ionicons>['name'];
 
-const TAB_LABELS: Record<keyof AppTabParamList, string> = {
-  Home: 'Discover',
-  Explore: 'Explore',
-  Saved: 'Saved',
-  Marketplace: 'Marketplace',
-  Community: 'Community',
-};
-
 const TAB_ICONS: Record<keyof AppTabParamList, { active: TabIconName; inactive: TabIconName }> = {
   Home: { active: 'home', inactive: 'home-outline' },
   Explore: { active: 'compass', inactive: 'compass-outline' },
@@ -228,13 +221,24 @@ function MainTabs() {
   const insets = useSafeAreaInsets();
   // Web at tablet width and up: side navigation instead of the floating bottom bar
   const { isTablet } = useResponsive();
+  const locale = useLocale();
+  const labels: Record<keyof AppTabParamList, string> = {
+    Home: t('tabs.discover'),
+    Explore: t('tabs.explore'),
+    Saved: t('tabs.saved'),
+    Marketplace: t('tabs.marketplace'),
+    Community: t('tabs.community'),
+  };
 
+  // The key redraws the open tabs in the new language when the bride changes it in her profile
   return (
     <Tab.Navigator
-      tabBar={isTablet ? (props) => <WebSidebar {...props} icons={TAB_ICONS} labels={TAB_LABELS} /> : undefined}
+      key={locale}
+      tabBar={isTablet ? (props) => <WebSidebar {...props} icons={TAB_ICONS} labels={labels} /> : undefined}
       screenOptions={({ route }) => ({
         tabBarPosition: isTablet ? 'left' : 'bottom',
         headerShown: false,
+        tabBarAccessibilityLabel: labels[route.name as keyof AppTabParamList],
         tabBarButtonTestID: `tab-${route.name}`,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
@@ -253,9 +257,16 @@ function MainTabs() {
           ...shadows.floating,
         },
         tabBarSafeAreaInsets: { bottom: 0 },
-        tabBarLabel: ({ focused, color, children }) => (
+        tabBarLabel: ({ focused, color }) => (
           <View style={styles.tabLabelWrap}>
-            <Text style={[styles.tabLabel, { color }, focused && styles.tabLabelActive]}>{children}</Text>
+            <Text
+              style={[styles.tabLabel, { color }, focused && styles.tabLabelActive]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              {labels[route.name as keyof AppTabParamList]}
+            </Text>
             <View style={[styles.tabDot, focused && styles.tabDotActive]} />
           </View>
         ),
@@ -266,7 +277,7 @@ function MainTabs() {
         },
       })}
     >
-      <Tab.Screen name="Home" component={DiscoverStack} options={{ tabBarLabel: TAB_LABELS.Home }} />
+      <Tab.Screen name="Home" component={DiscoverStack} />
       <Tab.Screen name="Explore" component={ExploreStack} />
       <Tab.Screen
         name="Saved"
