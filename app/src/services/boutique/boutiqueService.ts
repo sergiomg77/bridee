@@ -1,6 +1,6 @@
 import { apiFetch } from '../api';
 import { API } from '../../constants/api';
-import type { Boutique, BoutiqueReview, SavedBoutique } from '../../types/boutique';
+import type { Boutique, SavedBoutique } from '../../types/boutique';
 import type { AppointmentSlot } from '../../types/appointment';
 import type { BoutiqueDress } from '../../types/dress';
 
@@ -36,12 +36,6 @@ export async function getBoutiqueCollection(
   boutiqueId: string
 ): Promise<{ data: BoutiqueDress[] | null; error: string | null }> {
   return apiFetch<BoutiqueDress[]>(API.boutiques.dresses(boutiqueId), { method: 'GET' });
-}
-
-export async function getBoutiqueReviews(
-  boutiqueId: string
-): Promise<{ data: BoutiqueReview[] | null; error: string | null }> {
-  return apiFetch<BoutiqueReview[]>(API.boutiques.reviews(boutiqueId), { method: 'GET' });
 }
 
 export async function searchBoutiques(

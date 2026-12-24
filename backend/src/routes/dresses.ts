@@ -7,6 +7,10 @@ import { requireRole } from '../middleware/requireRole';
 import { buildLikeProfile, rankCandidates, DnaAnswers, RankableCandidate, RankableDress } from '../services/dnaRanking';
 import { countCities, sameCity } from '../services/cityMatch';
 import { GuestDressRow, isListedForGuests, toGuestDress, toGuestDresses } from '../services/guestView';
+import { inRankOrder, LikePeriod } from '../services/likeRanking';
+import { getLikeRanking } from '../services/likeService';
+import { OWN_REVIEW_ERROR, parseReviewInput } from '../services/reviewRules';
+import { listReviews, saveReview } from '../services/reviewService';
 
 const router = Router();
 
@@ -90,14 +94,33 @@ async function verifyDressOwnership(dressId: string, userId: string): Promise<bo
   return data !== null;
 }
 
-// Count occurrences of each boutique_dress_id in a swipe list
-function countById(rows: Array<{ boutique_dress_id: unknown }>): Map<string, number> {
-  const counts = new Map<string, number>();
-  for (const row of rows) {
-    const id = row.boutique_dress_id as string;
-    counts.set(id, (counts.get(id) ?? 0) + 1);
+// The most liked dresses still on sale, best first. Likes are best-effort: on error the section is empty.
+const MOST_LIKED_COUNT = 10;
+// Read a few more than needed, because some liked dresses are no longer active
+const MOST_LIKED_POOL = 50;
+
+async function fetchMostLiked(period: LikePeriod, isGuest: boolean): Promise<unknown[]> {
+  const { data: ranking, error: rankingError } = await getLikeRanking(period);
+  if (rankingError || !ranking) {
+    logger.error(`fetchMostLiked: ${period} ranking failed`, rankingError);
+    return [];
   }
-  return counts;
+
+  const pool = ranking.slice(0, MOST_LIKED_POOL);
+  if (pool.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from('boutique_dresses')
+    .select(BOUTIQUE_DRESS_LIST_SELECT)
+    .in('id', pool.map((r) => r.boutique_dress_id))
+    .eq('is_active', true);
+  if (error) {
+    logger.error(`fetchMostLiked: ${period} dresses query failed`, error);
+    return [];
+  }
+
+  const visible = forViewer(data, isGuest) as Array<{ id: string }>;
+  return inRankOrder(pool, visible).slice(0, MOST_LIKED_COUNT).map(({ row }) => row);
 }
 
 // Read routes below use optionalAuth: visitors on the web version can browse without an account.
@@ -251,26 +274,17 @@ router.get('/nearby', optionalAuth, async (req, res) => {
 // GET /api/dresses/explore
 // Four curated sections: trending, top, new_arrivals, hot_deals
 router.get('/explore', optionalAuth, async (req, res) => {
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const isGuest = !req.user;
 
   // Run independent queries in parallel
   const [
-    { data: recentLikes },
-    { data: allLikes },
+    trending,
+    top,
     { data: newArrivals, error: naError },
     { data: hotDeals, error: hdError },
   ] = await Promise.all([
-    supabase
-      .from('user_swipes')
-      .select('boutique_dress_id')
-      .eq('direction', 'like')
-      .gte('created_at', thirtyDaysAgo)
-      .limit(5000),
-    supabase
-      .from('user_swipes')
-      .select('boutique_dress_id')
-      .eq('direction', 'like')
-      .limit(10000),
+    fetchMostLiked('month', isGuest),
+    fetchMostLiked('all', isGuest),
     supabase
       .from('boutique_dresses')
       .select(BOUTIQUE_DRESS_LIST_SELECT)
@@ -292,46 +306,10 @@ router.get('/explore', optionalAuth, async (req, res) => {
     return;
   }
 
-  // Derive top boutique_dress_ids from like counts
-  const trendingCounts = countById(
-    (recentLikes ?? []) as Array<{ boutique_dress_id: unknown }>
-  );
-  const topCounts = countById(
-    (allLikes ?? []) as Array<{ boutique_dress_id: unknown }>
-  );
-
-  const topNIds = (counts: Map<string, number>, n: number): string[] =>
-    [...counts.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, n)
-      .map(([id]) => id);
-
-  const trendingIds = topNIds(trendingCounts, 10);
-  const topIds = topNIds(topCounts, 10);
-
-  // Fetch boutique_dresses for trending and top in parallel
-  const [{ data: trendingDresses }, { data: topDresses }] = await Promise.all([
-    trendingIds.length > 0
-      ? supabase
-          .from('boutique_dresses')
-          .select(BOUTIQUE_DRESS_LIST_SELECT)
-          .in('id', trendingIds)
-          .eq('is_active', true)
-      : Promise.resolve({ data: [] }),
-    topIds.length > 0
-      ? supabase
-          .from('boutique_dresses')
-          .select(BOUTIQUE_DRESS_LIST_SELECT)
-          .in('id', topIds)
-          .eq('is_active', true)
-      : Promise.resolve({ data: [] }),
-  ]);
-
-  const isGuest = !req.user;
   res.json({
     data: {
-      trending: forViewer(trendingDresses, isGuest),
-      top: forViewer(topDresses, isGuest),
+      trending,
+      top,
       new_arrivals: forViewer(newArrivals, isGuest),
       hot_deals: forViewer(hotDeals, isGuest),
     },
@@ -537,6 +515,76 @@ router.get('/:boutiqueDressId', optionalAuth, async (req, res) => {
   }
 
   res.json({ data, error: null });
+});
+
+// ── Reviews ──────────────────────────────────────────────────
+
+type ReviewableDress = { boutiques: { status: string | null; owner_user_id: string } | null; dresses: { is_deleted: boolean } | null };
+
+// The dress a review is about, or null when it is not on sale
+async function getReviewableDress(boutiqueDressId: string): Promise<ReviewableDress | null> {
+  const { data, error } = await supabase
+    .from('boutique_dresses')
+    .select('id, dresses(is_deleted), boutiques(status, owner_user_id)')
+    .eq('id', boutiqueDressId)
+    .eq('is_active', true)
+    .maybeSingle();
+  if (error) logger.error('getReviewableDress query failed', error);
+
+  const dress = data as unknown as ReviewableDress | null;
+  return dress && isListedForGuests(dress) ? dress : null;
+}
+
+// GET /api/dresses/:boutiqueDressId/reviews
+router.get('/:boutiqueDressId/reviews', optionalAuth, async (req, res) => {
+  const { boutiqueDressId } = req.params as { boutiqueDressId: string };
+
+  if (!req.user && !(await getReviewableDress(boutiqueDressId))) {
+    res.status(404).json({ data: null, error: 'Dress not found' });
+    return;
+  }
+
+  const { data, error } = await listReviews('dress', boutiqueDressId, req.user?.id);
+
+  if (error) {
+    logger.error('GET /dresses/:boutiqueDressId/reviews failed', error);
+    res.status(500).json({ data: null, error: error.message });
+    return;
+  }
+
+  res.json({ data, error: null });
+});
+
+// POST /api/dresses/:boutiqueDressId/reviews — writes the user's review, or replaces the one she already wrote
+router.post('/:boutiqueDressId/reviews', auth, async (req, res) => {
+  const { boutiqueDressId } = req.params as { boutiqueDressId: string };
+
+  const { input, error: inputError } = parseReviewInput(req.body);
+  if (inputError !== null) {
+    res.status(400).json({ data: null, error: inputError });
+    return;
+  }
+
+  const dress = await getReviewableDress(boutiqueDressId);
+  if (!dress) {
+    res.status(404).json({ data: null, error: 'Dress not found' });
+    return;
+  }
+
+  if (dress.boutiques?.owner_user_id === req.user!.id) {
+    res.status(403).json({ data: null, error: OWN_REVIEW_ERROR });
+    return;
+  }
+
+  const { data, error } = await saveReview('dress', boutiqueDressId, req.user!.id, input);
+
+  if (error) {
+    logger.error('POST /dresses/:boutiqueDressId/reviews failed', error);
+    res.status(500).json({ data: null, error: error.message });
+    return;
+  }
+
+  res.status(201).json({ data, error: null });
 });
 
 // ── Boutique write routes (boutique role required) ────────────

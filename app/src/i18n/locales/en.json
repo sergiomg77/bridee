@@ -346,6 +346,19 @@
     "share": "Share",
     "share_message": "See {{name}} on Bridee and try our wedding dresses on virtually: {{url}}"
   },
+  "review": {
+    "write": "Write a Review",
+    "edit": "Edit Your Review",
+    "submit": "Post",
+    "yours": "Your review",
+    "pick_rating": "Tap the stars to choose a rating.",
+    "placeholder_boutique": "How was your experience with this boutique? (optional)",
+    "placeholder_dress": "What did you think of this dress? (optional)",
+    "star_label": "Rate {{count}} out of 5",
+    "failed": "Your review wasn't posted. Please try again.",
+    "load_failed": "Reviews couldn't be loaded.",
+    "own_boutique": "You can't review your own boutique or its dresses."
+  },
   "appointment": {
     "title": "Book Appointment",
     "my_appointments": "My Appointments",
@@ -511,7 +524,8 @@
     "reason_save": "Create a free account to save the dresses and boutiques you love.",
     "reason_dna": "Create a free account to take the Bridal DNA quiz.",
     "reason_messages": "Create a free account to message boutiques.",
-    "reason_profile": "Create a free account to set up your profile."
+    "reason_profile": "Create a free account to set up your profile.",
+    "reason_review": "Create a free account to write a review."
   },
   "landing": {
     "title": "Bridee | Wedding dresses from real boutiques, with AI try-on",

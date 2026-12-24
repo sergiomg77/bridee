@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { supabase } from '../lib/supabase';
 import { logger } from '../lib/logger';
 import { adminOnly } from '../middleware/adminOnly';
+import { inRankOrder, isLikePeriod } from '../services/likeRanking';
+import { getLikeRanking } from '../services/likeService';
 
 const router = Router();
 
@@ -131,6 +133,60 @@ router.patch('/vendors/:id/status', adminOnly, async (req, res) => {
 
   logger.info(`Admin set vendor ${id} → ${status}`);
   res.json({ data, error: null });
+});
+
+// ── Most liked dresses ────────────────────────────────────────
+
+const MOST_LIKED_LIMIT = 50;
+
+type LikedDressRow = {
+  id: string;
+  is_active: boolean;
+  dresses: { title: string } | null;
+  boutiques: { name: string; city: string | null } | null;
+};
+
+// GET /api/admin/most-liked?period=week|month|all
+router.get('/most-liked', adminOnly, async (req, res) => {
+  const period = req.query.period ?? 'week';
+  if (!isLikePeriod(period)) {
+    res.status(400).json({ data: null, error: 'period must be week, month or all' });
+    return;
+  }
+
+  const { data: ranking, error: rankingError } = await getLikeRanking(period);
+  if (rankingError || !ranking) {
+    logger.error('GET /admin/most-liked: ranking failed', rankingError);
+    res.status(500).json({ data: null, error: rankingError?.message ?? 'Failed to rank likes' });
+    return;
+  }
+
+  const top = ranking.slice(0, MOST_LIKED_LIMIT);
+  if (top.length === 0) {
+    res.json({ data: [], error: null });
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from('boutique_dresses')
+    .select('id, is_active, dresses(title), boutiques(name, city)')
+    .in('id', top.map((r) => r.boutique_dress_id));
+
+  if (error) {
+    logger.error('GET /admin/most-liked: dresses query failed', error);
+    res.status(500).json({ data: null, error: error.message });
+    return;
+  }
+
+  const rows = inRankOrder(top, data as unknown as LikedDressRow[]).map(({ row, likes }) => ({
+    boutique_dress_id: row.id,
+    title: row.dresses?.title ?? null,
+    boutique_name: row.boutiques?.name ?? null,
+    boutique_city: row.boutiques?.city ?? null,
+    is_active: row.is_active,
+    likes,
+  }));
+  res.json({ data: rows, error: null });
 });
 
 // ── Users ─────────────────────────────────────────────────────

@@ -23,10 +23,32 @@ router.post('/', auth, async (req, res) => {
     return;
   }
 
+  const { data: previous, error: previousError } = await supabase
+    .from('user_swipes')
+    .select('direction')
+    .eq('user_id', req.user!.id)
+    .eq('boutique_dress_id', boutique_dress_id)
+    .maybeSingle();
+
+  if (previousError) {
+    logger.error('POST /swipes: previous swipe query failed', previousError);
+    res.status(500).json({ data: null, error: previousError.message });
+    return;
+  }
+
+  // created_at is the date of the like, which the weekly and monthly rankings count by.
+  // A skipped dress she likes later counts from now; liking a dress again keeps the first date.
+  const changed = previous !== null && (previous as { direction: string }).direction !== direction;
+
   const { data, error } = await supabase
     .from('user_swipes')
     .upsert(
-      { user_id: req.user!.id, boutique_dress_id, direction },
+      {
+        user_id: req.user!.id,
+        boutique_dress_id,
+        direction,
+        ...(changed ? { created_at: new Date().toISOString() } : {}),
+      },
       { onConflict: 'user_id,boutique_dress_id' }
     )
     .select()
