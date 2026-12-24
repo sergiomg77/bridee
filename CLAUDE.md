@@ -124,6 +124,7 @@ Build Log entry format: date → Feature → Files created → Files changed →
 Authoritative schema files (relative paths):
 - `backend/supabase/schema.sql` — core schema
 - `backend/supabase/schema_profile.sql` — user_profiles + bridal_dna_responses
+- `backend/supabase/schema_dress_reviews.sql` — dress_reviews (boutique_reviews is in `migrations/`)
 
 Always read schema files before writing queries. Never assume column names.
 

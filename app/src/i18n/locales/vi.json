@@ -346,6 +346,19 @@
     "share": "Chia sẻ",
     "share_message": "Xem {{name}} trên Bridee và thử váy cưới online: {{url}}"
   },
+  "review": {
+    "write": "Viết đánh giá",
+    "edit": "Sửa đánh giá của bạn",
+    "submit": "Đăng",
+    "yours": "Đánh giá của bạn",
+    "pick_rating": "Chạm vào ngôi sao để chấm điểm.",
+    "placeholder_boutique": "Trải nghiệm của bạn với cửa hàng này thế nào? (không bắt buộc)",
+    "placeholder_dress": "Bạn thấy chiếc váy này thế nào? (không bắt buộc)",
+    "star_label": "Chấm {{count}} trên 5 sao",
+    "failed": "Chưa đăng được đánh giá. Vui lòng thử lại.",
+    "load_failed": "Không tải được đánh giá.",
+    "own_boutique": "Bạn không thể đánh giá cửa hàng hoặc váy của chính mình."
+  },
   "appointment": {
     "title": "Đặt lịch hẹn",
     "my_appointments": "Lịch hẹn của tôi",
@@ -511,7 +524,8 @@
     "reason_save": "Tạo tài khoản miễn phí để lưu váy và cửa hàng bạn thích.",
     "reason_dna": "Tạo tài khoản miễn phí để làm bài trắc nghiệm Bridal DNA.",
     "reason_messages": "Tạo tài khoản miễn phí để nhắn tin cho cửa hàng.",
-    "reason_profile": "Tạo tài khoản miễn phí để thiết lập hồ sơ của bạn."
+    "reason_profile": "Tạo tài khoản miễn phí để thiết lập hồ sơ của bạn.",
+    "reason_review": "Tạo tài khoản miễn phí để viết đánh giá."
   },
   "landing": {
     "title": "Bridee | Váy cưới từ các cửa hàng thật, thử váy bằng AI",

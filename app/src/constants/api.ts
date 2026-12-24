@@ -24,6 +24,7 @@ export const API = {
     explore: () => `${BASE}/api/dresses/explore`,
     nearby: () => `${BASE}/api/dresses/nearby`,
     detail: (id: string) => `${BASE}/api/dresses/${id}`,
+    reviews: (id: string) => `${BASE}/api/dresses/${id}/reviews`,
     similar: (id: string) => `${BASE}/api/dresses/similar/${id}`,
     search: () => `${BASE}/api/dresses/search`,
   },

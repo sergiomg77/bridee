@@ -21,6 +21,7 @@ import { getStorageUrl } from '../../utils/image';
 import { formatPrice } from '../../utils/currency';
 import { t, tDress } from '../../i18n';
 import logger from '../../lib/logger';
+import ReviewsSection from '../../components/reviews/ReviewsSection';
 import { usePageTitle } from '../../guest/usePageTitle';
 import type { BoutiqueDress } from '../../types/dress';
 import type { Boutique } from '../../types/boutique';
@@ -412,6 +413,12 @@ export default function DressDetailScreen({ route, navigation }: Props) {
               </ScrollView>
             </View>
           )}
+
+          {/* Reviews */}
+          <View style={styles.sectionSpaced}>
+            <Text style={styles.label}>{t('boutique.reviews')}</Text>
+            <ReviewsSection targetType="dress" targetId={boutiqueDressId} targetName={d.title} />
+          </View>
 
           {/* Similar Styles */}
           {similar.length > 0 && (

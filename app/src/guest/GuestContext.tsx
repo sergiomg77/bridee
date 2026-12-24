@@ -7,7 +7,7 @@ import { runGuestAction, takeIntent, type GuestAction } from './pendingIntent';
 // Web only: visitors can browse without an account and are asked to sign up at major actions.
 // On iOS and Android there are no guests, so isGuest is always false there.
 
-export type SignUpReason = 'tryon' | 'contact' | 'book' | 'save' | 'dna' | 'messages' | 'profile';
+export type SignUpReason = 'tryon' | 'contact' | 'book' | 'save' | 'review' | 'dna' | 'messages' | 'profile';
 
 type GuestContextValue = {
   isGuest: boolean;
