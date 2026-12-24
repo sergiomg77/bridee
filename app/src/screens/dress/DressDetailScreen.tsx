@@ -19,8 +19,9 @@ import { getDressDetail, getSimilar } from '../../services/dress/dressService';
 import { getBoutique } from '../../services/boutique/boutiqueService';
 import { getStorageUrl } from '../../utils/image';
 import { formatPrice } from '../../utils/currency';
-import { t } from '../../i18n';
+import { t, tDress } from '../../i18n';
 import logger from '../../lib/logger';
+import ReviewsSection from '../../components/reviews/ReviewsSection';
 import { usePageTitle } from '../../guest/usePageTitle';
 import type { BoutiqueDress } from '../../types/dress';
 import type { Boutique } from '../../types/boutique';
@@ -118,7 +119,11 @@ export default function DressDetailScreen({ route, navigation }: Props) {
   async function handleShare() {
     if (!dress) return;
     try {
-      await Share.share({ message: `${dress.dresses?.title ?? ''} — ${dress.boutiques?.name ?? ''} on Bridee` });
+      await Share.share({
+        message: t('dress_detail.share_message')
+          .replace('{{dress}}', dress.dresses?.title ?? '')
+          .replace('{{boutique}}', dress.boutiques?.name ?? ''),
+      });
     } catch (err) {
       logger.error('DressDetailScreen: share failed', err);
     }
@@ -169,11 +174,11 @@ export default function DressDetailScreen({ route, navigation }: Props) {
   // Everything else goes in the collapsible Details table
   const detailRows = [
     { label: t('dress_detail.designer'), value: d.designer },
-    { label: t('dress_detail.fabric'), value: d.fabric && d.fabric.length > 0 ? d.fabric.join(', ') : null },
-    { label: t('dress_detail.style_tags'), value: d.style_tags && d.style_tags.length > 0 ? d.style_tags.join(', ') : null },
+    { label: t('dress_detail.fabric'), value: d.fabric && d.fabric.length > 0 ? d.fabric.map(tDress).join(', ') : null },
+    { label: t('dress_detail.style_tags'), value: d.style_tags && d.style_tags.length > 0 ? d.style_tags.map(tDress).join(', ') : null },
     {
       label: t('dress_detail.additional_services'),
-      value: d.additional_services && d.additional_services.length > 0 ? d.additional_services.join(', ') : null,
+      value: d.additional_services && d.additional_services.length > 0 ? d.additional_services.map(tDress).join(', ') : null,
     },
     { label: t('dress_detail.sku'), value: dress.sku },
   ].filter((row): row is { label: string; value: string } => typeof row.value === 'string' && row.value.length > 0);
@@ -344,7 +349,7 @@ export default function DressDetailScreen({ route, navigation }: Props) {
             <View style={styles.chipRow}>
               {quickFacts.map((fact) => (
                 <View key={fact} style={styles.tagChip}>
-                  <Text style={styles.chipText}>{fact}</Text>
+                  <Text style={styles.chipText}>{tDress(fact)}</Text>
                 </View>
               ))}
             </View>
@@ -408,6 +413,12 @@ export default function DressDetailScreen({ route, navigation }: Props) {
               </ScrollView>
             </View>
           )}
+
+          {/* Reviews */}
+          <View style={styles.sectionSpaced}>
+            <Text style={styles.label}>{t('boutique.reviews')}</Text>
+            <ReviewsSection targetType="dress" targetId={boutiqueDressId} targetName={d.title} />
+          </View>
 
           {/* Similar Styles */}
           {similar.length > 0 && (

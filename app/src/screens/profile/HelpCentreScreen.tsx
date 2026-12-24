@@ -13,21 +13,16 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import type { ProfileStackParamList } from '../../types/navigation';
+import { t } from '../../i18n';
 import { colors, fonts, radii } from '../../theme';
 
 type Props = StackScreenProps<ProfileStackParamList, 'HelpCentreScreen'>;
 
-const BULLETS = [
-  'Make sure your app is updated to the latest version',
-  'Check your internet connection',
-  'Try logging out and back in',
-  'For virtual try-on issues, ensure your reference photo meets the guidelines (clear, full body, plain background)',
-  'For boutique or vendor inquiries, contact them directly via the in-app inbox',
-];
+const TIP_KEYS = ['help.tip_update', 'help.tip_connection', 'help.tip_login', 'help.tip_tryon', 'help.tip_boutique'];
 
 function openEmail(address: string) {
   Linking.openURL(`mailto:${address}`).catch(() => {
-    Alert.alert('Error', 'Unable to open email client.');
+    Alert.alert(t('common.error'), t('help.email_failed'));
   });
 }
 
@@ -38,7 +33,7 @@ export default function HelpCentreScreen({ navigation }: Props) {
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.7} style={styles.backButton}>
           <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.topBarTitle}>Help Centre</Text>
+        <Text style={styles.topBarTitle}>{t('user_profile.help_centre')}</Text>
         <View style={styles.topBarSpacer} />
       </View>
 
@@ -46,18 +41,18 @@ export default function HelpCentreScreen({ navigation }: Props) {
         {/* Hero */}
         <View style={styles.hero}>
           <Ionicons name="help-circle-outline" size={56} color={colors.accent} style={styles.heroIcon} />
-          <Text style={styles.heroHeading}>We're here to help</Text>
+          <Text style={styles.heroHeading}>{t('help.hero_title')}</Text>
           <Text style={styles.heroSubtext}>
-            If you're experiencing any issues with the app or have a question about our services, our support team is happy to assist.
+            {t('help.hero_body')}
           </Text>
         </View>
 
         <View style={styles.content}>
           {/* Contact Support */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Contact Support</Text>
+            <Text style={styles.sectionTitle}>{t('help.contact_title')}</Text>
             <Text style={styles.sectionBody}>
-              For any issues, questions, or feedback, please reach out to us directly by email. We aim to respond within 1–2 business days.
+              {t('help.contact_body')}
             </Text>
             <TouchableOpacity style={styles.emailButton} onPress={() => openEmail('support@bridee.app')} activeOpacity={0.7}>
               <Ionicons name="mail-outline" size={20} color={colors.accent} style={styles.emailIcon} />
@@ -67,22 +62,22 @@ export default function HelpCentreScreen({ navigation }: Props) {
 
           {/* Before You Write */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Before You Write</Text>
+            <Text style={styles.sectionTitle}>{t('help.before_title')}</Text>
             <Text style={styles.sectionBody}>
-              Before reaching out, you might find your answer here:
+              {t('help.before_body')}
             </Text>
             <View style={styles.bulletList}>
-              {BULLETS.map((item) => (
-                <Text key={item} style={styles.bulletItem}>{'•   '}{item}</Text>
+              {TIP_KEYS.map((key) => (
+                <Text key={key} style={styles.bulletItem}>{'•   '}{t(key)}</Text>
               ))}
             </View>
           </View>
 
           {/* Partnerships & Business */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Partnerships & Business</Text>
+            <Text style={styles.sectionTitle}>{t('help.partners_title')}</Text>
             <Text style={styles.sectionBody}>
-              For boutique onboarding, vendor partnerships, or business enquiries, please contact us at:
+              {t('help.partners_body')}
             </Text>
             <TouchableOpacity style={styles.emailButton} onPress={() => openEmail('partners@bridee.app')} activeOpacity={0.7}>
               <Ionicons name="mail-outline" size={20} color={colors.accent} style={styles.emailIcon} />
@@ -91,8 +86,8 @@ export default function HelpCentreScreen({ navigation }: Props) {
           </View>
 
           {/* Footer */}
-          <Text style={styles.footer}>Bridee Support — Available Monday to Friday</Text>
-          <Text style={styles.footer}>Response time: 1–2 business days</Text>
+          <Text style={styles.footer}>{t('help.footer_hours')}</Text>
+          <Text style={styles.footer}>{t('help.footer_response')}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

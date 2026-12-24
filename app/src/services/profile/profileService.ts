@@ -55,6 +55,24 @@ export async function updateProfile(
   });
 }
 
+// The name to show next to what the user writes. Without one on the profile, suggests the name
+// her Google or Apple account gave us.
+export async function getPublicName(): Promise<{
+  data: { name: string; inProfile: boolean } | null;
+  error: string | null;
+}> {
+  const { data: profile, error } = await getProfile();
+  if (error) return { data: null, error };
+
+  const saved = profile?.full_name?.trim();
+  if (saved) return { data: { name: saved, inProfile: true }, error: null };
+
+  const { data: { session } } = await supabase.auth.getSession();
+  const metadata = session?.user.user_metadata;
+  const suggested: unknown = metadata?.full_name ?? metadata?.name;
+  return { data: { name: typeof suggested === 'string' ? suggested.trim() : '', inProfile: false }, error: null };
+}
+
 export async function getRoles(): Promise<{ data: string[] | null; error: string | null }> {
   return apiFetch<string[]>(API.users.roles(), { method: 'GET' });
 }

@@ -24,8 +24,12 @@ export const API = {
     explore: () => `${BASE}/api/dresses/explore`,
     nearby: () => `${BASE}/api/dresses/nearby`,
     detail: (id: string) => `${BASE}/api/dresses/${id}`,
+    reviews: (id: string) => `${BASE}/api/dresses/${id}/reviews`,
     similar: (id: string) => `${BASE}/api/dresses/similar/${id}`,
     search: () => `${BASE}/api/dresses/search`,
+  },
+  reviews: {
+    report: (type: string, id: string) => `${BASE}/api/reviews/${type}/${id}/report`,
   },
   swipes: {
     record: () => `${BASE}/api/swipes`,

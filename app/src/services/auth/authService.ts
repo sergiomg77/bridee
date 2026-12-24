@@ -7,16 +7,17 @@ import { Platform } from 'react-native';
 
 import { supabase } from '../../lib/supabase';
 import logger from '../../lib/logger';
+import { t } from '../../i18n';
 import { AuthFormData, AuthResult } from '../../types/auth';
 
 WebBrowser.maybeCompleteAuthSession();
 
 function validateAuthForm(data: AuthFormData): Error | null {
   if (!data.email || !data.email.includes('@')) {
-    return new Error('Please enter a valid email address.');
+    return new Error(t('auth.invalid_email'));
   }
   if (!data.password || data.password.length < 6) {
-    return new Error('Password must be at least 6 characters.');
+    return new Error(t('auth.short_password'));
   }
   return null;
 }
@@ -120,19 +121,23 @@ export async function signInWithGoogle(): Promise<AuthResult> {
       return { data: null, error: null };
     }
 
-    const url = result.url;
-    const params = new URL(url);
-    const accessToken = params.searchParams.get('access_token');
-    const refreshToken = params.searchParams.get('refresh_token');
+    // Supabase returns the tokens after "#" (implicit flow); errors can also come after "?"
+    const callbackUrl = new URL(result.url);
+    const hashParams = new URLSearchParams(callbackUrl.hash.replace(/^#/, ''));
+    const getParam = (name: string): string | null =>
+      hashParams.get(name) ?? callbackUrl.searchParams.get(name);
+    const accessToken = getParam('access_token');
+    const refreshToken = getParam('refresh_token');
 
-    if (!accessToken) {
-      logger.error('signInWithGoogle: no access token in callback URL');
-      return { data: null, error: new Error('No access token received') };
+    if (!accessToken || !refreshToken) {
+      const reason = getParam('error_description') ?? 'No session received from Google sign in.';
+      logger.error('signInWithGoogle: no session in callback URL', { reason });
+      return { data: null, error: new Error(reason) };
     }
 
     const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
       access_token: accessToken,
-      refresh_token: refreshToken ?? '',
+      refresh_token: refreshToken,
     });
 
     if (sessionError) {

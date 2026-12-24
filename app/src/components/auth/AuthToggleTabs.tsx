@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { AuthMode } from '../../types/auth';
+import { t } from '../../i18n';
 import { colors, fonts, radii } from '../../theme';
 
 interface AuthToggleTabsProps {
@@ -17,7 +18,7 @@ export default function AuthToggleTabs({ mode, onModeChange }: AuthToggleTabsPro
         activeOpacity={0.8}
       >
         <Text style={[styles.tabText, mode === 'signin' && styles.activeTabText]}>
-          Sign In
+          {t('auth.sign_in')}
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
@@ -26,7 +27,7 @@ export default function AuthToggleTabs({ mode, onModeChange }: AuthToggleTabsPro
         activeOpacity={0.8}
       >
         <Text style={[styles.tabText, mode === 'signup' && styles.activeTabText]}>
-          Sign Up
+          {t('auth.sign_up')}
         </Text>
       </TouchableOpacity>
     </View>

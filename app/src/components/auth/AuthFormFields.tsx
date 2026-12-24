@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { AuthMode } from '../../types/auth';
+import { t } from '../../i18n';
 import { colors, fonts, radii } from '../../theme';
 
 interface AuthFormFieldsProps {
@@ -22,14 +23,14 @@ export default function AuthFormFields({
   onPasswordChange,
   onSubmit,
 }: AuthFormFieldsProps) {
-  const submitLabel = mode === 'signin' ? 'Log In' : 'Create Account';
+  const submitLabel = mode === 'signin' ? t('auth.log_in') : t('auth.create_account');
 
   return (
     <View>
       <TextInput
         testID="auth-email"
         style={styles.input}
-        placeholder="Email"
+        placeholder={t('auth.email')}
         placeholderTextColor={colors.textMuted}
         value={email}
         onChangeText={onEmailChange}
@@ -41,7 +42,7 @@ export default function AuthFormFields({
       <TextInput
         testID="auth-password"
         style={styles.input}
-        placeholder="Password"
+        placeholder={t('auth.password')}
         placeholderTextColor={colors.textMuted}
         value={password}
         onChangeText={onPasswordChange}

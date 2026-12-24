@@ -5,6 +5,8 @@ import { auth } from '../middleware/auth';
 import { optionalAuth } from '../middleware/optionalAuth';
 import { requireRole } from '../middleware/requireRole';
 import { GUEST_BOUTIQUE_COLUMNS, GuestDressRow, toGuestDress } from '../services/guestView';
+import { OWN_REVIEW_ERROR, parseReviewInput } from '../services/reviewRules';
+import { listReviews, saveReview } from '../services/reviewService';
 
 const router = Router();
 
@@ -172,11 +174,7 @@ router.get('/:id/reviews', optionalAuth, async (req, res) => {
     return;
   }
 
-  const { data, error } = await supabase
-    .from('boutique_reviews')
-    .select('id, rating, body, created_at, updated_at, user_id')
-    .eq('boutique_id', id)
-    .order('created_at', { ascending: false });
+  const { data, error } = await listReviews('boutique', id, req.user?.id);
 
   if (error) {
     logger.error('GET /boutiques/:id/reviews failed', error);
@@ -184,30 +182,30 @@ router.get('/:id/reviews', optionalAuth, async (req, res) => {
     return;
   }
 
-  if (!req.user) {
-    // Reviewer ids are account ids, so they stay out of the public response
-    res.json({ data: (data ?? []).map(({ user_id: _userId, ...review }) => review), error: null });
-    return;
-  }
-
   res.json({ data, error: null });
 });
 
-// POST /api/boutiques/:id/reviews
+// POST /api/boutiques/:id/reviews — writes the user's review, or replaces the one she already wrote
 router.post('/:id/reviews', auth, async (req, res) => {
   const { id } = req.params as { id: string };
-  const { rating, body } = req.body as { rating?: number; body?: string };
 
-  if (!rating || rating < 1 || rating > 5) {
-    res.status(400).json({ data: null, error: 'rating must be an integer between 1 and 5' });
+  const { input, error: inputError } = parseReviewInput(req.body);
+  if (inputError !== null) {
+    res.status(400).json({ data: null, error: inputError });
     return;
   }
 
-  const { data, error } = await supabase
-    .from('boutique_reviews')
-    .insert({ boutique_id: id, user_id: req.user!.id, rating, body })
-    .select()
-    .single();
+  if (!(await isActiveBoutique(id))) {
+    res.status(404).json({ data: null, error: 'Boutique not found' });
+    return;
+  }
+
+  if (await verifyOwnership(id, req.user!.id)) {
+    res.status(403).json({ data: null, error: OWN_REVIEW_ERROR });
+    return;
+  }
+
+  const { data, error } = await saveReview('boutique', id, req.user!.id, input);
 
   if (error) {
     logger.error('POST /boutiques/:id/reviews failed', error);

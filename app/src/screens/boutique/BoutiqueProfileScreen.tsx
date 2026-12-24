@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-import { getBoutique, getBoutiqueCollection, getBoutiqueReviews, saveBoutique, unsaveBoutique } from '../../services/boutique/boutiqueService';
+import { getBoutique, getBoutiqueCollection, saveBoutique, unsaveBoutique } from '../../services/boutique/boutiqueService';
 import { startConversation } from '../../services/conversation/conversationService';
 import { getStorageUrl } from '../../utils/image';
 import { formatPrice } from '../../utils/currency';
@@ -20,7 +20,8 @@ import { navigationRef } from '../../navigation/navigationRef';
 import { API } from '../../constants/api';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
-import type { Boutique, BoutiqueReview } from '../../types/boutique';
+import type { Boutique } from '../../types/boutique';
+import ReviewsSection from '../../components/reviews/ReviewsSection';
 import { useGuest } from '../../guest/GuestContext';
 import { usePageTitle } from '../../guest/usePageTitle';
 import type { BoutiqueDress } from '../../types/dress';
@@ -41,14 +42,11 @@ type Props = {
 // Cover photo height cap on wide web screens
 const WEB_COVER_MAX_H = 360;
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 export default function BoutiqueProfileScreen({ route, navigation }: Props) {
   const { boutiqueId } = route.params;
 
   const [boutique, setBoutique] = useState<Boutique | null>(null);
   const [collection, setCollection] = useState<BoutiqueDress[]>([]);
-  const [reviews, setReviews] = useState<BoutiqueReview[]>([]);
   const [activeTab, setActiveTab] = useState<Tab>('collection');
   const [loading, setLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
@@ -80,10 +78,9 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
     setLoading(true);
     setErrorMessage(null);
 
-    const [boutiqueResult, collectionResult, reviewsResult] = await Promise.all([
+    const [boutiqueResult, collectionResult] = await Promise.all([
       getBoutique(boutiqueId),
       getBoutiqueCollection(boutiqueId),
-      getBoutiqueReviews(boutiqueId),
     ]);
 
     if (boutiqueResult.error || !boutiqueResult.data) {
@@ -95,7 +92,6 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
 
     setBoutique(boutiqueResult.data);
     setCollection(collectionResult.data ?? []);
-    setReviews(reviewsResult.data ?? []);
     setLoading(false);
   }
 
@@ -150,21 +146,6 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
       setIsSaved(true);
     }
     setSavingState(false);
-  }
-
-  function renderStars(rating: number) {
-    const stars = [];
-    for (let i = 1; i <= 5; i++) {
-      stars.push(
-        <Ionicons
-          key={i}
-          name={i <= Math.round(rating) ? 'star' : 'star-outline'}
-          size={12}
-          color={colors.warning}
-        />
-      );
-    }
-    return <View style={styles.starsRow}>{stars}</View>;
   }
 
   function renderCollectionTab() {
@@ -289,7 +270,7 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
               .sort((a, b) => a.day_of_week - b.day_of_week)
               .map((h) => (
                 <View key={h.id} style={styles.hoursRow}>
-                  <Text style={styles.dayText}>{DAY_NAMES[h.day_of_week]}</Text>
+                  <Text style={styles.dayText}>{t(`days.d${h.day_of_week}`)}</Text>
                   <Text style={styles.timeText}>
                     {h.is_closed
                       ? t('boutique.closed')
@@ -319,31 +300,10 @@ export default function BoutiqueProfileScreen({ route, navigation }: Props) {
   }
 
   function renderReviewsTab() {
-    if (reviews.length === 0) {
-      return (
-        <View style={styles.tabEmpty}>
-          <Text style={styles.tabEmptyText}>{t('boutique.no_reviews')}</Text>
-        </View>
-      );
-    }
+    if (!boutique) return null;
     return (
-      <View style={styles.reviewsList}>
-        {reviews.map((r) => (
-          <View key={r.id} style={styles.reviewCard}>
-            <View style={styles.reviewHeader}>
-              {renderStars(r.rating)}
-              <Text style={styles.reviewDate}>
-                {new Date(r.created_at).toLocaleDateString()}
-              </Text>
-            </View>
-            {r.review_text ? (
-              <Text style={styles.reviewText}>{r.review_text}</Text>
-            ) : null}
-            {r.reviewer_role ? (
-              <Text style={styles.reviewRole}>{r.reviewer_role}</Text>
-            ) : null}
-          </View>
-        ))}
+      <View style={styles.reviewsTab}>
+        <ReviewsSection targetType="boutique" targetId={boutiqueId} targetName={boutique.name} />
       </View>
     );
   }
@@ -663,23 +623,7 @@ const styles = StyleSheet.create({
   serviceText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.text },
 
   // Reviews
-  reviewsList: { paddingHorizontal: 16, gap: 12 },
-  reviewCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.card,
-    padding: 16,
-    gap: 8,
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 1,
-  },
-  reviewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  starsRow: { flexDirection: 'row', gap: 2 },
-  reviewDate: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textFaint },
-  reviewText: { fontFamily: fonts.sans400, fontSize: 14, color: colors.text, lineHeight: 22 },
-  reviewRole: { fontSize: 12, color: colors.accent, fontFamily: fonts.sans500 },
+  reviewsTab: { paddingHorizontal: 16 },
 
   // Footer
   footer: {

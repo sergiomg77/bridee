@@ -29,19 +29,6 @@ export interface BoutiquePromotion {
   is_active: boolean;
 }
 
-export interface BoutiqueReview {
-  id: string;
-  boutique_id: string;
-  user_id: string;
-  rating: number;
-  review_text: string | null;
-  wedding_date: string | null;
-  reviewer_role: string | null;
-  hired_via_bridee: boolean | null;
-  is_published: boolean;
-  created_at: string;
-}
-
 export interface Boutique {
   id: string;
   name: string;
