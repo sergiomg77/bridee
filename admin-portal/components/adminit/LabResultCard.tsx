@@ -6,8 +6,9 @@ export interface LabRun {
   id: string;
   imageUrl: string | null;
   error: string | null;
-  engine: string;
   model: string;
+  modelLabel: string;
+  usesPrompt: boolean;
   aspectRatio: string;
   prompt: string;
   elapsedMs: number;
@@ -21,7 +22,7 @@ interface LabResultCardProps {
 
 export default function LabResultCard({ run, onUsePrompt }: LabResultCardProps) {
   const [showPrompt, setShowPrompt] = useState(false);
-  const label = run.engine === 'vto' ? 'virtual-try-on-001' : `${run.model} · ${run.aspectRatio}`;
+  const label = run.usesPrompt ? `${run.modelLabel} · ${run.aspectRatio}` : run.modelLabel;
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col">
@@ -38,9 +39,10 @@ export default function LabResultCard({ run, onUsePrompt }: LabResultCardProps) 
           <span className="font-medium text-gray-700 break-all">{label}</span>
           <span className="whitespace-nowrap">{(run.elapsedMs / 1000).toFixed(1)} s</span>
         </div>
+        <p className="break-all">{run.model}</p>
         <p>{run.startedAt.toLocaleTimeString()}</p>
         <div className="flex flex-wrap gap-3">
-          {run.engine === 'gemini' && (
+          {run.usesPrompt && (
             <>
               <button type="button" onClick={() => setShowPrompt((s) => !s)} className="text-[#C9A96E] hover:underline">
                 {showPrompt ? 'Hide prompt' : 'Show prompt'}

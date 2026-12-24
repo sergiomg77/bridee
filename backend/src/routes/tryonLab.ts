@@ -2,17 +2,15 @@ import { Router } from 'express';
 import { logger } from '../lib/logger';
 import { adminOnly } from '../middleware/adminOnly';
 import { buildTryOnPrompt } from '../services/tryonPrompt';
-import {
-  MAX_DRESS_IMAGES,
-  TRYON_DEFAULTS,
-  processTryOn,
-  type TryOnEngine,
-} from '../services/tryonService';
+import { TRYON_MODELS, engineFor, isTryOnModel } from '../services/tryonModels';
+import { ASPECT_RATIO, MAX_DRESS_IMAGES, processTryOn } from '../services/tryonService';
+import { getLiveModel, setLiveModel } from '../services/tryonSettings';
 import type { ImageInput } from '../types/tryon';
 
 // Admin try-on lab: run the production try-on code with a custom prompt / model / aspect ratio
 // on uploaded photos, so prompt variants can be tested without a redeploy.
-// Nothing is stored: images come in the request and the result goes back in the response.
+// It also shows and switches the model the app itself uses (PUT /live-model).
+// Lab runs store nothing: images come in the request and the result goes back in the response.
 // This is the one place the backend calls Google synchronously (admin-only test tool, no queue row).
 
 const router = Router();
@@ -21,8 +19,7 @@ const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ASPECT_RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9'];
 const MAX_PROMPT_LENGTH = 20000;
 
-// The only Gemini models the lab may run (Arturo's choice, 2026-12-16). Production's model is unaffected.
-const ALLOWED_MODELS = ['gemini-2.5-flash-image'];
+const MODEL_ERROR = `model must be one of ${TRYON_MODELS.map((m) => m.id).join(', ')}`;
 
 function isImage(value: unknown): value is ImageInput {
   if (typeof value !== 'object' || value === null) return false;
@@ -42,16 +39,18 @@ function clampDressCount(raw: unknown): number {
 }
 
 // GET /api/admin/tryon-lab/defaults?dressImages=N
-// The prompt production would build for N dress photos (no catalogue facts), plus current settings.
-router.get('/defaults', adminOnly, (req, res) => {
+// The prompt production would build for N dress photos (no catalogue facts), the models on offer and the live one.
+// liveError is set when the saved choice couldn't be read, so live is a fallback.
+router.get('/defaults', adminOnly, async (req, res) => {
   const dressImages = clampDressCount(req.query.dressImages);
+  const { error: liveError, ...live } = await getLiveModel();
   res.json({
     data: {
       prompt: buildTryOnPrompt(null, dressImages),
-      engine: TRYON_DEFAULTS.engine,
-      model: TRYON_DEFAULTS.model,
-      aspectRatio: TRYON_DEFAULTS.aspectRatio,
-      models: ALLOWED_MODELS,
+      live,
+      liveError,
+      models: TRYON_MODELS.map(({ id, label, note }) => ({ id, label, note, usesPrompt: engineFor(id) === 'gemini' })),
+      aspectRatio: ASPECT_RATIO,
       aspectRatios: ASPECT_RATIOS,
       maxDressImages: MAX_DRESS_IMAGES,
     },
@@ -59,11 +58,30 @@ router.get('/defaults', adminOnly, (req, res) => {
   });
 });
 
+// PUT /api/admin/tryon-lab/live-model — { model } switches the model every new try-on in the app uses
+router.put('/live-model', adminOnly, async (req, res) => {
+  const { model } = (req.body ?? {}) as { model?: unknown };
+  if (!isTryOnModel(model)) {
+    res.status(400).json({ data: null, error: MODEL_ERROR });
+    return;
+  }
+
+  const { data, error } = await setLiveModel(model, req.user!.id);
+  if (error || !data) {
+    logger.error('PUT /admin/tryon-lab/live-model failed', error);
+    res.status(500).json({ data: null, error: error ?? 'Could not save the live model' });
+    return;
+  }
+
+  logger.info(`Admin ${req.user!.id} switched the live try-on model to ${model}`);
+  res.json({ data, error: null });
+});
+
 // POST /api/admin/tryon-lab/run
-// Body: { person, dressImages[], prompt, engine, model, aspectRatio }
+// Body: { person, dressImages[], model, prompt, aspectRatio } — the original model needs no prompt or aspectRatio
 router.post('/run', adminOnly, async (req, res) => {
   const body = req.body as Record<string, unknown>;
-  const { person, dressImages, prompt, engine, model, aspectRatio } = body;
+  const { person, dressImages, prompt, model, aspectRatio } = body;
 
   if (!isImage(person)) {
     res.status(400).json({ data: null, error: 'person must be { base64, mimeType } (jpeg, png or webp)' });
@@ -78,17 +96,14 @@ router.post('/run', adminOnly, async (req, res) => {
     res.status(400).json({ data: null, error: `dressImages must hold 1 to ${MAX_DRESS_IMAGES} images` });
     return;
   }
-  if (engine !== 'gemini' && engine !== 'vto') {
-    res.status(400).json({ data: null, error: 'engine must be gemini or vto' });
+  if (!isTryOnModel(model)) {
+    res.status(400).json({ data: null, error: MODEL_ERROR });
     return;
   }
-  if (engine === 'gemini') {
+  const usesPrompt = engineFor(model) === 'gemini';
+  if (usesPrompt) {
     if (typeof prompt !== 'string' || prompt.trim().length === 0 || prompt.length > MAX_PROMPT_LENGTH) {
       res.status(400).json({ data: null, error: `prompt is required (max ${MAX_PROMPT_LENGTH} characters)` });
-      return;
-    }
-    if (typeof model !== 'string' || !ALLOWED_MODELS.includes(model)) {
-      res.status(400).json({ data: null, error: `model must be one of ${ALLOWED_MODELS.join(', ')}` });
       return;
     }
     if (typeof aspectRatio !== 'string' || !ASPECT_RATIOS.includes(aspectRatio)) {
@@ -97,18 +112,15 @@ router.post('/run', adminOnly, async (req, res) => {
     }
   }
 
-  const chosenEngine: TryOnEngine = engine;
   const started = Date.now();
   logger.info(
-    `Try-on lab run by ${req.user?.id ?? 'unknown'}: engine=${chosenEngine} model=${String(model)} ` +
+    `Try-on lab run by ${req.user?.id ?? 'unknown'}: model=${model} ` +
       `aspect=${String(aspectRatio)} dressImages=${dressImages.length}`,
   );
 
   const { data, error } = await processTryOn(
     { person, dressImages, dress: null },
-    chosenEngine === 'gemini'
-      ? { engine: 'gemini', model: model as string, aspectRatio: aspectRatio as string, prompt: prompt as string }
-      : { engine: 'vto' },
+    usesPrompt ? { model, aspectRatio: aspectRatio as string, prompt: prompt as string } : { model },
   );
   const elapsedMs = Date.now() - started;
 

@@ -1,34 +1,19 @@
 import { HarmBlockThreshold, HarmCategory, type Part } from '@google/genai';
 import { ai, aiImage } from '../lib/googleAI';
 import { logger } from '../lib/logger';
+import { VTO_MODEL, engineFor, imageSizeFor } from './tryonModels';
 import { buildTryOnPrompt } from './tryonPrompt';
 import type { ImageOutput, TryOnInput } from '../types/tryon';
 
-// Which engine renders the try-on.
-//  - gemini (default): Gemini image model guided by the dress photos AND the catalogue facts,
-//    with explicit "do not change the dress" rules. Fixes dresses being shortened or given slits.
-//  - vto: legacy virtual-try-on-001 (Google lists it for shutdown on 2027-01-20). Kept as a fallback.
-export type TryOnEngine = 'gemini' | 'vto';
-
-const ENGINE: TryOnEngine = process.env.BRIDEE_TRYON_ENGINE === 'vto' ? 'vto' : 'gemini';
-// gemini-2.5-flash-image: about $0.04 per try-on vs $0.14 on gemini-3-pro-image (Arturo's choice, 2026-12-16).
-const GEMINI_MODEL = process.env.BRIDEE_TRYON_MODEL ?? 'gemini-2.5-flash-image';
 // Portrait output so the whole gown fits; wedding dresses look wrong in square crops.
-const ASPECT_RATIO = process.env.BRIDEE_TRYON_ASPECT_RATIO ?? '3:4';
+export const ASPECT_RATIO = process.env.BRIDEE_TRYON_ASPECT_RATIO ?? '3:4';
 // Max extra views of the same dress to send alongside the main photo.
 export const MAX_DRESS_IMAGES = 3;
 
-// Settings production uses right now (env vars on Railway). The admin try-on lab shows these.
-export const TRYON_DEFAULTS = {
-  engine: ENGINE,
-  model: GEMINI_MODEL,
-  aspectRatio: ASPECT_RATIO,
-} as const;
-
-// Overrides for the admin try-on lab. Production calls processTryOn without them.
-export interface TryOnOverrides {
-  engine?: TryOnEngine;
-  model?: string;
+export interface TryOnOptions {
+  // An id from tryonModels.ts. The original model ignores aspectRatio and prompt.
+  model: string;
+  // Only the admin try-on lab sets these two
   aspectRatio?: string;
   prompt?: string;
 }
@@ -38,10 +23,10 @@ interface ServiceResult<T> {
   error: string | null;
 }
 
-async function runGemini(input: TryOnInput, overrides: TryOnOverrides): Promise<ServiceResult<ImageOutput>> {
-  const model = overrides.model ?? GEMINI_MODEL;
+async function runGemini(input: TryOnInput, options: TryOnOptions): Promise<ServiceResult<ImageOutput>> {
+  const { model } = options;
   const dressImages = input.dressImages.slice(0, MAX_DRESS_IMAGES);
-  const prompt = overrides.prompt ?? buildTryOnPrompt(input.dress, dressImages.length);
+  const prompt = options.prompt ?? buildTryOnPrompt(input.dress, dressImages.length);
 
   const parts: Part[] = [
     { inlineData: { data: input.person.base64, mimeType: input.person.mimeType } },
@@ -56,7 +41,7 @@ async function runGemini(input: TryOnInput, overrides: TryOnOverrides): Promise<
     contents: [{ role: 'user', parts }],
     config: {
       responseModalities: ['IMAGE'],
-      imageConfig: { aspectRatio: overrides.aspectRatio ?? ASPECT_RATIO },
+      imageConfig: { aspectRatio: options.aspectRatio ?? ASPECT_RATIO, imageSize: imageSizeFor(model) },
       safetySettings: [
         { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
         { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
@@ -67,7 +52,8 @@ async function runGemini(input: TryOnInput, overrides: TryOnOverrides): Promise<
   });
 
   const candidate = response.candidates?.[0];
-  const imagePart = candidate?.content?.parts?.find((p) => p.inlineData?.data);
+  // Some models also return draft images as "thoughts"; the result is the first part that isn't one
+  const imagePart = candidate?.content?.parts?.find((p) => !p.thought && p.inlineData?.data);
   const data = imagePart?.inlineData?.data;
 
   if (!data) {
@@ -79,14 +65,14 @@ async function runGemini(input: TryOnInput, overrides: TryOnOverrides): Promise<
 }
 
 async function runVto(input: TryOnInput): Promise<ServiceResult<ImageOutput>> {
-  logger.info('Calling virtual-try-on-001...');
+  logger.info(`Calling ${VTO_MODEL}...`);
   const mainDress = input.dressImages[0];
   if (!mainDress) {
     return { data: null, error: 'No dress image supplied' };
   }
 
   const response = await ai.models.recontextImage({
-    model: 'virtual-try-on-001',
+    model: VTO_MODEL,
     source: {
       personImage: { imageBytes: input.person.base64 },
       productImages: [{ productImage: { imageBytes: mainDress.base64 } }],
@@ -96,21 +82,17 @@ async function runVto(input: TryOnInput): Promise<ServiceResult<ImageOutput>> {
 
   const data = response.generatedImages?.[0]?.image?.imageBytes;
   if (!data) {
-    return { data: null, error: 'virtual-try-on-001 returned no image' };
+    return { data: null, error: `${VTO_MODEL} returned no image` };
   }
   return { data: { base64: data, mimeType: 'image/jpeg' }, error: null };
 }
 
-export async function processTryOn(
-  input: TryOnInput,
-  overrides: TryOnOverrides = {},
-): Promise<ServiceResult<ImageOutput>> {
-  const engine = overrides.engine ?? ENGINE;
+export async function processTryOn(input: TryOnInput, options: TryOnOptions): Promise<ServiceResult<ImageOutput>> {
   try {
-    return engine === 'vto' ? await runVto(input) : await runGemini(input, overrides);
+    return engineFor(options.model) === 'vto' ? await runVto(input) : await runGemini(input, options);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    logger.error(`Try-on engine "${engine}" failed`, err);
+    logger.error(`Try-on model "${options.model}" failed`, err);
     return { data: null, error: message };
   }
 }
