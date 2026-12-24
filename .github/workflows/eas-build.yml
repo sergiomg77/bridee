@@ -1,13 +1,10 @@
 name: EAS Android preview build
 
 # Starts an installable preview APK build on Expo's cloud (EAS).
-# Run it by hand from the Actions tab, or it runs after app changes land on main.
+# Runs only when started by hand (Actions tab > Run workflow), so one build can
+# cover several merges. Start one when testers need the latest app.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "app/**"
 
 permissions:
   contents: read
