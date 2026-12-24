@@ -20,6 +20,7 @@ interface Review {
   dress_title: string | null;
   boutique_name: string | null;
   open_reports: Reason[];
+  writer_name: string | null;
   writer_email: string | null;
 }
 
@@ -183,7 +184,7 @@ export default function ReviewsPage() {
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs text-gray-400">
-                    {review.writer_email ?? 'Unknown writer'} · {new Date(review.created_at).toLocaleDateString()}
+                    {[review.writer_name, review.writer_email].filter(Boolean).join(' · ') || 'Unknown writer'} · {new Date(review.created_at).toLocaleDateString()}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {confirming === review.id ? (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -14,10 +14,13 @@ import {
 
 import StarRating from './StarRating';
 import { OWN_REVIEW_ERROR, REVIEW_MAX_LENGTH, submitReview } from '../../services/review/reviewService';
+import { getPublicName, updateProfile } from '../../services/profile/profileService';
 import type { Review, ReviewTargetType } from '../../types/review';
 import { t } from '../../i18n';
 import logger from '../../lib/logger';
 import { colors, fonts, radii } from '../../theme';
+
+const NAME_MAX_LENGTH = 60;
 
 type Props = {
   targetType: ReviewTargetType;
@@ -32,17 +35,47 @@ type Props = {
 export default function ReviewFormModal({ targetType, targetId, targetName, existing, onClose, onSaved }: Props) {
   const [rating, setRating] = useState(existing?.rating ?? 0);
   const [text, setText] = useState(existing?.review_text ?? '');
+  const [name, setName] = useState('');
+  // Asked only when the profile has no name yet; null while we find out
+  const [askName, setAskName] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    let current = true;
+    getPublicName().then(({ data, error }) => {
+      if (!current) return;
+      if (error) logger.error('ReviewFormModal: getPublicName failed', { error });
+      setName(data?.name ?? '');
+      setAskName(!data?.inProfile);
+    });
+    return () => {
+      current = false;
+    };
+  }, []);
+
   async function handleSubmit() {
-    if (saving) return;
+    if (saving || askName === null) return;
     if (rating === 0) {
       setErrorMessage(t('review.pick_rating'));
       return;
     }
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      setErrorMessage(t('review.name_required'));
+      return;
+    }
     setSaving(true);
     setErrorMessage(null);
+    if (askName) {
+      const { error: nameError } = await updateProfile({ full_name: trimmedName });
+      if (nameError) {
+        logger.error('ReviewFormModal: saving the name failed', { error: nameError });
+        setSaving(false);
+        setErrorMessage(t('review.failed'));
+        return;
+      }
+    }
     const { data, error } = await submitReview(targetType, targetId, rating, text.trim());
     setSaving(false);
     if (error || !data) {
@@ -81,6 +114,26 @@ export default function ReviewFormModal({ targetType, targetId, targetName, exis
             multiline
             textAlignVertical="top"
           />
+
+          {askName ? (
+            <View style={styles.nameField}>
+              <TextInput
+                testID="review-name"
+                style={[styles.input, styles.nameInput]}
+                value={name}
+                onChangeText={(value) => {
+                  setName(value);
+                  setErrorMessage(null);
+                }}
+                placeholder={t('review.name_placeholder')}
+                placeholderTextColor={colors.textFaint}
+                maxLength={NAME_MAX_LENGTH}
+                autoComplete="name"
+              />
+              <Text style={styles.nameNote}>{t('review.name_note')}</Text>
+            </View>
+          ) : null}
+          {askName === false ? <Text style={styles.nameNote}>{t('review.posting_as').replace('{{name}}', () => name)}</Text> : null}
 
           {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
 
@@ -140,6 +193,9 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: colors.text,
   },
+  nameField: { gap: 6 },
+  nameInput: { minHeight: 0 },
+  nameNote: { fontFamily: fonts.sans400, fontSize: 12, color: colors.textMuted, textAlign: 'center' },
   error: { fontFamily: fonts.sans400, fontSize: 13, color: colors.error, textAlign: 'center' },
   actions: { flexDirection: 'row', gap: 12 },
   cancelButton: {

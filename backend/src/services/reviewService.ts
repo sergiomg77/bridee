@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { getAuthorNames } from './reviewAuthors';
 import { ReviewInput, ReviewRow, ReviewView, toReviewView, visibleTo } from './reviewRules';
 import { DbError, REVIEW_TABLES, ReviewTarget } from './reviewTables';
 
@@ -31,7 +32,9 @@ export async function listReviews(
   }
 
   const rows = visibleTo(data as unknown as ReviewRow[], viewerId, reportedIds);
-  return { data: rows.map((row) => toReviewView(row, viewerId)), error: null };
+  const { data: names, error: namesError } = await getAuthorNames(rows.map((row) => row.user_id));
+  if (!names) return { data: null, error: namesError };
+  return { data: rows.map((row) => toReviewView(row, viewerId, names)), error: null };
 }
 
 // One review per person: writing again replaces the earlier one. A hidden review stays hidden.
@@ -62,5 +65,8 @@ export async function saveReview(
 
   const { data, error } = await write.select(REVIEW_COLUMNS).single();
   if (error) return { data: null, error };
-  return { data: toReviewView(data as unknown as ReviewRow, userId), error: null };
+
+  const { data: names, error: namesError } = await getAuthorNames([userId]);
+  if (!names) return { data: null, error: namesError };
+  return { data: toReviewView(data as unknown as ReviewRow, userId, names), error: null };
 }
