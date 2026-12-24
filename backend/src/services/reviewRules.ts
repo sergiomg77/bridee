@@ -12,6 +12,7 @@ export type ReviewRow = {
   body: string | null;
   created_at: string;
   updated_at: string;
+  hidden_at: string | null;
 };
 
 export type ReviewView = {
@@ -21,6 +22,8 @@ export type ReviewView = {
   created_at: string;
   updated_at: string;
   is_mine: boolean;
+  // Only ever true on the viewer's own review
+  is_hidden: boolean;
 };
 
 export type ReviewInput = { rating: number; body: string | null };
@@ -42,6 +45,23 @@ export function parseReviewInput(raw: unknown): { input: ReviewInput; error: nul
   return { input: { rating, body: text || null }, error: null };
 }
 
+export const REPORT_REASONS = ['offensive', 'spam', 'false', 'other'] as const;
+
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export function isReportReason(value: unknown): value is ReportReason {
+  return REPORT_REASONS.includes(value as ReportReason);
+}
+
+function isMine(row: ReviewRow, viewerId: string | undefined): boolean {
+  return viewerId !== undefined && row.user_id === viewerId;
+}
+
+// Hidden reviews are shown to nobody but their writer, who sees that hers is hidden
+export function visibleTo(rows: ReviewRow[], viewerId: string | undefined, reportedIds: Set<string>): ReviewRow[] {
+  return rows.filter((row) => isMine(row, viewerId) || (row.hidden_at === null && !reportedIds.has(row.id)));
+}
+
 // Reviewer ids are account ids, so nobody gets them; a member only learns which review is her own
 export function toReviewView(row: ReviewRow, viewerId: string | undefined): ReviewView {
   return {
@@ -50,6 +70,7 @@ export function toReviewView(row: ReviewRow, viewerId: string | undefined): Revi
     review_text: row.body,
     created_at: row.created_at,
     updated_at: row.updated_at,
-    is_mine: viewerId !== undefined && row.user_id === viewerId,
+    is_mine: isMine(row, viewerId),
+    is_hidden: row.hidden_at !== null,
   };
 }

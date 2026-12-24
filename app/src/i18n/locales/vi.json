@@ -357,7 +357,17 @@
     "star_label": "Chấm {{count}} trên 5 sao",
     "failed": "Chưa đăng được đánh giá. Vui lòng thử lại.",
     "load_failed": "Không tải được đánh giá.",
-    "own_boutique": "Bạn không thể đánh giá cửa hàng hoặc váy của chính mình."
+    "own_boutique": "Bạn không thể đánh giá cửa hàng hoặc váy của chính mình.",
+    "report": "Báo cáo",
+    "report_title": "Báo cáo đánh giá này",
+    "report_subtitle": "Hãy cho chúng tôi biết vấn đề. Bạn sẽ không thấy đánh giá này nữa và Bridee sẽ kiểm tra.",
+    "report_offensive": "Xúc phạm hoặc thù ghét",
+    "report_spam": "Spam hoặc quảng cáo",
+    "report_false": "Sai sự thật hoặc gây hiểu lầm",
+    "report_other": "Lý do khác",
+    "report_failed": "Chưa gửi được báo cáo. Vui lòng thử lại.",
+    "report_sent": "Cảm ơn bạn. Chúng tôi sẽ kiểm tra đánh giá đó.",
+    "yours_hidden": "Đánh giá của bạn đã bị Bridee ẩn. Chỉ bạn nhìn thấy."
   },
   "appointment": {
     "title": "Đặt lịch hẹn",
@@ -525,7 +535,8 @@
     "reason_dna": "Tạo tài khoản miễn phí để làm bài trắc nghiệm Bridal DNA.",
     "reason_messages": "Tạo tài khoản miễn phí để nhắn tin cho cửa hàng.",
     "reason_profile": "Tạo tài khoản miễn phí để thiết lập hồ sơ của bạn.",
-    "reason_review": "Tạo tài khoản miễn phí để viết đánh giá."
+    "reason_review": "Tạo tài khoản miễn phí để viết đánh giá.",
+    "reason_report": "Tạo tài khoản miễn phí để báo cáo đánh giá."
   },
   "landing": {
     "title": "Bridee | Váy cưới từ các cửa hàng thật, thử váy bằng AI",

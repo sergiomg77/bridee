@@ -15,6 +15,8 @@ import marketplaceRouter from './routes/marketplace';
 import vendorsRouter from './routes/vendors';
 import searchRouter from './routes/search';
 import adminRouter from './routes/admin';
+import adminReviewsRouter from './routes/adminReviews';
+import reviewsRouter from './routes/reviews';
 import tryonLabRouter from './routes/tryonLab';
 import healthRouter from './routes/health';
 import shareRouter from './routes/share';
@@ -58,6 +60,8 @@ app.use('/api/conversations', conversationsRouter);
 app.use('/api/marketplace', marketplaceRouter);
 app.use('/api/vendors', vendorsRouter);
 app.use('/api/search', searchRouter);
+app.use('/api/reviews', reviewsRouter);
+app.use('/api/admin/reviews', auth, adminReviewsRouter);
 app.use('/api/admin', auth, adminRouter);
 
 const port = parseInt(process.env.BRIDEE_PORT ?? '3001', 10);

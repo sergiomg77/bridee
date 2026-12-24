@@ -1,6 +1,6 @@
 import { apiFetch } from '../api';
 import { API } from '../../constants/api';
-import type { Review, ReviewTargetType } from '../../types/review';
+import type { ReportReason, Review, ReviewTargetType } from '../../types/review';
 
 export const REVIEW_MAX_LENGTH = 1000;
 
@@ -28,5 +28,16 @@ export async function submitReview(
   return apiFetch<Review>(reviewsUrl(type, id), {
     method: 'POST',
     body: JSON.stringify({ rating, body: text }),
+  });
+}
+
+export async function reportReview(
+  type: ReviewTargetType,
+  reviewId: string,
+  reason: ReportReason
+): Promise<{ data: { id: string } | null; error: string | null }> {
+  return apiFetch<{ id: string }>(API.reviews.report(type, reviewId), {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
   });
 }

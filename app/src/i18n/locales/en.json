@@ -357,7 +357,17 @@
     "star_label": "Rate {{count}} out of 5",
     "failed": "Your review wasn't posted. Please try again.",
     "load_failed": "Reviews couldn't be loaded.",
-    "own_boutique": "You can't review your own boutique or its dresses."
+    "own_boutique": "You can't review your own boutique or its dresses.",
+    "report": "Report",
+    "report_title": "Report this review",
+    "report_subtitle": "Tell us what's wrong. You won't see this review again, and Bridee will check it.",
+    "report_offensive": "Offensive or hateful",
+    "report_spam": "Spam or advertising",
+    "report_false": "False or misleading",
+    "report_other": "Something else",
+    "report_failed": "The report wasn't sent. Please try again.",
+    "report_sent": "Thank you. We'll check that review.",
+    "yours_hidden": "Your review was hidden by Bridee. Only you can see it."
   },
   "appointment": {
     "title": "Book Appointment",
@@ -525,7 +535,8 @@
     "reason_dna": "Create a free account to take the Bridal DNA quiz.",
     "reason_messages": "Create a free account to message boutiques.",
     "reason_profile": "Create a free account to set up your profile.",
-    "reason_review": "Create a free account to write a review."
+    "reason_review": "Create a free account to write a review.",
+    "reason_report": "Create a free account to report a review."
   },
   "landing": {
     "title": "Bridee | Wedding dresses from real boutiques, with AI try-on",
