@@ -8,6 +8,8 @@ export type ReportReason = (typeof REPORT_REASONS)[number];
 // GET/POST /api/boutiques/:id/reviews and /api/dresses/:boutiqueDressId/reviews
 export interface Review {
   id: string;
+  // The writer's profile name, or null when she has none
+  author_name: string | null;
   rating: number;
   review_text: string | null;
   created_at: string;

@@ -367,7 +367,12 @@
     "report_other": "Lý do khác",
     "report_failed": "Chưa gửi được báo cáo. Vui lòng thử lại.",
     "report_sent": "Cảm ơn bạn. Chúng tôi sẽ kiểm tra đánh giá đó.",
-    "yours_hidden": "Đánh giá của bạn đã bị Bridee ẩn. Chỉ bạn nhìn thấy."
+    "yours_hidden": "Đánh giá của bạn đã bị Bridee ẩn. Chỉ bạn nhìn thấy.",
+    "member": "Thành viên Bridee",
+    "name_placeholder": "Tên của bạn",
+    "name_note": "Mọi người sẽ thấy tên này cùng đánh giá của bạn. Tên cũng được lưu vào hồ sơ.",
+    "name_required": "Hãy nhập tên để đăng đánh giá.",
+    "posting_as": "Đăng với tên {{name}}. Mọi người sẽ thấy tên này."
   },
   "appointment": {
     "title": "Đặt lịch hẹn",

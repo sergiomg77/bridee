@@ -17,6 +17,8 @@ export type ReviewRow = {
 
 export type ReviewView = {
   id: string;
+  // The writer's profile name, or null when she has none
+  author_name: string | null;
   rating: number;
   review_text: string | null;
   created_at: string;
@@ -63,9 +65,10 @@ export function visibleTo(rows: ReviewRow[], viewerId: string | undefined, repor
 }
 
 // Reviewer ids are account ids, so nobody gets them; a member only learns which review is her own
-export function toReviewView(row: ReviewRow, viewerId: string | undefined): ReviewView {
+export function toReviewView(row: ReviewRow, viewerId: string | undefined, names: Map<string, string>): ReviewView {
   return {
     id: row.id,
+    author_name: names.get(row.user_id) ?? null,
     rating: row.rating,
     review_text: row.body,
     created_at: row.created_at,

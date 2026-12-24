@@ -121,9 +121,10 @@ export default function ReviewsSection({ targetType, targetId, targetName }: Pro
       {reviews.map((review) => (
         <View key={review.id} style={styles.card}>
           <View style={styles.cardHeader}>
-            <StarRating rating={review.rating} />
+            <Text style={styles.author} numberOfLines={1}>{review.author_name ?? t('review.member')}</Text>
             <Text style={styles.date}>{new Date(review.created_at).toLocaleDateString(getDateLocale())}</Text>
           </View>
+          <StarRating rating={review.rating} />
           {review.review_text ? <Text style={styles.body}>{review.review_text}</Text> : null}
           {review.is_mine ? (
             <Text style={styles.mine}>{t(review.is_hidden ? 'review.yours_hidden' : 'review.yours')}</Text>
@@ -196,7 +197,8 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 1,
   },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  author: { flexShrink: 1, fontFamily: fonts.sans600, fontSize: 14, color: colors.text },
   date: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textFaint },
   body: { fontFamily: fonts.sans400, fontSize: 14, color: colors.text, lineHeight: 22 },
   report: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 4 },

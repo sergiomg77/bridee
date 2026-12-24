@@ -16,13 +16,21 @@ test('text is trimmed, optional and limited', () => {
   assert.notEqual(parseReviewInput({ rating: 4, body: 7 }).error, null);
 });
 
+const names = new Map([['u1', 'Linh']]);
+
+test('a review carries its writer\'s name, or null without one', () => {
+  const row = { id: 'r1', user_id: 'u1', rating: 5, body: null, created_at: 'a', updated_at: 'b', hidden_at: null };
+  assert.equal(toReviewView(row, undefined, names).author_name, 'Linh');
+  assert.equal(toReviewView({ ...row, user_id: 'u2' }, undefined, names).author_name, null);
+});
+
 test('reviewer ids are never returned, only whether the review is the viewer\'s own', () => {
   const row = { id: 'r1', user_id: 'u1', rating: 5, body: 'lovely', created_at: 'a', updated_at: 'b', hidden_at: null };
-  assert.equal('user_id' in toReviewView(row, 'u1'), false);
-  assert.equal(toReviewView(row, 'u1').is_mine, true);
-  assert.equal(toReviewView(row, 'u2').is_mine, false);
-  assert.equal(toReviewView(row, undefined).is_mine, false);
-  assert.equal(toReviewView(row, 'u1').review_text, 'lovely');
+  assert.equal('user_id' in toReviewView(row, 'u1', names), false);
+  assert.equal(toReviewView(row, 'u1', names).is_mine, true);
+  assert.equal(toReviewView(row, 'u2', names).is_mine, false);
+  assert.equal(toReviewView(row, undefined, names).is_mine, false);
+  assert.equal(toReviewView(row, 'u1', names).review_text, 'lovely');
 });
 
 test('hidden and reported reviews are left out, except the viewer\'s own', () => {
@@ -36,7 +44,7 @@ test('hidden and reported reviews are left out, except the viewer\'s own', () =>
   assert.deepEqual(ids(undefined), ['ok', 'reported']);
   assert.deepEqual(ids('u1', ['reported']), ['ok']);
   assert.deepEqual(ids('u2'), ['ok', 'hidden', 'reported']);
-  assert.equal(toReviewView(rows[1], 'u2').is_hidden, true);
+  assert.equal(toReviewView(rows[1], 'u2', names).is_hidden, true);
 });
 
 test('only known report reasons are accepted', () => {

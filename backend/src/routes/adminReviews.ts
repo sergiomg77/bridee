@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { logger } from '../lib/logger';
 import { adminOnly } from '../middleware/adminOnly';
+import { getAuthorNames } from '../services/reviewAuthors';
 import { deleteReview, isModerationFilter, listForModeration, setReviewHidden } from '../services/reviewModeration';
 import { isReviewTarget } from '../services/reviewTables';
 import { getUserEmailMap } from '../services/userEmails';
@@ -31,8 +32,19 @@ router.get('/', adminOnly, async (req, res) => {
     return;
   }
 
+  const { data: names, error: namesError } = await getAuthorNames(data.map((review) => review.user_id));
+  if (!names) {
+    logger.error('GET /admin/reviews: getAuthorNames failed', namesError);
+    res.status(500).json({ data: null, error: 'Failed to load writer names' });
+    return;
+  }
+
   res.json({
-    data: data.map(({ user_id, ...review }) => ({ ...review, writer_email: emails.get(user_id) ?? null })),
+    data: data.map(({ user_id, ...review }) => ({
+      ...review,
+      writer_name: names.get(user_id) ?? null,
+      writer_email: emails.get(user_id) ?? null,
+    })),
     error: null,
   });
 });

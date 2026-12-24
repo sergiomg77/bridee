@@ -367,7 +367,12 @@
     "report_other": "Something else",
     "report_failed": "The report wasn't sent. Please try again.",
     "report_sent": "Thank you. We'll check that review.",
-    "yours_hidden": "Your review was hidden by Bridee. Only you can see it."
+    "yours_hidden": "Your review was hidden by Bridee. Only you can see it.",
+    "member": "Bridee member",
+    "name_placeholder": "Your name",
+    "name_note": "Everyone can see this name with your review. It's also saved to your profile.",
+    "name_required": "Add your name to post a review.",
+    "posting_as": "Posting as {{name}}. Everyone can see this name."
   },
   "appointment": {
     "title": "Book Appointment",
