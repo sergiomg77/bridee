@@ -1,7 +1,8 @@
 name: EAS iOS build to TestFlight
 
 # Builds the iPhone app on Expo's cloud (EAS) and sends it to TestFlight.
-# Runs by itself after app changes land on main, or by hand from the Actions tab.
+# Runs only when started by hand (Actions tab > Run workflow), so one build can
+# cover several merges. Start one when testers need the latest app.
 # Build numbers auto-increment (eas.json production profile), so every run is a new TestFlight build.
 #
 # It signs in to Apple with an App Store Connect API key (team key, Admin role),
@@ -20,11 +21,6 @@ name: EAS iOS build to TestFlight
 # The app record must be created by hand in App Store Connect first: Apple's API can't create it.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "app/**"
-      - ".github/workflows/eas-ios-build.yml"
 
 # One iOS build at a time; a newer push waits for the running one instead of racing it.
 concurrency:
