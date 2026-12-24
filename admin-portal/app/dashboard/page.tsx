@@ -14,6 +14,10 @@ interface VendorRow {
   status: string;
 }
 
+interface ReviewRow {
+  id: string;
+}
+
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { session } } = await supabase.auth.getSession();
@@ -24,13 +28,16 @@ export default async function DashboardPage() {
 
   const token = session.access_token;
 
-  const [boutiquesRes, vendorsRes] = await Promise.all([
+  const [boutiquesRes, vendorsRes, reportedRes] = await Promise.all([
     apiFetch<{ data: BoutiqueRow[] | null; error: string | null }>('/api/admin/boutiques', {}, token),
     apiFetch<{ data: VendorRow[] | null; error: string | null }>('/api/admin/vendors', {}, token),
+    apiFetch<{ data: ReviewRow[] | null; error: string | null }>('/api/admin/reviews?show=reported', {}, token),
   ]);
 
   const boutiques = boutiquesRes.data?.data ?? [];
   const vendors = vendorsRes.data?.data ?? [];
+
+  const reportedReviews = reportedRes.data?.data?.length ?? 0;
 
   const totalBoutiques = boutiques.length;
   const pendingBoutiques = boutiques.filter((b) => b.status === 'pending').length;
@@ -64,6 +71,13 @@ export default async function DashboardPage() {
       value: pendingVendors,
       pending: pendingVendors,
       href: '/vendors',
+      color: 'amber',
+    },
+    {
+      label: 'Reported Reviews',
+      value: reportedReviews,
+      pending: reportedReviews,
+      href: '/reviews',
       color: 'amber',
     },
   ];

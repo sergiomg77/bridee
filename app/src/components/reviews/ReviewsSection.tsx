@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import ReportReviewModal from './ReportReviewModal';
 import ReviewFormModal from './ReviewFormModal';
 import StarRating from './StarRating';
 import { getReviews } from '../../services/review/reviewService';
@@ -23,6 +24,8 @@ export default function ReviewsSection({ targetType, targetId, targetName }: Pro
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const [reportingId, setReportingId] = useState<string | null>(null);
+  const [reportSent, setReportSent] = useState(false);
   const { isGuest, promptSignUp } = useGuest();
 
   const load = useCallback(async () => {
@@ -63,7 +66,8 @@ export default function ReviewsSection({ targetType, targetId, targetName }: Pro
   }
 
   const mine = reviews.find((review) => review.is_mine) ?? null;
-  const average = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : null;
+  const visible = reviews.filter((review) => !review.is_hidden);
+  const average = visible.length > 0 ? visible.reduce((sum, r) => sum + r.rating, 0) / visible.length : null;
 
   function handleWrite() {
     if (isGuest) {
@@ -71,6 +75,22 @@ export default function ReviewsSection({ targetType, targetId, targetName }: Pro
       return;
     }
     setFormOpen(true);
+  }
+
+  function handleReport(reviewId: string) {
+    if (isGuest) {
+      promptSignUp('report');
+      return;
+    }
+    setReportSent(false);
+    setReportingId(reviewId);
+  }
+
+  // She no longer sees a review she reported
+  function handleReported(reviewId: string) {
+    setReviews((current) => current.filter((review) => review.id !== reviewId));
+    setReportingId(null);
+    setReportSent(true);
   }
 
   function handleSaved(saved: Review) {
@@ -84,7 +104,7 @@ export default function ReviewsSection({ targetType, targetId, targetName }: Pro
         <View style={styles.summary}>
           <StarRating rating={average} size={16} />
           <Text style={styles.summaryText}>
-            {average.toFixed(1)} ({reviews.length})
+            {average.toFixed(1)} ({visible.length})
           </Text>
         </View>
       ) : (
@@ -96,6 +116,8 @@ export default function ReviewsSection({ targetType, targetId, targetName }: Pro
         <Text style={styles.writeText}>{t(mine ? 'review.edit' : 'review.write')}</Text>
       </TouchableOpacity>
 
+      {reportSent ? <Text style={styles.emptyText}>{t('review.report_sent')}</Text> : null}
+
       {reviews.map((review) => (
         <View key={review.id} style={styles.card}>
           <View style={styles.cardHeader}>
@@ -103,9 +125,32 @@ export default function ReviewsSection({ targetType, targetId, targetName }: Pro
             <Text style={styles.date}>{new Date(review.created_at).toLocaleDateString(getDateLocale())}</Text>
           </View>
           {review.review_text ? <Text style={styles.body}>{review.review_text}</Text> : null}
-          {review.is_mine ? <Text style={styles.mine}>{t('review.yours')}</Text> : null}
+          {review.is_mine ? (
+            <Text style={styles.mine}>{t(review.is_hidden ? 'review.yours_hidden' : 'review.yours')}</Text>
+          ) : (
+            <TouchableOpacity
+              testID="report-review"
+              accessibilityRole="button"
+              style={styles.report}
+              hitSlop={8}
+              onPress={() => handleReport(review.id)}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="flag-outline" size={12} color={colors.textMuted} />
+              <Text style={styles.reportText}>{t('review.report')}</Text>
+            </TouchableOpacity>
+          )}
         </View>
       ))}
+
+      {reportingId ? (
+        <ReportReviewModal
+          targetType={targetType}
+          reviewId={reportingId}
+          onClose={() => setReportingId(null)}
+          onReported={handleReported}
+        />
+      ) : null}
 
       {formOpen ? (
         <ReviewFormModal
@@ -154,5 +199,7 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   date: { fontFamily: fonts.sans400, fontSize: 11, color: colors.textFaint },
   body: { fontFamily: fonts.sans400, fontSize: 14, color: colors.text, lineHeight: 22 },
+  report: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 4 },
+  reportText: { fontFamily: fonts.sans500, fontSize: 12, color: colors.textMuted },
   mine: { fontFamily: fonts.sans500, fontSize: 12, color: colors.accentPressed },
 });

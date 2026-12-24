@@ -4,18 +4,9 @@ import { logger } from '../lib/logger';
 import { adminOnly } from '../middleware/adminOnly';
 import { inRankOrder, isLikePeriod } from '../services/likeRanking';
 import { getLikeRanking } from '../services/likeService';
+import { getUserEmailMap } from '../services/userEmails';
 
 const router = Router();
-
-async function getUserEmailMap(): Promise<Map<string, string>> {
-  const { data, error } = await supabase.auth.admin.listUsers({ perPage: 1000 });
-  if (error) throw error;
-  const map = new Map<string, string>();
-  for (const user of data.users) {
-    map.set(user.id, user.email ?? '');
-  }
-  return map;
-}
 
 // ── Boutiques ─────────────────────────────────────────────────
 

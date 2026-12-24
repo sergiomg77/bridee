@@ -1,24 +1,15 @@
 import { supabase } from '../lib/supabase';
-import { ReviewInput, ReviewRow, ReviewView, toReviewView } from './reviewRules';
+import { ReviewInput, ReviewRow, ReviewView, toReviewView, visibleTo } from './reviewRules';
+import { DbError, REVIEW_TABLES, ReviewTarget } from './reviewTables';
 
-type DbError = { code?: string; message: string };
-
-// Each kind of review has its own table, keyed by what it is about
-const REVIEW_TABLES = {
-  boutique: { table: 'boutique_reviews', targetColumn: 'boutique_id' },
-  dress: { table: 'dress_reviews', targetColumn: 'boutique_dress_id' },
-} as const;
-
-export type ReviewTarget = keyof typeof REVIEW_TABLES;
-
-const REVIEW_COLUMNS = 'id, user_id, rating, body, created_at, updated_at';
+const REVIEW_COLUMNS = 'id, user_id, rating, body, created_at, updated_at, hidden_at';
 
 export async function listReviews(
   target: ReviewTarget,
   targetId: string,
   viewerId: string | undefined
 ): Promise<{ data: ReviewView[] | null; error: DbError | null }> {
-  const { table, targetColumn } = REVIEW_TABLES[target];
+  const { table, targetColumn, reportColumn } = REVIEW_TABLES[target];
   const { data, error } = await supabase
     .from(table)
     .select(REVIEW_COLUMNS)
@@ -26,10 +17,24 @@ export async function listReviews(
     .order('created_at', { ascending: false });
 
   if (error) return { data: null, error };
-  return { data: (data as unknown as ReviewRow[]).map((row) => toReviewView(row, viewerId)), error: null };
+
+  // A review she reported stays out of her sight, whatever the admin decides
+  let reportedIds = new Set<string>();
+  if (viewerId) {
+    const { data: reports, error: reportsError } = await supabase
+      .from('review_reports')
+      .select(reportColumn)
+      .eq('reporter_id', viewerId)
+      .not(reportColumn, 'is', null);
+    if (reportsError) return { data: null, error: reportsError };
+    reportedIds = new Set((reports as unknown as Array<Record<string, string>>).map((r) => r[reportColumn]));
+  }
+
+  const rows = visibleTo(data as unknown as ReviewRow[], viewerId, reportedIds);
+  return { data: rows.map((row) => toReviewView(row, viewerId)), error: null };
 }
 
-// One review per person: writing again replaces the earlier one
+// One review per person: writing again replaces the earlier one. A hidden review stays hidden.
 export async function saveReview(
   target: ReviewTarget,
   targetId: string,

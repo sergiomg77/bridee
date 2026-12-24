@@ -28,6 +28,9 @@ export const API = {
     similar: (id: string) => `${BASE}/api/dresses/similar/${id}`,
     search: () => `${BASE}/api/dresses/search`,
   },
+  reviews: {
+    report: (type: string, id: string) => `${BASE}/api/reviews/${type}/${id}/report`,
+  },
   swipes: {
     record: () => `${BASE}/api/swipes`,
     saved: () => `${BASE}/api/swipes/saved`,
