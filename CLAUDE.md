@@ -46,7 +46,7 @@ All paths in code must be relative to the repo root. Never hardcode machine path
 - Portal: Next.js + Tailwind CSS + Supabase
 - Backend: Node.js + Express + TypeScript + DB polling (no Redis)
 - Storage: Supabase Storage (dress-photos public, tryon-photos private)
-- AI Try-On: Google virtual-try-on-001 via @google/genai SDK
+- AI Try-On: Google models via @google/genai SDK, listed in `backend/src/services/tryonModels.ts`; an admin picks the live one on /admin-it
 
 ---
 
@@ -126,6 +126,7 @@ Authoritative schema files (relative paths):
 - `backend/supabase/schema_profile.sql` — user_profiles + bridal_dna_responses
 - `backend/supabase/schema_dress_reviews.sql` — dress_reviews (boutique_reviews is in `migrations/`)
 - `backend/supabase/schema_review_moderation.sql` — hidden_at on both review tables + review_reports
+- `backend/supabase/schema_tryon_settings.sql` — tryon_settings (one row: the live try-on model)
 
 Always read schema files before writing queries. Never assume column names.
 

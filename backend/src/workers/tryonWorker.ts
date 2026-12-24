@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase';
 import { logger } from '../lib/logger';
 import { downloadImage, uploadBase64File } from '../services/storageService';
 import { processTryOn } from '../services/tryonService';
+import { getLiveModel } from '../services/tryonSettings';
 import type { DressSpec } from '../types/tryon';
 
 const DRESS_SPEC_COLUMNS =
@@ -114,12 +115,12 @@ export async function pollTryOnQueue(): Promise<void> {
       ]);
 
       // Run AI try-on
-      logger.info(`Job ${job.id}: running virtual try-on...`);
-      const { data: result, error: tryOnError } = await processTryOn({
-        person,
-        dressImages,
-        dress: (dressRow as DressSpec | null) ?? null,
-      });
+      const { model } = await getLiveModel();
+      logger.info(`Job ${job.id}: running virtual try-on on ${model}...`);
+      const { data: result, error: tryOnError } = await processTryOn(
+        { person, dressImages, dress: (dressRow as DressSpec | null) ?? null },
+        { model },
+      );
 
       if (tryOnError || !result) {
         throw new Error(tryOnError ?? 'Try-on returned no result');

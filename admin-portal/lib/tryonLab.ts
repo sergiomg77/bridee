@@ -1,7 +1,17 @@
 import { apiFetch } from '@/lib/api';
 import logger from '@/lib/logger';
 
-export type TryOnEngine = 'gemini' | 'vto';
+export interface TryOnModel {
+  id: string;
+  label: string;
+  note: string;
+  usesPrompt: boolean;
+}
+
+export interface LiveModel {
+  model: string;
+  switchedAt: string | null;
+}
 
 export interface LabImage {
   base64: string;
@@ -10,10 +20,11 @@ export interface LabImage {
 
 export interface LabDefaults {
   prompt: string;
-  engine: TryOnEngine;
-  model: string;
+  live: LiveModel;
+  // Set when the saved choice couldn't be read, so `live` is the server's fallback
+  liveError: string | null;
+  models: TryOnModel[];
   aspectRatio: string;
-  models: string[];
   aspectRatios: string[];
   maxDressImages: number;
 }
@@ -22,7 +33,6 @@ export interface LabRunRequest {
   person: LabImage;
   dressImages: LabImage[];
   prompt: string;
-  engine: TryOnEngine;
   model: string;
   aspectRatio: string;
 }
@@ -49,6 +59,21 @@ export async function fetchLabDefaults(
   );
   if (error || !data?.data) {
     return { data: null, error: error ?? data?.error ?? 'Could not load the production prompt' };
+  }
+  return { data: data.data, error: null };
+}
+
+export async function switchLiveModel(
+  token: string,
+  model: string,
+): Promise<{ data: LiveModel | null; error: string | null }> {
+  const { data, error } = await apiFetch<Envelope<LiveModel>>(
+    '/api/admin/tryon-lab/live-model',
+    { method: 'PUT', body: JSON.stringify({ model }) },
+    token,
+  );
+  if (error || !data?.data) {
+    return { data: null, error: error ?? data?.error ?? 'Could not switch the model' };
   }
   return { data: data.data, error: null };
 }

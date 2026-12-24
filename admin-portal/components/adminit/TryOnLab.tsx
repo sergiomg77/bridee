@@ -10,8 +10,9 @@ import {
   runLabTryOn,
   type LabDefaults,
   type LabImage,
-  type TryOnEngine,
+  type LiveModel,
 } from '@/lib/tryonLab';
+import LiveModelCard from './LiveModelCard';
 import PhotoSlot from './PhotoSlot';
 import LabResultCard, { type LabRun } from './LabResultCard';
 
@@ -28,7 +29,7 @@ export default function TryOnLab() {
   const [defaults, setDefaults] = useState<LabDefaults | null>(null);
   const [productionPrompt, setProductionPrompt] = useState('');
   const [prompt, setPrompt] = useState('');
-  const [engine, setEngine] = useState<TryOnEngine>('gemini');
+  const [live, setLive] = useState<LiveModel | null>(null);
   const [model, setModel] = useState('');
   const [aspectRatio, setAspectRatio] = useState('3:4');
   const [person, setPerson] = useState<LabImage | null>(null);
@@ -43,6 +44,8 @@ export default function TryOnLab() {
 
   const dressImages = dresses.filter((d): d is LabImage => d !== null);
   const dressCount = Math.max(dressImages.length, 1);
+  const chosenModel = defaults?.models.find((m) => m.id === model);
+  const usesPrompt = chosenModel?.usesPrompt ?? true;
   const promptEdited = prompt !== productionPrompt;
 
   async function getToken(): Promise<string | null> {
@@ -73,8 +76,8 @@ export default function TryOnLab() {
       setDefaults(data);
       productionPromptRef.current = data.prompt;
       setProductionPrompt(data.prompt);
-      setEngine(data.engine);
-      setModel(data.models.includes(data.model) ? data.model : (data.models[0] ?? ''));
+      setLive(data.live);
+      setModel(data.models.some((m) => m.id === data.live.model) ? data.live.model : (data.models[0]?.id ?? ''));
       setAspectRatio(data.aspectRatio);
       const draft = window.localStorage.getItem(PROMPT_DRAFT_KEY);
       setPrompt(draft ?? data.prompt);
@@ -145,14 +148,14 @@ export default function TryOnLab() {
       setFormError('Upload at least one dress photo.');
       return;
     }
-    if (engine === 'gemini' && prompt.trim().length === 0) {
+    if (usesPrompt && prompt.trim().length === 0) {
       setFormError('The prompt is empty.');
       return;
     }
     const token = await getToken();
     if (!token) return;
 
-    const snapshot = { engine, model, aspectRatio, prompt };
+    const request = { model, aspectRatio, prompt };
     const startedAt = new Date();
     if (running === 0) {
       timerStart.current = Date.now();
@@ -160,12 +163,14 @@ export default function TryOnLab() {
     }
     setRunning((n) => n + 1);
 
-    const { data, error } = await runLabTryOn(token, { person, dressImages, ...snapshot });
+    const { data, error } = await runLabTryOn(token, { person, dressImages, ...request });
     const result: LabRun = {
       id: `${startedAt.getTime()}`,
       imageUrl: data ? toDataUrl(data) : null,
       error,
-      ...snapshot,
+      ...request,
+      modelLabel: chosenModel?.label ?? model,
+      usesPrompt,
       elapsedMs: data?.elapsedMs ?? Date.now() - startedAt.getTime(),
       startedAt,
     };
@@ -182,7 +187,7 @@ export default function TryOnLab() {
     );
   }
 
-  if (!defaults) {
+  if (!defaults || !live) {
     return <p className="p-6 text-sm text-gray-400">Loading…</p>;
   }
 
@@ -190,6 +195,14 @@ export default function TryOnLab() {
     <div className="p-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* Inputs */}
       <div className="space-y-5">
+        <LiveModelCard
+          models={defaults.models}
+          live={live}
+          loadError={defaults.liveError}
+          getToken={getToken}
+          onSwitched={setLive}
+        />
+
         <section className="bg-white rounded-2xl border border-gray-100 p-5 space-y-4">
           <div>
             <p className="text-sm font-semibold text-gray-700">Photos</p>
@@ -219,26 +232,19 @@ export default function TryOnLab() {
         </section>
 
         <section className="bg-white rounded-2xl border border-gray-100 p-5 space-y-4">
-          <p className="text-sm font-semibold text-gray-700">Model</p>
+          <div>
+            <p className="text-sm font-semibold text-gray-700">Test a model</p>
+            <p className="text-xs text-gray-400">Only for the tests on this page. It does not change the app.</p>
+          </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className="block text-xs text-gray-400 mb-1">Engine</label>
-              <select value={engine} onChange={(e) => setEngine(e.target.value as TryOnEngine)} className={inputClass}>
-                <option value="gemini">Gemini image (prompt)</option>
-                <option value="vto">virtual-try-on-001 (no prompt)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs text-gray-400 mb-1">Model</label>
-              <select
-                value={model}
-                disabled={engine === 'vto'}
-                onChange={(e) => setModel(e.target.value)}
-                className={`${inputClass} disabled:bg-gray-50 disabled:text-gray-300`}
-              >
+            <div className="sm:col-span-2">
+              <label htmlFor="lab-model" className="block text-xs text-gray-400 mb-1">
+                Model
+              </label>
+              <select id="lab-model" value={model} onChange={(e) => setModel(e.target.value)} className={inputClass}>
                 {defaults.models.map((m) => (
-                  <option key={m} value={m}>
-                    {m === defaults.model ? `${m} (production)` : m}
+                  <option key={m.id} value={m.id}>
+                    {m.id === live.model ? `${m.label} (live now)` : m.label}
                   </option>
                 ))}
               </select>
@@ -247,7 +253,7 @@ export default function TryOnLab() {
               <label className="block text-xs text-gray-400 mb-1">Aspect ratio</label>
               <select
                 value={aspectRatio}
-                disabled={engine === 'vto'}
+                disabled={!usesPrompt}
                 onChange={(e) => setAspectRatio(e.target.value)}
                 className={`${inputClass} disabled:bg-gray-50 disabled:text-gray-300`}
               >
@@ -259,9 +265,7 @@ export default function TryOnLab() {
               </select>
             </div>
           </div>
-          <p className="text-xs text-gray-400">
-            Production right now: {defaults.engine === 'vto' ? 'virtual-try-on-001' : `${defaults.model} · ${defaults.aspectRatio}`}
-          </p>
+          {chosenModel && <p className="text-xs text-gray-400">{chosenModel.note}</p>}
         </section>
 
         <section className="bg-white rounded-2xl border border-gray-100 p-5 space-y-3">
@@ -269,7 +273,9 @@ export default function TryOnLab() {
             <div>
               <p className="text-sm font-semibold text-gray-700">Prompt</p>
               <p className="text-xs text-gray-400">
-                {promptEdited
+                {!usesPrompt
+                  ? 'This model does not take a prompt.'
+                  : promptEdited
                   ? 'Edited. Your draft is kept in this browser.'
                   : 'This is the prompt production uses (without catalogue facts about the dress).'}
               </p>
@@ -286,7 +292,7 @@ export default function TryOnLab() {
           </div>
           <textarea
             value={prompt}
-            disabled={engine === 'vto'}
+            disabled={!usesPrompt}
             onChange={(e) => setPrompt(e.target.value)}
             rows={18}
             className={`${inputClass} font-mono text-xs leading-relaxed disabled:bg-gray-50 disabled:text-gray-300`}
