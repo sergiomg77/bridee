@@ -3,6 +3,8 @@ name: EAS iOS build to TestFlight
 # Builds the iPhone app on Expo's cloud (EAS) and sends it to TestFlight.
 # Runs only when started by hand (Actions tab > Run workflow), so one build can
 # cover several merges. Start one when testers need the latest app.
+# The run waits for the final result, so green means it really worked. The summary
+# has the build number. Set build_id to report on a build that already exists.
 # Build numbers auto-increment (eas.json production profile), so every run is a new TestFlight build.
 #
 # It signs in to Apple with an App Store Connect API key (team key, Admin role),
@@ -21,6 +23,15 @@ name: EAS iOS build to TestFlight
 # The app record must be created by hand in App Store Connect first: Apple's API can't create it.
 on:
   workflow_dispatch:
+    inputs:
+      build_id:
+        description: "Only report on this existing EAS build id (leave empty to start a new build)"
+        type: string
+        default: ""
+      submission_id:
+        description: "With build_id: its TestFlight submission id"
+        type: string
+        default: ""
 
 # One iOS build at a time; a newer push waits for the running one instead of racing it.
 concurrency:
@@ -64,18 +75,21 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci --no-audit --no-fund
       - name: Sync the publishable key to the EAS production environment
+        if: inputs.build_id == ''
         env:
           KEY: ${{ secrets.BRIDEE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           eas env:set production --name EXPO_PUBLIC_BRIDEE_SUPABASE_ANON_KEY --value "$KEY" \
             --visibility sensitive --scope project --non-interactive > /dev/null
       - name: Write the App Store Connect API key
+        if: inputs.build_id == ''
         env:
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
         run: |
           printf '%s\n' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc_api_key.p8"
           chmod 600 "$RUNNER_TEMP/asc_api_key.p8"
       - name: Set up iOS signing (certificate and provisioning profile)
+        if: inputs.build_id == ''
         # `eas build --non-interactive` can't create a distribution certificate, only
         # reuse one. `credentials:configure-build` can, but only in interactive mode, so
         # run it in a pseudo-terminal and accept each default with Enter (a new account has
@@ -93,6 +107,7 @@ jobs:
           # Press Enter every 3 seconds for up to 3 minutes.
           (for i in $(seq 60); do sleep 3; echo; done) | script -qefc "eas credentials:configure-build --platform ios --profile production" /dev/null
       - name: Point the TestFlight submission at the API key and the app
+        if: inputs.build_id == ''
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -105,10 +120,23 @@ jobs:
              '.submit.production.ios += {ascApiKeyPath: $path, ascApiKeyId: $kid, ascApiKeyIssuerId: $iss}' \
              eas.json > eas.tmp.json && mv eas.tmp.json eas.json
       - name: Build and submit to TestFlight
+        id: start
+        shell: bash # turns on pipefail, so a failed eas command fails the step
+        if: inputs.build_id == ''
         env:
           EXPO_ASC_API_KEY_PATH: ${{ runner.temp }}/asc_api_key.p8
           EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           EXPO_APPLE_TEAM_TYPE: ${{ vars.APPLE_TEAM_TYPE || 'INDIVIDUAL' }}
-        run: eas build --platform ios --profile production --auto-submit --non-interactive --no-wait
+        run: |
+          eas build --platform ios --profile production --auto-submit --non-interactive --no-wait | tee "$RUNNER_TEMP/eas.log"
+          build_id=$(grep -m1 -oP '/builds/\K[0-9a-f-]{36}' "$RUNNER_TEMP/eas.log")
+          echo "build_id=$build_id" >> "$GITHUB_OUTPUT"
+          submission_id=$(grep -m1 -oP '/submissions/\K[0-9a-f-]{36}' "$RUNNER_TEMP/eas.log")
+          echo "submission_id=$submission_id" >> "$GITHUB_OUTPUT"
+      - name: Wait for the result and report it
+        env:
+          BUILD_ID: ${{ inputs.build_id || steps.start.outputs.build_id }}
+          SUBMISSION_ID: ${{ inputs.submission_id || steps.start.outputs.submission_id }}
+        run: ../.github/scripts/eas-report.sh "$BUILD_ID" "$SUBMISSION_ID"

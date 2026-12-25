@@ -3,8 +3,15 @@ name: EAS Android preview build
 # Starts an installable preview APK build on Expo's cloud (EAS).
 # Runs only when started by hand (Actions tab > Run workflow), so one build can
 # cover several merges. Start one when testers need the latest app.
+# The run waits for the final result, so green means it really worked. The summary
+# has the build number. Set build_id to report on a build that already exists.
 on:
   workflow_dispatch:
+    inputs:
+      build_id:
+        description: "Only report on this existing EAS build id (leave empty to start a new build)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -38,10 +45,21 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci --no-audit --no-fund
       - name: Sync the publishable key to the EAS preview environment
+        if: inputs.build_id == ''
         env:
           KEY: ${{ secrets.BRIDEE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           eas env:set preview --name EXPO_PUBLIC_BRIDEE_SUPABASE_ANON_KEY --value "$KEY" \
             --visibility sensitive --scope project --non-interactive > /dev/null
       - name: Start the build
-        run: eas build --platform android --profile preview --non-interactive --no-wait
+        id: start
+        shell: bash # turns on pipefail, so a failed eas command fails the step
+        if: inputs.build_id == ''
+        run: |
+          eas build --platform android --profile preview --non-interactive --no-wait | tee "$RUNNER_TEMP/eas.log"
+          build_id=$(grep -m1 -oP '/builds/\K[0-9a-f-]{36}' "$RUNNER_TEMP/eas.log")
+          echo "build_id=$build_id" >> "$GITHUB_OUTPUT"
+      - name: Wait for the result and report it
+        env:
+          BUILD_ID: ${{ inputs.build_id || steps.start.outputs.build_id }}
+        run: ../.github/scripts/eas-report.sh "$BUILD_ID"
