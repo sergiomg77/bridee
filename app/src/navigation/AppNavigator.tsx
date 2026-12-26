@@ -75,6 +75,11 @@ const ProfileNav = createStackNavigator<ProfileStackParamList>();
 const Tab = createBottomTabNavigator<AppTabParamList>();
 const RootNav = createStackNavigator<RootStackParamList>();
 
+// Web: React Navigation lets a full-window screen grow to the height of its content and leaves
+// scrolling to the page, but public/index.html turns page scrolling off. flex keeps every screen
+// at window height so its own ScrollView scrolls. Native screens already have it.
+const STACK_OPTIONS = { headerShown: false, cardStyle: { flex: 1 } } as const;
+
 // Screens that need an account. On native, membersOnly returns the screen unchanged.
 const TryOnMembersScreen = membersOnly(TryOnScreen, 'tryon');
 const ReferencePhotoMembersScreen = membersOnly(ReferencePhotoScreen, 'tryon');
@@ -101,7 +106,7 @@ const LoginSecurityMembersScreen = membersOnly(LoginSecurityScreen, 'profile');
 
 export function AuthStack() {
   return (
-    <AuthNav.Navigator screenOptions={{ headerShown: false }}>
+    <AuthNav.Navigator screenOptions={STACK_OPTIONS}>
       <AuthNav.Screen name="AuthScreen" component={AuthScreen} />
     </AuthNav.Navigator>
   );
@@ -109,7 +114,7 @@ export function AuthStack() {
 
 function DiscoverStack() {
   return (
-    <DiscoverNav.Navigator screenOptions={{ headerShown: false }}>
+    <DiscoverNav.Navigator screenOptions={STACK_OPTIONS}>
       <DiscoverNav.Screen name="DiscoverScreen" component={DiscoverScreen} />
       <DiscoverNav.Screen name="DressDetailScreen" component={DressDetailScreen as React.ComponentType} />
       <DiscoverNav.Screen name="BoutiqueProfileScreen" component={BoutiqueProfileScreen as React.ComponentType} />
@@ -123,7 +128,7 @@ function DiscoverStack() {
 
 function ExploreStack() {
   return (
-    <ExploreNav.Navigator screenOptions={{ headerShown: false }}>
+    <ExploreNav.Navigator screenOptions={STACK_OPTIONS}>
       <ExploreNav.Screen name="ExploreScreen" component={ExploreScreen} />
       <ExploreNav.Screen name="DressDetailScreen" component={DressDetailScreen as React.ComponentType} />
       <ExploreNav.Screen name="BoutiqueProfileScreen" component={BoutiqueProfileScreen as React.ComponentType} />
@@ -137,7 +142,7 @@ function ExploreStack() {
 
 function SavedStack() {
   return (
-    <SavedNav.Navigator screenOptions={{ headerShown: false }}>
+    <SavedNav.Navigator screenOptions={STACK_OPTIONS}>
       <SavedNav.Screen name="SavedScreen" component={SavedMembersScreen} />
       <SavedNav.Screen name="DressDetailScreen" component={DressDetailScreen as React.ComponentType} />
       <SavedNav.Screen name="BoutiqueProfileScreen" component={BoutiqueProfileScreen as React.ComponentType} />
@@ -153,7 +158,7 @@ function SavedStack() {
 
 function MarketplaceStack() {
   return (
-    <MarketplaceNav.Navigator screenOptions={{ headerShown: false }}>
+    <MarketplaceNav.Navigator screenOptions={STACK_OPTIONS}>
       <MarketplaceNav.Screen name="MarketplaceHomeScreen" component={MarketplaceHomeScreen} />
       <MarketplaceNav.Screen name="CategoryListingScreen" component={CategoryListingScreen as React.ComponentType} />
       <MarketplaceNav.Screen name="VendorListingScreen" component={VendorListingScreen as React.ComponentType} />
@@ -163,7 +168,7 @@ function MarketplaceStack() {
 
 function SearchStack() {
   return (
-    <SearchNav.Navigator screenOptions={{ headerShown: false }}>
+    <SearchNav.Navigator screenOptions={STACK_OPTIONS}>
       <SearchNav.Screen name="SearchScreen" component={SearchScreen} />
       <SearchNav.Screen name="DressDetailScreen" component={DressDetailScreen as React.ComponentType} />
       <SearchNav.Screen name="BoutiqueProfileScreen" component={BoutiqueProfileScreen as React.ComponentType} />
@@ -174,7 +179,7 @@ function SearchStack() {
 
 function MessagesStack() {
   return (
-    <MessagesNav.Navigator screenOptions={{ headerShown: false }}>
+    <MessagesNav.Navigator screenOptions={STACK_OPTIONS}>
       <MessagesNav.Screen name="InboxScreen" component={InboxMembersScreen} />
       <MessagesNav.Screen name="ConversationScreen" component={ConversationMembersScreen} />
     </MessagesNav.Navigator>
@@ -183,7 +188,7 @@ function MessagesStack() {
 
 function ProfileStack() {
   return (
-    <ProfileNav.Navigator screenOptions={{ headerShown: false }}>
+    <ProfileNav.Navigator screenOptions={STACK_OPTIONS}>
       <ProfileNav.Screen name="UserProfileScreen" component={UserProfileMembersScreen as React.ComponentType} />
       <ProfileNav.Screen name="ProfileScreen" component={ProfileMembersScreen} />
       <ProfileNav.Screen name="EditProfileScreen" component={EditProfileMembersScreen as React.ComponentType} />
@@ -317,7 +322,7 @@ export function AppStack() {
 
   return (
     <RootNav.Navigator
-      screenOptions={{ headerShown: false }}
+      screenOptions={STACK_OPTIONS}
       initialRouteName={isGuest ? 'Landing' : onboardingDone || Platform.OS === 'web' ? 'MainTabs' : 'Onboarding'}
     >
       {isGuest ? (
